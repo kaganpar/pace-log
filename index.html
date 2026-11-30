@@ -16,12 +16,17 @@
    PICTURE: the live set card, big target band and rep boxes that light up in, fast or slow
    COLOUR and TYPE: pool blue band, white deck, lane-rope red accent; Barlow Condensed numbers, Barlow text
    LAYOUT: band header with lane-rope edge, tabs, one calm column of cards, max 980px */
+:root{--bg:#ffffff;--ink:#0d2233;--muted:#55707f;--pool:#0b63b5;--tile:#eef6fb;--line:#d4e4ef;--rope:#e5352b;--good:#0a7d1c;--goodbg:#e6f6e8;--slow:#c8322a;--slowbg:#fdeceb;--fast:#9a6500;--fastbg:#fff5dc;--series:#257de0;--band:#cfe2f3;--field:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#06151f;--ink:#e6f1f8;--muted:#93b2c4;--pool:#0a3a63;--tile:#0c2433;--line:#1d3a4d;--rope:#ff5a4e;--good:#53c556;--goodbg:#0f2e17;--slow:#ff7369;--slowbg:#3a1513;--fast:#f2b632;--fastbg:#33270a;--series:#338ced;--band:#1d4466;--field:#0a1d29}}
+:root[data-theme=dark]{--bg:#06151f;--ink:#e6f1f8;--muted:#93b2c4;--pool:#0a3a63;--tile:#0c2433;--line:#1d3a4d;--rope:#ff5a4e;--good:#53c556;--goodbg:#0f2e17;--slow:#ff7369;--slowbg:#3a1513;--fast:#f2b632;--fastbg:#33270a;--series:#338ced;--band:#1d4466;--field:#0a1d29}
+@supports (color:light-dark(#000,#fff)){
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#06151f);--ink:light-dark(#0d2233,#e6f1f8);--muted:light-dark(#55707f,#93b2c4);
 --pool:light-dark(#0b63b5,#0a3a63);--tile:light-dark(#eef6fb,#0c2433);--line:light-dark(#d4e4ef,#1d3a4d);
 --rope:light-dark(#e5352b,#ff5a4e);--good:light-dark(#0a7d1c,#53c556);--goodbg:light-dark(#e6f6e8,#0f2e17);
 --slow:light-dark(#c8322a,#ff7369);--slowbg:light-dark(#fdeceb,#3a1513);--fast:light-dark(#9a6500,#f2b632);--fastbg:light-dark(#fff5dc,#33270a);
 --series:light-dark(#257de0,#338ced);--band:light-dark(#cfe2f3,#1d4466);--field:light-dark(#ffffff,#0a1d29)}
+}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -76,7 +81,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chips button{font:600 15px Barlow;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
 .chips button.on{background:var(--pool);border-color:var(--pool);color:#fff}
-.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;top:0;left:0;inset:0;width:100%;height:100%}
 .fig .gl{stroke:var(--line);stroke-width:1}.fig .tick{fill:var(--muted);font:12px Barlow}
 .fig .band{fill:var(--band)}.fig .ln{fill:none;stroke:var(--series);stroke-width:2}
 .fig .dot{fill:var(--series);stroke:var(--bg);stroke-width:2}.fig .cross{stroke:var(--muted);stroke-dasharray:3 3}
@@ -116,10 +121,10 @@ textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;border-rad
 <script>
 {
 /* Paste your Google Apps Script web app URL here (it ends in /exec), so swimmers only need their code. */
-const SYNC_URL='';
+const SYNC_URL='https://script.google.com/macros/s/AKfycbxDxcbqdlgMii3TqDaElfbXibE43Rtk_i05xJ3MLddUMMo-nQKhZOTzyNSns6iXppdi5Q/exec';
 
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='pacelog-web-v1',LSC='pacelog-sync-v1';
 const ZONES0=[{id:'E1',desc:'Aerobic / flow',min:11,max:13},{id:'E1+',desc:'',min:8,max:10},{id:'E2',desc:'',min:6,max:8},{id:'E3',desc:'',min:2,max:4}];
 const STROKES=['Free','Back','Breast','Fly','IM','Kick','Pull','Choice'];
@@ -131,7 +136,7 @@ const fmtDate=s=>{const d=new Date(s+'T12:00');return isNaN(d)?s:d.toLocaleDateS
 const hhmm=d=>d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
 
 function parseT(raw){
-  const s=String(raw??'').trim().replace(/,/g,'.');let m;
+  const s=String(raw==null?'':raw).trim().replace(/,/g,'.');let m;
   if(!s)return null;
   if((m=s.match(/^(\d+):(\d{1,2}(?:\.\d+)?)$/)))return +m[2]<60?+m[1]*60+ +m[2]:NaN;
   if((m=s.match(/^(\d+)\.(\d{2})\.(\d+)$/)))return +m[2]<60?+m[1]*60+ +m[2]+ +('0.'+m[3]):NaN;
@@ -148,7 +153,7 @@ function fmt(t,dec=1){
 }
 
 /* ---------- state ---------- */
-function fresh(){return{v:1,swimmer:{name:'',pb:119,course:'LC'},settings:{conv:2,round:'s'},zones:structuredClone(ZONES0),sessions:[],deleted:[],cu:0,current:null,srv:0,dirty:false,ed:0}}
+function fresh(){return{v:1,swimmer:{name:'',pb:119,course:'LC'},settings:{conv:2,round:'s'},zones:JSON.parse(JSON.stringify(ZONES0)),sessions:[],deleted:[],cu:0,current:null,srv:0,dirty:false,ed:0}}
 let state=fresh();
 try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.zones)state=Object.assign(fresh(),d)}catch(e){}
 let cfg={url:'',code:''};
@@ -236,7 +241,7 @@ document.addEventListener('focusout',()=>{setTimeout(()=>{if(needRender&&!(docum
 
 /* ---------- helpers ---------- */
 const cur=()=>state.sessions.find(s=>s.id===state.current);
-const findSet=id=>cur()?.sets.find(s=>s.id===id);
+const findSet=id=>{const c=cur();return c?c.sets.find(s=>s.id===id):undefined};
 const latestId=()=>([...state.sessions].sort((a,b)=>a.date<b.date?1:-1)[0]||{}).id||null;
 function hdr(){const sw=state.swimmer;$('#pbChip').innerHTML=(sw.name?esc(sw.name)+' · ':'')+'200 free PB <b>'+fmt(sw.pb,2)+'</b> '+esc(sw.course)+' · base <b>'+fmt(sw.pb/2,1)+'</b>/100'}
 
@@ -416,7 +421,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.rep!=null){const st=findSet(t.dataset.set);if(!st)return;const v=parseT(t.value),ok=v==null||!isNaN(v);
-    t.classList.toggle('bad',!ok);st.in[+t.dataset.rep]=ok?v:null;const s=ok?status(v,st.at):'',lab=t.closest('.rep');lab.className='rep '+s;lab.querySelector('em').textContent=ok?LBL[s]:'?';$('#sum-'+CSS.escape(st.id)).innerHTML=summ(st);return}
+    t.classList.toggle('bad',!ok);st.in[+t.dataset.rep]=ok?v:null;const s=ok?status(v,st.at):'',lab=t.closest('.rep');lab.className='rep '+s;lab.querySelector('em').textContent=ok?LBL[s]:'?';document.getElementById('sum-'+st.id).innerHTML=summ(st);return}
   const map={fReps:'reps',fDist:'dist',fZone:'zone',fInt:'int',fStroke:'stroke'};
   if(map[t.id]){form[map[t.id]]=t.value;preview();return}
 });
@@ -446,8 +451,8 @@ async function exportData(){
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();return}catch(x){}
   const box=$('#expBox');box.hidden=false;box.value=data;$('#impMsg').innerHTML='<p class="note">Copy the data from the box below.</p>';
 }
-const chart=$('#chart');chart.addEventListener('pointermove',hover);chart.addEventListener('pointerleave',()=>{$('#tip').hidden=true;$('#cx')?.setAttribute('visibility','hidden')});
-const ro=new ResizeObserver(()=>draw());ro.observe(chart);
+const chart=$('#chart');chart.addEventListener('pointermove',hover);chart.addEventListener('pointerleave',()=>{$('#tip').hidden=true;{const c=$('#cx');if(c)c.setAttribute('visibility','hidden')}});
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>draw());ro.observe(chart)}else addEventListener('resize',()=>draw());
 if(!cur())state.current=latestId();
 route();sync();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
