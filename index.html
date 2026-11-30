@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Pace Log">
 <title>Pace Log</title>
 <script>(function(){function show(t){var e=document.getElementById('saveStatus');if(e){e.textContent=t;e.style.color='#c8322a';e.style.fontWeight='600'}else window.__plErr=t}
-window.onerror=function(m,s,l){if(!l&&/^Script error.?$/.test(String(m)))return;if(window.__plStarted){if(window.console)console.warn('Pace Log: '+m);return}show('App error: '+m+(l?' (line '+l+')':'')+'. Please send this message to Kagan.');};
+window.onerror=function(m,s,l){if(!l&&/^Script error.?$/.test(String(m)))return;if(window.__plStarted){if(window.console)console.warn('Pace Log: '+m);return}show('Hata / App error: '+m+(l?' (line '+l+')':'')+'. Bu mesajı Kagan’a gönderin / Please send this to Kagan.');};
 document.addEventListener('DOMContentLoaded',function(){if(window.__plErr)show(window.__plErr)});})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
@@ -102,26 +102,32 @@ textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;border-rad
 @media(max-width:600px){h1{font-size:32px}.big{font-size:28px}.zrow{grid-template-columns:64px minmax(0,1fr) 56px 56px 44px}.fig{min-height:240px}}
 @media(prefers-reduced-motion:no-preference){.rep input{transition:background .2s,border-color .2s}}
 .status a{color:inherit;font-weight:600}
+@media(max-width:440px){nav a{padding:10px 11px}}
+@media(max-width:360px){nav a{padding:9px 7px;font-size:15px}nav{gap:2px}}
+.hside{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.lang{display:inline-flex;border:1.5px solid rgba(255,255,255,.6);border-radius:8px;overflow:hidden}
+.lang button{font:600 13px Barlow,sans-serif;min-height:32px;min-width:40px;border:0;background:transparent;color:#fff;cursor:pointer}
+.lang button.on{background:#fff;color:var(--pool)}
 </style>
 </head>
 <body>
 <header>
   <div class="hrow">
     <h1>Pace Log</h1>
-    <div class="chip" id="pbChip"></div>
+    <div class="hside"><div class="chip" id="pbChip"></div><div class="lang" role="group" aria-label="Language / Dil"><button data-lang="tr">TR</button><button data-lang="en">EN</button></div></div>
   </div>
-  <nav id="tabs"><a href="#log">Log</a><a href="#paces">Paces</a><a href="#history">History</a><a href="#setup">Setup</a></nav>
+  <nav id="tabs"><a href="#log" data-i18n="nav_log">Kayıt</a><a href="#paces" data-i18n="nav_paces">Tempolar</a><a href="#history" data-i18n="nav_history">Geçmiş</a><a href="#setup" data-i18n="nav_setup">Ayarlar</a></nav>
 </header>
 <main>
-  <div class="bar"><span class="status" id="saveStatus">Loading…</span><button class="btn" id="syncBtn" hidden>Sync now</button></div>
+  <div class="bar"><span class="status" id="saveStatus">Yükleniyor… / Loading…</span><button class="btn" id="syncBtn" data-i18n="sync_now" hidden>Senkronize et</button></div>
   <section id="v-log"><div id="logBody"></div></section>
-  <section id="v-paces" hidden><h2>Pace targets</h2><div id="pacesBody"></div></section>
-  <section id="v-history" hidden><h2>History</h2>
+  <section id="v-paces" hidden><h2 data-i18n="h_paces">Tempo hedefleri</h2><div id="pacesBody"></div></section>
+  <section id="v-history" hidden><h2 data-i18n="h_history">Geçmiş</h2>
     <div class="card"><div class="chips" id="zoneChips"></div><div class="note" id="chartTitle"></div>
       <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Average pace per 100 by session"></svg><div class="tip" id="tip" hidden></div></div>
-      <div class="key"><span><i></i>Average per 100</span><span><i class="b"></i>Target range</span></div></div>
+      <div class="key"><span><i></i><span data-i18n="key_avg">100 başına ortalama</span></span><span><i class="b"></i><span data-i18n="key_target">Hedef aralık</span></span></div></div>
     <div id="histList"></div></section>
-  <section id="v-setup" hidden><h2>Setup</h2><div id="setupBody"></div></section>
+  <section id="v-setup" hidden><h2 data-i18n="h_setup">Ayarlar</h2><div id="setupBody"></div></section>
 </main>
 <script>
 (function(){
@@ -907,6 +913,25 @@ function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) 
 function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 {
+  var t = function t(k, o) {
+    var s = T[lang][k];
+    if (s == null) s = T.en[k];
+    if (s == null) s = k;
+    if (o) Object.keys(o).forEach(function (x) {
+      s = s.split('{' + x + '}').join(o[x]);
+    });
+    return s;
+  };
+  var applyStatic = function applyStatic() {
+    document.documentElement.lang = lang;
+    $$('[data-i18n]').forEach(function (el) {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    $('#chart').setAttribute('aria-label', t('chart_aria'));
+    $$('[data-lang]').forEach(function (b) {
+      return b.classList.toggle('on', b.getAttribute('data-lang') === lang);
+    });
+  };
   var parseT = function parseT(raw) {
     var s = String(raw == null ? '' : raw).trim().replace(/,/g, '.');
     var m;
@@ -1184,38 +1209,48 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     st.classList.remove('dirty');
     b.hidden = !synced();
     if (!synced()) {
-      st.innerHTML = 'Saved on this phone only. <a href="#setup">Set up sync</a> to use it on other devices.';
+      st.innerHTML = t('st_local');
       return;
     }
-    if (syncing) st.textContent = 'Syncing…';else if (syncErr === 'offline') {
-      st.textContent = 'Offline. Times are safe on this phone and will sync when you’re back online.';
+    if (syncing) st.textContent = t('st_syncing');else if (syncErr === 'offline') {
+      st.textContent = t('st_offline');
       st.classList.add('dirty');
     } else if (syncErr) {
-      st.textContent = 'Couldn’t reach the sync sheet. Times are safe on this phone.';
+      st.textContent = t('st_error');
       st.classList.add('dirty');
-    } else if (state.dirty) st.textContent = 'Saving…';else st.textContent = lastSync ? 'Synced at ' + hhmm(lastSync) : 'Synced';
+    } else if (state.dirty) st.textContent = t('st_saving');else st.textContent = lastSync ? t('st_synced_at', {
+      t: hhmm(lastSync)
+    }) : t('st_synced');
   };
   var hdr = function hdr() {
     var sw = state.swimmer;
-    $('#pbChip').innerHTML = (sw.name ? esc(sw.name) + ' · ' : '') + '200 free PB <b>' + fmt(sw.pb, 2) + '</b> ' + esc(sw.course) + ' · base <b>' + fmt(sw.pb / 2, 1) + '</b>/100';
+    $('#pbChip').innerHTML = (sw.name ? esc(sw.name) + ' · ' : '') + t('pb_chip') + ' <b>' + fmt(sw.pb, 2) + '</b> ' + esc(sw.course) + ' · ' + t('base') + ' <b>' + fmt(sw.pb / 2, 1) + '</b>/100';
   };
   /* ---------- Log ---------- */
   var timingText = function timingText(st) {
     if (!st.int) return '';
-    return st.timing === 'rest' ? st.int < 60 ? Math.round(st.int) + ' s rest' : fmt(st.int, 0) + ' rest' : 'on ' + fmt(st.int, 0);
+    return st.timing === 'rest' ? st.int < 60 ? t('rest_s', {
+      n: Math.round(st.int)
+    }) : t('rest_m', {
+      t: fmt(st.int, 0)
+    }) : t('on_t', {
+      t: fmt(st.int, 0)
+    });
   };
   var repExtra = function repExtra(st, j) {
-    var t = st.in[j];
-    if (!valid(t)) return '';
+    var tm = st.in[j];
+    if (!valid(tm)) return '';
     var bits = [];
     if ((st.pattern === 'desc' || st.pattern === 'asc') && j > 0 && valid(st.in[j - 1])) {
-      var _d = t - st.in[j - 1],
+      var _d = tm - st.in[j - 1],
         ok = st.pattern === 'desc' ? _d < 0 : _d > 0;
       bits.push("<span class=\"".concat(ok ? 'ok' : 'no', "\">").concat(_d < 0 ? '−' : '+').concat(Math.abs(_d).toFixed(1), "</span>"));
     }
     if (st.timing !== 'rest' && st.int) {
-      var r = st.int - t;
-      bits.push(r >= 0 ? Math.round(r) + ' s rest' : 'late');
+      var r = st.int - tm;
+      bits.push(r >= 0 ? t('rep_rest', {
+        n: Math.round(r)
+      }) : t('late'));
     }
     return bits.join(' · ');
   };
@@ -1228,55 +1263,60 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       var _d2 = st.in[j] - st.in[j - 1];
       if (st.pattern === 'desc' ? _d2 < 0 : _d2 > 0) k++;
     }
-    return n ? " \xB7 ".concat(st.pattern === 'desc' ? 'descended' : 'ascended', " <b>").concat(k, " of ").concat(n, "</b>") : '';
+    return n ? ' · ' + t(st.pattern === 'desc' ? 'tr_desc' : 'tr_asc', {
+      k: k,
+      n: n
+    }) : '';
   };
   var summ = function summ(st) {
-    var ts = st.in.filter(function (t) {
-      return t != null && !isNaN(t);
-    });
-    if (!ts.length) return 'No times yet';
-    var n = ts.filter(function (t) {
-        return status(t, st.at) === 'in';
+    var ts = st.in.filter(valid);
+    if (!ts.length) return t('no_times');
+    var n = ts.filter(function (x) {
+        return status(x, st.at) === 'in';
       }).length,
       a = mean(ts);
-    return "Logged <b>".concat(ts.length, "/").concat(st.reps, "</b> \xB7 avg <b class=\"num\">").concat(fmt(a), "</b> \xB7 best <b class=\"num\">").concat(fmt(Math.min.apply(Math, _toConsumableArray(ts))), "</b> \xB7 ").concat(st.at ? "in range <b>".concat(n, "/").concat(ts.length, "</b> \xB7 ") : '', "per 100 <b class=\"num\">").concat(fmt(a * 100 / st.dist), "</b>").concat(trend(st));
+    return "".concat(t('sum_logged'), " <b>").concat(ts.length, "/").concat(st.reps, "</b> \xB7 ").concat(t('sum_avg'), " <b class=\"num\">").concat(fmt(a), "</b> \xB7 ").concat(t('sum_best'), " <b class=\"num\">").concat(fmt(Math.min.apply(Math, _toConsumableArray(ts))), "</b> \xB7 ").concat(st.at ? "".concat(t('sum_in'), " <b>").concat(n, "/").concat(ts.length, "</b> \xB7 ") : '').concat(t('sum_per'), " <b class=\"num\">").concat(fmt(a * 100 / st.dist), "</b>").concat(trend(st));
   };
   var setCard = function setCard(st) {
     var tgt = st.at ? "".concat(fmtT(st.at.lo), " \u2013 ").concat(fmtT(st.at.hi)) : '—';
-    var reps = st.in.map(function (t, j) {
-      var s = status(t, st.at);
-      return "<label class=\"rep ".concat(s, "\"><span class=\"rn\">").concat(j + 1, "</span><input inputmode=\"decimal\" autocomplete=\"off\" data-set=\"").concat(esc(st.id), "\" data-rep=\"").concat(j, "\" value=\"").concat(t == null || isNaN(t) ? '' : fmt(t), "\" aria-label=\"Rep ").concat(j + 1, "\"><em>").concat(LBL[s], "</em><i class=\"rx\">").concat(repExtra(st, j), "</i></label>");
+    var reps = st.in.map(function (tm, j) {
+      var s = status(tm, st.at);
+      return "<label class=\"rep ".concat(s, "\"><span class=\"rn\">").concat(j + 1, "</span><input inputmode=\"decimal\" autocomplete=\"off\" data-set=\"").concat(esc(st.id), "\" data-rep=\"").concat(j, "\" value=\"").concat(tm == null || isNaN(tm) ? '' : fmt(tm), "\" aria-label=\"").concat(esc(t('rep_aria', {
+        n: j + 1
+      })), "\"><em>").concat(LBL(s), "</em><i class=\"rx\">").concat(repExtra(st, j), "</i></label>");
     }).join('');
-    return "<div class=\"set\"><div class=\"sh\"><div><span class=\"t num\">".concat(+st.reps, " \xD7 ").concat(+st.dist, " ").concat(esc(st.stroke), "</span>").concat(st.zone ? "<span class=\"z\">".concat(esc(st.zone), "</span>") : '', " <span class=\"note\">").concat([timingText(st), (PATTERNS[st.pattern || 'hold'] || 'Hold').toLowerCase()].filter(Boolean).join(' · '), "</span></div>\n  <div class=\"big\">").concat(tgt, " <small>target</small></div></div>\n  <input class=\"snote\" data-note=\"").concat(esc(st.id), "\" value=\"").concat(esc(st.note || ''), "\" placeholder=\"Notes, only if needed (e.g. descend 1\u20134 \xD72)\" aria-label=\"Set notes\" autocomplete=\"off\">\n  <div class=\"reps\">").concat(reps, "</div><div class=\"sh\"><span class=\"sum\" id=\"sum-").concat(esc(st.id), "\">").concat(summ(st), "</span><button class=\"btn x warn\" data-act=\"delset\" data-id=\"").concat(esc(st.id), "\" aria-label=\"Delete set\">\u2715</button></div></div>");
+    return "<div class=\"set\"><div class=\"sh\"><div><span class=\"t num\">".concat(+st.reps, " \xD7 ").concat(+st.dist, " ").concat(esc(strokeName(st.stroke)), "</span>").concat(st.zone ? "<span class=\"z\">".concat(esc(st.zone), "</span>") : '', " <span class=\"note\">").concat([timingText(st), t(PATTERNS[st.pattern] || 'p_hold').toLocaleLowerCase(t('locale'))].filter(Boolean).join(' · '), "</span></div>\n  <div class=\"big\">").concat(tgt, " <small>").concat(t('target_small'), "</small></div></div>\n  <input class=\"snote\" data-note=\"").concat(esc(st.id), "\" value=\"").concat(esc(st.note || ''), "\" placeholder=\"").concat(esc(t('set_note_ph')), "\" aria-label=\"").concat(esc(t('set_note_aria')), "\" autocomplete=\"off\">\n  <div class=\"reps\">").concat(reps, "</div><div class=\"sh\"><span class=\"sum\" id=\"sum-").concat(esc(st.id), "\">").concat(summ(st), "</span><button class=\"btn x warn\" data-act=\"delset\" data-id=\"").concat(esc(st.id), "\" aria-label=\"").concat(esc(t('del_set')), "\">\u2715</button></div></div>");
   };
   var renderLog = function renderLog() {
     var s = cur(),
       el = $('#logBody');
-    var nudge = synced() ? '' : "<div class=\"banner\"><span>Times are saved on this phone only. Set up sync to see them on other devices too.</span><a class=\"btn\" href=\"#setup\" style=\"display:inline-flex;align-items:center;text-decoration:none\">Set up sync</a></div>";
+    var nudge = synced() ? '' : "<div class=\"banner\"><span>".concat(t('nudge'), "</span><a class=\"btn\" href=\"#setup\" style=\"display:inline-flex;align-items:center;text-decoration:none\">").concat(t('nudge_btn'), "</a></div>");
     if (!s) {
-      el.innerHTML = nudge + "<div class=\"empty\"><p>No session open.</p><button class=\"btn pri\" data-act=\"new\">Start today\u2019s session</button></div>";
+      el.innerHTML = nudge + "<div class=\"empty\"><p>".concat(t('no_session'), "</p><button class=\"btn pri\" data-act=\"new\">").concat(t('start_today'), "</button></div>");
       return;
     }
     var zopts = state.zones.map(function (z) {
       return "<option value=\"".concat(esc(z.id), "\"").concat(z.id === form.zone ? ' selected' : '', ">").concat(esc(z.id)).concat(z.desc ? ' · ' + esc(z.desc) : '', "</option>");
-    }).join('') + "<option value=\"\"".concat(form.zone === '' ? ' selected' : '', ">No target</option>");
-    el.innerHTML = nudge + "<div class=\"card\"><div class=\"bar\" style=\"justify-content:space-between;margin:0\">\n    <div class=\"bar\" style=\"margin:0\"><label class=\"f\">Date<input type=\"date\" id=\"sDate\" value=\"".concat(esc(s.date), "\"></label>\n    <label class=\"f\">Pool<span class=\"seg\">").concat(['SC', 'LC'].map(function (p) {
+    }).join('') + "<option value=\"\"".concat(form.zone === '' ? ' selected' : '', ">").concat(t('no_target'), "</option>");
+    el.innerHTML = nudge + "<div class=\"card\"><div class=\"bar\" style=\"justify-content:space-between;margin:0\">\n    <div class=\"bar\" style=\"margin:0\"><label class=\"f\">".concat(t('date'), "<input type=\"date\" id=\"sDate\" value=\"").concat(esc(s.date), "\"></label>\n    <label class=\"f\">").concat(t('pool'), "<span class=\"seg\">").concat(['SC', 'LC'].map(function (p) {
       return "<button data-pool=\"".concat(p, "\" class=\"").concat(s.pool === p ? 'on' : '', "\">").concat(p === 'SC' ? '25 m' : '50 m', "</button>");
-    }).join(''), "</span></label></div>\n    <div class=\"bar\" style=\"margin:0\"><button class=\"btn\" data-act=\"retarget\">Update targets to PB</button><button class=\"btn\" data-act=\"new\">New session</button></div></div>\n    <label class=\"f\" style=\"margin-top:10px\">Notes<input id=\"sNotes\" value=\"").concat(esc(s.notes), "\" placeholder=\"How it felt, coach comments\"></label></div>\n  <div id=\"sets\">").concat(s.sets.map(setCard).join('') || '<p class="note">No sets yet. Add the first one below.</p>', "</div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">Add a set</h2><div class=\"grid\">\n    <label class=\"f\">Reps<input id=\"fReps\" type=\"number\" min=\"1\" max=\"60\" value=\"").concat(esc(form.reps), "\"></label>\n    <label class=\"f\">Distance (m)<input id=\"fDist\" type=\"number\" min=\"25\" step=\"25\" list=\"dl\" value=\"").concat(esc(form.dist), "\"><datalist id=\"dl\">").concat(DISTS.map(function (d) {
+    }).join(''), "</span></label></div>\n    <div class=\"bar\" style=\"margin:0\"><button class=\"btn\" data-act=\"retarget\">").concat(t('retarget'), "</button><button class=\"btn\" data-act=\"new\">").concat(t('new_session'), "</button></div></div>\n    <label class=\"f\" style=\"margin-top:10px\">").concat(t('s_notes'), "<input id=\"sNotes\" value=\"").concat(esc(s.notes), "\" placeholder=\"").concat(esc(t('s_notes_ph')), "\"></label></div>\n  <div id=\"sets\">").concat(s.sets.map(setCard).join('') || "<p class=\"note\">".concat(t('no_sets'), "</p>"), "</div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">").concat(t('add_set'), "</h2><div class=\"grid\">\n    <label class=\"f\">").concat(t('reps'), "<input id=\"fReps\" type=\"number\" min=\"1\" max=\"60\" value=\"").concat(esc(form.reps), "\"></label>\n    <label class=\"f\">").concat(t('dist'), "<input id=\"fDist\" type=\"number\" min=\"25\" step=\"25\" list=\"dl\" value=\"").concat(esc(form.dist), "\"><datalist id=\"dl\">").concat(DISTS.map(function (d) {
       return "<option value=\"".concat(d, "\">");
-    }).join(''), "</datalist></label>\n    <label class=\"f\">Zone<select id=\"fZone\">").concat(zopts, "</select></label>\n    <label class=\"f\">Timing<select id=\"fTiming\"><option value=\"on\"").concat(form.timing !== 'rest' ? ' selected' : '', ">On (send-off)</option><option value=\"rest\"").concat(form.timing === 'rest' ? ' selected' : '', ">Rest</option></select></label>\n    <label class=\"f\"><span id=\"fIntLbl\">").concat(form.timing === 'rest' ? 'Rest time' : 'Send-off', "</span><input id=\"fInt\" placeholder=\"").concat(form.timing === 'rest' ? '0:20' : '1:30', "\" value=\"").concat(esc(form.int), "\"></label>\n    <label class=\"f\">Pattern<select id=\"fPattern\">").concat(Object.keys(PATTERNS).map(function (k) {
-      return "<option value=\"".concat(k, "\"").concat(form.pattern === k ? ' selected' : '', ">").concat(PATTERNS[k], "</option>");
-    }).join(''), "</select></label>\n    <label class=\"f\">Stroke<select id=\"fStroke\">").concat(STROKES.map(function (x) {
-      return "<option".concat(x === form.stroke ? ' selected' : '', ">").concat(x, "</option>");
-    }).join(''), "</select></label></div>\n    <label class=\"f\" style=\"margin-top:10px\">Notes (optional, for anything extra)<input id=\"fNote\" value=\"").concat(esc(form.note), "\" placeholder=\"e.g. descend 1\u20134 \xD72, build each 50\" autocomplete=\"off\"></label>\n    <div class=\"bar\" style=\"margin:12px 0 0;justify-content:space-between\"><div class=\"preview\" id=\"preview\"></div><button class=\"btn pri\" data-act=\"addset\">Add set</button></div>\n    <p class=\"note\">Type times as 1:05.3, 1.05.3, 105.3 (=1:05.3) or 65.3. Press Enter to jump to the next rep.</p></div>");
+    }).join(''), "</datalist></label>\n    <label class=\"f\">").concat(t('zone'), "<select id=\"fZone\">").concat(zopts, "</select></label>\n    <label class=\"f\">").concat(t('timing'), "<select id=\"fTiming\"><option value=\"on\"").concat(form.timing !== 'rest' ? ' selected' : '', ">").concat(t('on_opt'), "</option><option value=\"rest\"").concat(form.timing === 'rest' ? ' selected' : '', ">").concat(t('rest_opt'), "</option></select></label>\n    <label class=\"f\"><span id=\"fIntLbl\">").concat(t(form.timing === 'rest' ? 'rest_lbl' : 'sendoff_lbl'), "</span><input id=\"fInt\" placeholder=\"").concat(form.timing === 'rest' ? '0:20' : '1:30', "\" value=\"").concat(esc(form.int), "\"></label>\n    <label class=\"f\">").concat(t('pattern'), "<select id=\"fPattern\">").concat(Object.keys(PATTERNS).map(function (k) {
+      return "<option value=\"".concat(k, "\"").concat(form.pattern === k ? ' selected' : '', ">").concat(t(PATTERNS[k]), "</option>");
+    }).join(''), "</select></label>\n    <label class=\"f\">").concat(t('stroke'), "<select id=\"fStroke\">").concat(STROKES.map(function (x) {
+      return "<option value=\"".concat(x, "\"").concat(x === form.stroke ? ' selected' : '', ">").concat(strokeName(x), "</option>");
+    }).join(''), "</select></label></div>\n    <label class=\"f\" style=\"margin-top:10px\">").concat(t('f_note'), "<input id=\"fNote\" value=\"").concat(esc(form.note), "\" placeholder=\"").concat(esc(t('f_note_ph')), "\" autocomplete=\"off\"></label>\n    <div class=\"bar\" style=\"margin:12px 0 0;justify-content:space-between\"><div class=\"preview\" id=\"preview\"></div><button class=\"btn pri\" data-act=\"addset\">").concat(t('add_btn'), "</button></div>\n    <p class=\"note\">").concat(t('hint'), "</p></div>");
     preview();
   };
   var preview = function preview() {
     var p = $('#preview'),
       s = cur();
     if (!p || !s) return;
-    var t = target(form.zone, +form.dist, s.pool);
-    p.innerHTML = t ? "Target per ".concat(+form.dist, " m <b>").concat(fmtT(t.lo), " \u2013 ").concat(fmtT(t.hi), "</b>") : 'No target for this set';
+    var tg = target(form.zone, +form.dist, s.pool);
+    p.innerHTML = tg ? "".concat(t('prev_target', {
+      d: +form.dist
+    }), " <b>").concat(fmtT(tg.lo), " \u2013 ").concat(fmtT(tg.hi), "</b>") : t('prev_none');
   };
   /* ---------- Paces ---------- */
   var renderPaces = function renderPaces() {
@@ -1284,15 +1324,25 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       b = base100(pool);
     var rows = [50, 75, 100, 150, 200, 300, 400, 800].map(function (d) {
       return "<tr><td class=\"num\">".concat(d, " m</td>").concat(state.zones.map(function (z) {
-        var t = target(z.id, d, pool);
-        return "<td class=\"r num\">".concat(t ? fmtT(t.lo) + ' – ' + fmtT(t.hi) : '–', "</td>");
+        var tg = target(z.id, d, pool);
+        return "<td class=\"r num\">".concat(tg ? fmtT(tg.lo) + ' – ' + fmtT(tg.hi) : '–', "</td>");
       }).join(''), "</tr>");
     }).join('');
-    $('#pacesBody').innerHTML = "<div class=\"hero\"><div class=\"big\">".concat(fmt(b, 1), " <small>s per 100 base, ").concat(pool === 'SC' ? '25 m' : '50 m', " pool</small></div>\n  <span class=\"seg\">").concat(['SC', 'LC'].map(function (p) {
+    $('#pacesBody').innerHTML = "<div class=\"hero\"><div class=\"big\">".concat(fmt(b, 1), " <small>").concat(t('paces_base', {
+      pool: pool === 'SC' ? '25 m' : '50 m'
+    }), "</small></div>\n  <span class=\"seg\">").concat(['SC', 'LC'].map(function (p) {
       return "<button data-pp=\"".concat(p, "\" class=\"").concat(pool === p ? 'on' : '', "\">").concat(p === 'SC' ? '25 m' : '50 m', "</button>");
-    }).join(''), "</span></div>\n  <div class=\"card scroll\"><table><thead><tr><th>Rep</th>").concat(state.zones.map(function (z) {
-      return "<th class=\"r\">".concat(esc(z.id), "<br><span style=\"font-weight:400\">+").concat(esc(z.min), " to +").concat(esc(z.max), "</span></th>");
-    }).join(''), "</tr></thead><tbody>").concat(rows, "</tbody></table></div>\n  <p class=\"note\">Base = 200 free PB \xF7 2").concat(state.swimmer.course !== pool ? ", converted from ".concat(esc(state.swimmer.course), " by ").concat(esc(state.settings.conv), "%") : '', ". Target per 100 = base + zone offset, scaled to the rep distance.</p>");
+    }).join(''), "</span></div>\n  <div class=\"card scroll\"><table><thead><tr><th>").concat(t('paces_rep'), "</th>").concat(state.zones.map(function (z) {
+      return "<th class=\"r\">".concat(esc(z.id), "<br><span style=\"font-weight:400\">").concat(esc(t('paces_range', {
+        a: z.min,
+        b: z.max
+      })), "</span></th>");
+    }).join(''), "</tr></thead><tbody>").concat(rows, "</tbody></table></div>\n  <p class=\"note\">").concat(t('paces_note', {
+      conv: state.swimmer.course !== pool ? t('paces_conv', {
+        c: esc(state.swimmer.course),
+        p: esc(state.settings.conv)
+      }) : ''
+    }), "</p>");
   };
   /* ---------- History ---------- */
   var chartData = function chartData(zone) {
@@ -1334,7 +1384,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     $('#zoneChips').innerHTML = state.zones.map(function (z) {
       return "<button data-hz=\"".concat(esc(z.id), "\" class=\"").concat(z.id === histZone ? 'on' : '', "\">").concat(esc(z.id), "</button>");
     }).join('');
-    $('#chartTitle').textContent = histZone ? "".concat(histZone, ": average pace per 100 by session (faster is higher)") : '';
+    $('#chartTitle').textContent = histZone ? t('chart_title', {
+      z: histZone
+    }) : '';
     var list = _toConsumableArray(state.sessions).sort(function (a, b) {
       return a.date < b.date ? 1 : -1;
     }).map(function (s) {
@@ -1351,9 +1403,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         inr = all.filter(function (x) {
           return x === 'in';
         }).length;
-      return "<tr><td><button class=\"btn\" data-act=\"open\" data-id=\"".concat(esc(s.id), "\" aria-label=\"Open session\">").concat(esc(fmtDate(s.date)), "</button></td><td>").concat(s.pool === 'SC' ? '25 m' : '50 m', "</td><td class=\"r\">").concat(s.sets.length, "</td><td class=\"r\">").concat(m, "</td><td class=\"r\">").concat(all.length ? Math.round(inr / all.length * 100) + '%' : '–', "</td>\n    <td class=\"r\"><button class=\"btn x warn\" data-act=\"delses\" data-id=\"").concat(esc(s.id), "\" aria-label=\"Delete session\">\u2715</button></td></tr>");
+      return "<tr><td><button class=\"btn\" data-act=\"open\" data-id=\"".concat(esc(s.id), "\" aria-label=\"").concat(esc(t('open_ses')), "\">").concat(esc(fmtDate(s.date)), "</button></td><td>").concat(s.pool === 'SC' ? '25 m' : '50 m', "</td><td class=\"r\">").concat(s.sets.length, "</td><td class=\"r\">").concat(m, "</td><td class=\"r\">").concat(all.length ? Math.round(inr / all.length * 100) + '%' : '–', "</td>\n    <td class=\"r\"><button class=\"btn x warn\" data-act=\"delses\" data-id=\"").concat(esc(s.id), "\" aria-label=\"").concat(esc(t('del_ses')), "\">\u2715</button></td></tr>");
     }).join('');
-    $('#histList').innerHTML = state.sessions.length ? "<div class=\"card scroll\"><table><thead><tr><th>Date</th><th>Pool</th><th class=\"r\">Sets</th><th class=\"r\">Metres</th><th class=\"r\">In range</th><th></th></tr></thead><tbody>".concat(list, "</tbody></table></div>") : '<p class="note">No sessions yet.</p>';
+    $('#histList').innerHTML = state.sessions.length ? "<div class=\"card scroll\"><table><thead><tr><th>".concat(t('th_date'), "</th><th>").concat(t('th_pool'), "</th><th class=\"r\">").concat(t('th_sets'), "</th><th class=\"r\">").concat(t('th_m'), "</th><th class=\"r\">").concat(t('th_in'), "</th><th></th></tr></thead><tbody>").concat(list, "</tbody></table></div>") : "<p class=\"note\">".concat(t('no_sessions'), "</p>");
     draw();
   };
   var draw = function draw() {
@@ -1364,7 +1416,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     var d = histZone ? chartData(histZone) : [];
     $('#tip').hidden = true;
     if (!d.length) {
-      s.innerHTML = "<text x=\"".concat(W / 2, "\" y=\"").concat(H / 2, "\" text-anchor=\"middle\" class=\"tick\">No times logged in this zone yet</text>");
+      s.innerHTML = "<text x=\"".concat(W / 2, "\" y=\"").concat(H / 2, "\" text-anchor=\"middle\" class=\"tick\">").concat(esc(t('chart_empty')), "</text>");
       chartCtx = null;
       return;
     }
@@ -1438,7 +1490,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     var p = d[i],
       tip = $('#tip'),
       cx = $('#cx');
-    tip.innerHTML = "<b>".concat(esc(fmtDate(p.date)), "</b> \xB7 ").concat(p.pool === 'SC' ? '25 m' : '50 m', "<br>avg ").concat(fmt(p.avg), " /100 \xB7 ").concat(p.n, " reps").concat(p.lo != null ? "<br>target ".concat(fmt(p.lo), " \u2013 ").concat(fmt(p.hi)) : '');
+    tip.innerHTML = "<b>".concat(esc(fmtDate(p.date)), "</b> \xB7 ").concat(p.pool === 'SC' ? '25 m' : '50 m', "<br>").concat(t('tip_avg', {
+      a: fmt(p.avg),
+      n: p.n
+    })).concat(p.lo != null ? '<br>' + t('tip_target', {
+      a: fmt(p.lo),
+      b: fmt(p.hi)
+    }) : '');
     tip.hidden = false;
     tip.style.left = Math.min(Math.max(X(xs[i]), 80), r.width - 80) + 'px';
     tip.style.top = Y(p.avg) + 'px';
@@ -1450,9 +1508,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   var renderSetup = function renderSetup() {
     var sw = state.swimmer,
       st = state.settings;
-    $('#setupBody').innerHTML = "<div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">Sync</h2>\n    <p class=\"note\" style=\"margin-top:0\">Use the same swimmer code on every phone or computer that should share this swimmer\u2019s times. One swimmer per device.</p>\n    <div class=\"grid\" style=\"grid-template-columns:repeat(auto-fit,minmax(200px,1fr))\">\n    <label class=\"f\">Swimmer code<input id=\"syCode\" value=\"".concat(esc(cfg.code), "\" placeholder=\"e.g. deniz-7k2q\" autocapitalize=\"off\" autocomplete=\"off\" spellcheck=\"false\"></label>\n    <label class=\"f\">Sync sheet link").concat(SYNC_URL ? ' (already set in the app)' : '', "<input id=\"syUrl\" value=\"").concat(esc(cfg.url), "\" placeholder=\"https://script.google.com/macros/s/\u2026/exec\" autocapitalize=\"off\" autocomplete=\"off\" spellcheck=\"false\"></label></div>\n    <div class=\"bar\" style=\"margin:12px 0 0\"><button class=\"btn pri\" data-act=\"connect\">").concat(synced() ? 'Save sync settings' : 'Connect', "</button><button class=\"btn\" data-act=\"gencode\">Make a code</button>").concat(synced() ? '<button class="btn warn" data-act="disconnect">Stop syncing</button>' : '', "</div>\n    <div id=\"syMsg\" class=\"note\" style=\"margin-top:8px\"></div>\n    <p class=\"note\">Anyone who has both the sync link and a code can see that swimmer\u2019s times, so use a code that\u2019s hard to guess.</p></div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">Swimmer</h2><div class=\"grid\">\n    <label class=\"f\">Name<input id=\"swName\" value=\"").concat(esc(sw.name), "\" placeholder=\"Optional\"></label>\n    <label class=\"f\">200 free PB<input id=\"swPb\" value=\"").concat(fmt(sw.pb, 2), "\" inputmode=\"decimal\"></label>\n    <label class=\"f\">PB pool<select id=\"swCourse\"><option value=\"LC\"").concat(sw.course === 'LC' ? ' selected' : '', ">50 m (LC)</option><option value=\"SC\"").concat(sw.course === 'SC' ? ' selected' : '', ">25 m (SC)</option></select></label>\n    <label class=\"f\">LC \u2194 SC conversion %<input id=\"conv\" type=\"number\" step=\"0.1\" min=\"0\" max=\"10\" value=\"").concat(esc(st.conv), "\"></label>\n    <label class=\"f\">Round targets to<select id=\"roundSel\"><option value=\"s\"").concat(st.round === 's' ? ' selected' : '', ">Whole seconds</option><option value=\"t\"").concat(st.round === 't' ? ' selected' : '', ">Tenths</option></select></label></div>\n    <p class=\"note\">Changing the PB updates the pace table and new sets. Logged sets keep the targets they were swum to, unless you press \u201CUpdate targets to PB\u201D on that session.</p></div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">Zones <span class=\"note\">offset in seconds per 100, added to PB \xF7 2</span></h2>\n    <div class=\"zrow note\"><span>Name</span><span>Description</span><span>From +</span><span>To +</span><span></span></div>\n    ").concat(state.zones.map(function (z, i) {
-      return "<div class=\"zrow\"><input data-z=\"".concat(i, "\" data-f=\"id\" value=\"").concat(esc(z.id), "\" aria-label=\"Zone name\"><input data-z=\"").concat(i, "\" data-f=\"desc\" value=\"").concat(esc(z.desc), "\" aria-label=\"Description\"><input data-z=\"").concat(i, "\" data-f=\"min\" type=\"number\" step=\"0.5\" value=\"").concat(esc(z.min), "\" aria-label=\"From\"><input data-z=\"").concat(i, "\" data-f=\"max\" type=\"number\" step=\"0.5\" value=\"").concat(esc(z.max), "\" aria-label=\"To\"><button class=\"btn x warn\" data-act=\"delzone\" data-i=\"").concat(i, "\" aria-label=\"Delete zone\">\u2715</button></div>");
-    }).join(''), "\n    <button class=\"btn\" data-act=\"addzone\">Add zone</button></div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">Backup</h2><div class=\"bar\">\n    <button class=\"btn\" data-act=\"export\">Export data</button><label class=\"btn\" style=\"display:inline-flex;align-items:center\">Import file<input type=\"file\" id=\"impFile\" accept=\".json,application/json\" hidden></label></div>\n    <div id=\"impMsg\"></div><textarea id=\"expBox\" hidden readonly aria-label=\"Exported data\"></textarea>\n    <p class=\"note\">Exports are plain JSON (sessions, sets, targets and rep times). Importing adds the file\u2019s sessions to this device and updates any that match.</p></div>");
+    $('#setupBody').innerHTML = "<div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">".concat(t('sync_h'), "</h2>\n    <p class=\"note\" style=\"margin-top:0\">").concat(t('sync_p'), "</p>\n    <div class=\"grid\" style=\"grid-template-columns:repeat(auto-fit,minmax(200px,1fr))\">\n    <label class=\"f\">").concat(t('code_lbl'), "<input id=\"syCode\" value=\"").concat(esc(cfg.code), "\" placeholder=\"").concat(esc(t('code_ph')), "\" autocapitalize=\"off\" autocomplete=\"off\" spellcheck=\"false\"></label>\n    <label class=\"f\">").concat(t('link_lbl')).concat(SYNC_URL ? t('link_set') : '', "<input id=\"syUrl\" value=\"").concat(esc(cfg.url), "\" placeholder=\"https://script.google.com/macros/s/\u2026/exec\" autocapitalize=\"off\" autocomplete=\"off\" spellcheck=\"false\"></label></div>\n    <div class=\"bar\" style=\"margin:12px 0 0\"><button class=\"btn pri\" data-act=\"connect\">").concat(t(synced() ? 'save_sync' : 'connect'), "</button><button class=\"btn\" data-act=\"gencode\">").concat(t('gencode'), "</button>").concat(synced() ? "<button class=\"btn warn\" data-act=\"disconnect\">".concat(t('disconnect'), "</button>") : '', "</div>\n    <div id=\"syMsg\" class=\"note\" style=\"margin-top:8px\"></div>\n    <p class=\"note\">").concat(t('privacy'), "</p></div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">").concat(t('swimmer_h'), "</h2><div class=\"grid\">\n    <label class=\"f\">").concat(t('name'), "<input id=\"swName\" value=\"").concat(esc(sw.name), "\" placeholder=\"").concat(esc(t('optional')), "\"></label>\n    <label class=\"f\">").concat(t('pb_lbl'), "<input id=\"swPb\" value=\"").concat(fmt(sw.pb, 2), "\" inputmode=\"decimal\"></label>\n    <label class=\"f\">").concat(t('pb_pool'), "<select id=\"swCourse\"><option value=\"LC\"").concat(sw.course === 'LC' ? ' selected' : '', ">50 m (LC)</option><option value=\"SC\"").concat(sw.course === 'SC' ? ' selected' : '', ">25 m (SC)</option></select></label>\n    <label class=\"f\">").concat(t('conv_lbl'), "<input id=\"conv\" type=\"number\" step=\"0.1\" min=\"0\" max=\"10\" value=\"").concat(esc(st.conv), "\"></label>\n    <label class=\"f\">").concat(t('round_lbl'), "<select id=\"roundSel\"><option value=\"s\"").concat(st.round === 's' ? ' selected' : '', ">").concat(t('round_s'), "</option><option value=\"t\"").concat(st.round === 't' ? ' selected' : '', ">").concat(t('round_t'), "</option></select></label></div>\n    <p class=\"note\">").concat(t('pb_note'), "</p></div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">").concat(t('zones_h'), " <span class=\"note\">").concat(t('zones_sub'), "</span></h2>\n    <div class=\"zrow note\"><span>").concat(t('z_name'), "</span><span>").concat(t('z_desc'), "</span><span>").concat(t('z_from'), "</span><span>").concat(t('z_to'), "</span><span></span></div>\n    ").concat(state.zones.map(function (z, i) {
+      return "<div class=\"zrow\"><input data-z=\"".concat(i, "\" data-f=\"id\" value=\"").concat(esc(z.id), "\" aria-label=\"").concat(esc(t('z_name')), "\"><input data-z=\"").concat(i, "\" data-f=\"desc\" value=\"").concat(esc(z.desc), "\" aria-label=\"").concat(esc(t('z_desc')), "\"><input data-z=\"").concat(i, "\" data-f=\"min\" type=\"number\" step=\"0.5\" value=\"").concat(esc(z.min), "\" aria-label=\"").concat(esc(t('z_from')), "\"><input data-z=\"").concat(i, "\" data-f=\"max\" type=\"number\" step=\"0.5\" value=\"").concat(esc(z.max), "\" aria-label=\"").concat(esc(t('z_to')), "\"><button class=\"btn x warn\" data-act=\"delzone\" data-i=\"").concat(i, "\" aria-label=\"").concat(esc(t('del_zone')), "\">\u2715</button></div>");
+    }).join(''), "\n    <button class=\"btn\" data-act=\"addzone\">").concat(t('add_zone'), "</button></div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">").concat(t('backup_h'), "</h2><div class=\"bar\">\n    <button class=\"btn\" data-act=\"export\">").concat(t('export'), "</button><label class=\"btn\" style=\"display:inline-flex;align-items:center\">").concat(t('import'), "<input type=\"file\" id=\"impFile\" accept=\".json,application/json\" hidden></label></div>\n    <div id=\"impMsg\"></div><textarea id=\"expBox\" hidden readonly aria-label=\"Exported data\"></textarea>\n    <p class=\"note\">").concat(t('backup_note'), "</p></div>");
   };
   /* ---------- routing & events ---------- */
   var route = function route() {
@@ -1463,6 +1521,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     $$('#tabs a').forEach(function (a) {
       return a.classList.toggle('on', a.getAttribute('href') === '#' + v);
     });
+    applyStatic();
     hdr();
     ({
       log: renderLog,
@@ -1478,7 +1537,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       return;
     }
     armed.set(btn, 1);
-    btn.textContent = 'Delete?';
+    btn.textContent = t('del_q');
     btn.style.minWidth = '88px';
     setTimeout(function () {
       if (btn.isConnected) {
@@ -1566,7 +1625,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             box = $('#expBox');
             box.hidden = false;
             box.value = data;
-            $('#impMsg').innerHTML = '<p class="note">Copy the data from the box below.</p>';
+            $('#impMsg').innerHTML = "<p class=\"note\">".concat(t('exp_copy'), "</p>");
           case 7:
             return _context4.a(2);
         }
@@ -1633,15 +1692,321 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       return x + y;
     }, 0) / a.length;
   };
+  /* ---------- language ---------- */
+  var T = {
+    en: {
+      nav_log: 'Log',
+      nav_paces: 'Paces',
+      nav_history: 'History',
+      nav_setup: 'Setup',
+      h_paces: 'Pace targets',
+      h_history: 'History',
+      h_setup: 'Setup',
+      sync_now: 'Sync now',
+      key_avg: 'Average per 100',
+      key_target: 'Target range',
+      chart_aria: 'Average pace per 100 by session',
+      st_local: 'Saved on this phone only. <a href="#setup">Set up sync</a> to use it on other devices.',
+      st_syncing: 'Syncing…',
+      st_offline: 'Offline. Times are safe on this phone and will sync when you’re back online.',
+      st_error: 'Couldn’t reach the sync sheet. Times are safe on this phone.',
+      st_saving: 'Saving…',
+      st_synced_at: 'Synced at {t}',
+      st_synced: 'Synced',
+      pb_chip: '200 free PB',
+      base: 'base',
+      in: 'in range',
+      fast: 'fast',
+      slow: 'slow',
+      p_hold: 'Hold',
+      p_desc: 'Descend',
+      p_asc: 'Ascend',
+      on_t: 'on {t}',
+      rest_s: '{n} s rest',
+      rest_m: '{t} rest',
+      rep_rest: '{n} s rest',
+      late: 'late',
+      tr_desc: 'descended <b>{k} of {n}</b>',
+      tr_asc: 'ascended <b>{k} of {n}</b>',
+      no_times: 'No times yet',
+      sum_logged: 'Logged',
+      sum_avg: 'avg',
+      sum_best: 'best',
+      sum_in: 'in range',
+      sum_per: 'per 100',
+      target_small: 'target',
+      set_note_ph: 'Notes, only if needed (e.g. descend 1–4 ×2)',
+      set_note_aria: 'Set notes',
+      del_set: 'Delete set',
+      del_q: 'Delete?',
+      nudge: 'Times are saved on this phone only. Set up sync to see them on other devices too.',
+      nudge_btn: 'Set up sync',
+      no_session: 'No session open.',
+      start_today: 'Start today’s session',
+      date: 'Date',
+      pool: 'Pool',
+      retarget: 'Update targets to PB',
+      new_session: 'New session',
+      s_notes: 'Notes',
+      s_notes_ph: 'How it felt, coach comments',
+      no_sets: 'No sets yet. Add the first one below.',
+      add_set: 'Add a set',
+      reps: 'Reps',
+      dist: 'Distance (m)',
+      zone: 'Zone',
+      no_target: 'No target',
+      timing: 'Timing',
+      on_opt: 'On (send-off)',
+      rest_opt: 'Rest',
+      sendoff_lbl: 'Send-off',
+      rest_lbl: 'Rest time',
+      pattern: 'Pattern',
+      stroke: 'Stroke',
+      f_note: 'Notes (optional, for anything extra)',
+      f_note_ph: 'e.g. descend 1–4 ×2, build each 50',
+      add_btn: 'Add set',
+      hint: 'Type times as 1:05.3, 1.05.3, 105.3 (=1:05.3) or 65.3. Press Enter to jump to the next rep.',
+      prev_target: 'Target per {d} m',
+      prev_none: 'No target for this set',
+      bad_set: 'Check reps (1–60) and distance (25 m or more).',
+      rep_aria: 'Rep {n}',
+      st_Free: 'Free',
+      st_Back: 'Back',
+      st_Breast: 'Breast',
+      st_Fly: 'Fly',
+      st_IM: 'IM',
+      st_Kick: 'Kick',
+      st_Pull: 'Pull',
+      st_Choice: 'Choice',
+      paces_base: 's per 100 base, {pool} pool',
+      paces_rep: 'Rep',
+      paces_range: '+{a} to +{b}',
+      paces_note: 'Base = 200 free PB ÷ 2{conv}. Target per 100 = base + zone offset, scaled to the rep distance.',
+      paces_conv: ', converted from {c} by {p}%',
+      chart_title: '{z}: average pace per 100 by session (faster is higher)',
+      chart_empty: 'No times logged in this zone yet',
+      tip_avg: 'avg {a} /100 · {n} reps',
+      tip_target: 'target {a} – {b}',
+      th_date: 'Date',
+      th_pool: 'Pool',
+      th_sets: 'Sets',
+      th_m: 'Metres',
+      th_in: 'In range',
+      no_sessions: 'No sessions yet.',
+      open_ses: 'Open session',
+      del_ses: 'Delete session',
+      sync_h: 'Sync',
+      sync_p: 'Use the same swimmer code on every phone or computer that should share this swimmer’s times. One swimmer per device.',
+      code_lbl: 'Swimmer code',
+      code_ph: 'e.g. deniz-7k2q',
+      link_lbl: 'Sync sheet link',
+      link_set: ' (already set in the app)',
+      connect: 'Connect',
+      save_sync: 'Save sync settings',
+      gencode: 'Make a code',
+      disconnect: 'Stop syncing',
+      privacy: 'Anyone who has both the sync link and a code can see that swimmer’s times, so use a code that’s hard to guess.',
+      bad_code: 'Codes use 4 to 40 letters, numbers or dashes.',
+      bad_url: 'Paste the web app link from Apps Script (it starts with https://script.google.com/).',
+      connecting: 'Connecting…',
+      conn_err: 'Couldn’t reach the sync sheet. Check the link and that the web app is deployed for “Anyone”.',
+      connected_1: 'Connected. 1 session for this code.',
+      connected_n: 'Connected. {n} sessions for this code.',
+      swimmer_h: 'Swimmer',
+      name: 'Name',
+      optional: 'Optional',
+      pb_lbl: '200 free PB',
+      pb_pool: 'PB pool',
+      conv_lbl: 'LC ↔ SC conversion %',
+      round_lbl: 'Round targets to',
+      round_s: 'Whole seconds',
+      round_t: 'Tenths',
+      pb_note: 'Changing the PB updates the pace table and new sets. Logged sets keep the targets they were swum to, unless you press “Update targets to PB” on that session.',
+      zones_h: 'Zones',
+      zones_sub: 'offset in seconds per 100, added to PB ÷ 2',
+      z_name: 'Name',
+      z_desc: 'Description',
+      z_from: 'From +',
+      z_to: 'To +',
+      add_zone: 'Add zone',
+      del_zone: 'Delete zone',
+      backup_h: 'Backup',
+      export: 'Export data',
+      import: 'Import file',
+      backup_note: 'Exports are plain JSON (sessions, sets, targets and rep times). Importing adds the file’s sessions to this device and updates any that match.',
+      imp_bad: 'That file isn’t a Pace Log export.',
+      imp_q: 'Add the {n} sessions in this file to this device? Matching sessions are replaced by the file’s copy.',
+      imp_yes: 'Import',
+      imp_no: 'Cancel',
+      exp_copy: 'Copy the data from the box below.',
+      locale: 'en-GB'
+    },
+    tr: {
+      nav_log: 'Kayıt',
+      nav_paces: 'Tempolar',
+      nav_history: 'Geçmiş',
+      nav_setup: 'Ayarlar',
+      h_paces: 'Tempo hedefleri',
+      h_history: 'Geçmiş',
+      h_setup: 'Ayarlar',
+      sync_now: 'Senkronize et',
+      key_avg: '100 başına ortalama',
+      key_target: 'Hedef aralık',
+      chart_aria: 'Antrenmanlara göre 100 başına ortalama tempo',
+      st_local: 'Yalnızca bu telefonda kayıtlı. Diğer cihazlarda kullanmak için <a href="#setup">senkronizasyonu kurun</a>.',
+      st_syncing: 'Senkronize ediliyor…',
+      st_offline: 'Çevrimdışı. Süreler bu telefonda güvende, internet gelince senkronize olacak.',
+      st_error: 'Senkronizasyon tablosuna ulaşılamadı. Süreler bu telefonda güvende.',
+      st_saving: 'Kaydediliyor…',
+      st_synced_at: 'Senkronize edildi · {t}',
+      st_synced: 'Senkronize edildi',
+      pb_chip: '200 serbest PB',
+      base: 'taban',
+      in: 'hedefte',
+      fast: 'hızlı',
+      slow: 'yavaş',
+      p_hold: 'Sabit',
+      p_desc: 'Hızlan',
+      p_asc: 'Yavaşla',
+      on_t: '{t} çıkış',
+      rest_s: '{n} sn dinlenme',
+      rest_m: '{t} dinlenme',
+      rep_rest: '{n} sn ara',
+      late: 'geç',
+      tr_desc: 'hızlandı <b>{k}/{n}</b>',
+      tr_asc: 'yavaşladı <b>{k}/{n}</b>',
+      no_times: 'Henüz süre yok',
+      sum_logged: 'Girilen',
+      sum_avg: 'ort.',
+      sum_best: 'en iyi',
+      sum_in: 'hedefte',
+      sum_per: '100 başına',
+      target_small: 'hedef',
+      set_note_ph: 'Not, gerekirse (ör. 1–4 hızlan ×2)',
+      set_note_aria: 'Set notu',
+      del_set: 'Seti sil',
+      del_q: 'Sil?',
+      nudge: 'Süreler yalnızca bu telefonda kayıtlı. Diğer cihazlarda da görmek için senkronizasyonu kurun.',
+      nudge_btn: 'Senkronizasyonu kur',
+      no_session: 'Açık antrenman yok.',
+      start_today: 'Bugünün antrenmanını başlat',
+      date: 'Tarih',
+      pool: 'Havuz',
+      retarget: 'Hedefleri PB’ye göre güncelle',
+      new_session: 'Yeni antrenman',
+      s_notes: 'Notlar',
+      s_notes_ph: 'Nasıl geçti, antrenör yorumları',
+      no_sets: 'Henüz set yok. İlk seti aşağıdan ekleyin.',
+      add_set: 'Set ekle',
+      reps: 'Tekrar',
+      dist: 'Mesafe (m)',
+      zone: 'Bölge',
+      no_target: 'Hedef yok',
+      timing: 'Zamanlama',
+      on_opt: 'Çıkış',
+      rest_opt: 'Dinlenme',
+      sendoff_lbl: 'Çıkış süresi',
+      rest_lbl: 'Dinlenme süresi',
+      pattern: 'Seri tipi',
+      stroke: 'Stil',
+      f_note: 'Notlar (isteğe bağlı, ek bilgi için)',
+      f_note_ph: 'ör. 1–4 hızlan ×2, her 50’de artır',
+      add_btn: 'Set ekle',
+      hint: 'Süreleri 1:05.3, 1.05.3, 105.3 (=1:05.3) ya da 65.3 olarak yazın. Sonraki tekrara geçmek için Enter’a basın.',
+      prev_target: '{d} m için hedef',
+      prev_none: 'Bu set için hedef yok',
+      bad_set: 'Tekrar sayısını (1–60) ve mesafeyi (en az 25 m) kontrol edin.',
+      rep_aria: '{n}. tekrar',
+      st_Free: 'Serbest',
+      st_Back: 'Sırtüstü',
+      st_Breast: 'Kurbağalama',
+      st_Fly: 'Kelebek',
+      st_IM: 'Karışık',
+      st_Kick: 'Ayak',
+      st_Pull: 'Kol',
+      st_Choice: 'Seçmeli',
+      paces_base: 'sn /100 taban, {pool} havuz',
+      paces_rep: 'Tekrar',
+      paces_range: '+{a} ile +{b}',
+      paces_note: 'Taban = 200 serbest PB ÷ 2{conv}. 100 başına hedef = taban + bölge farkı, tekrar mesafesine göre ölçeklenir.',
+      paces_conv: ' ({c} süresinden %{p} ile dönüştürüldü)',
+      chart_title: '{z}: antrenmanlara göre 100 başına ortalama tempo (yukarısı daha hızlı)',
+      chart_empty: 'Bu bölgede henüz süre yok',
+      tip_avg: 'ort. {a} /100 · {n} tekrar',
+      tip_target: 'hedef {a} – {b}',
+      th_date: 'Tarih',
+      th_pool: 'Havuz',
+      th_sets: 'Set',
+      th_m: 'Metre',
+      th_in: 'Hedefte',
+      no_sessions: 'Henüz antrenman yok.',
+      open_ses: 'Antrenmanı aç',
+      del_ses: 'Antrenmanı sil',
+      sync_h: 'Senkronizasyon',
+      sync_p: 'Bu yüzücünün sürelerini paylaşacak her telefon ya da bilgisayarda aynı yüzücü kodunu kullanın. Her cihazda tek yüzücü.',
+      code_lbl: 'Yüzücü kodu',
+      code_ph: 'ör. deniz-7k2q',
+      link_lbl: 'Senkronizasyon bağlantısı',
+      link_set: ' (uygulamada hazır)',
+      connect: 'Bağlan',
+      save_sync: 'Ayarları kaydet',
+      gencode: 'Kod oluştur',
+      disconnect: 'Senkronizasyonu durdur',
+      privacy: 'Senkronizasyon bağlantısını ve kodu bilen herkes o yüzücünün sürelerini görebilir, bu yüzden tahmin edilmesi zor bir kod kullanın.',
+      bad_code: 'Kod 4–40 harf, rakam ya da tireden oluşmalı.',
+      bad_url: 'Apps Script’teki web uygulaması bağlantısını yapıştırın (https://script.google.com/ ile başlar).',
+      connecting: 'Bağlanıyor…',
+      conn_err: 'Senkronizasyon tablosuna ulaşılamadı. Bağlantıyı ve web uygulamasının “Herkes” için yayınlandığını kontrol edin.',
+      connected_1: 'Bağlandı. Bu kodda 1 antrenman var.',
+      connected_n: 'Bağlandı. Bu kodda {n} antrenman var.',
+      swimmer_h: 'Yüzücü',
+      name: 'Ad',
+      optional: 'İsteğe bağlı',
+      pb_lbl: '200 serbest PB',
+      pb_pool: 'PB havuzu',
+      conv_lbl: 'LC ↔ SC dönüşüm %',
+      round_lbl: 'Hedef yuvarlama',
+      round_s: 'Tam saniye',
+      round_t: 'Saniyenin onda biri',
+      pb_note: 'PB’yi değiştirmek tempo tablosunu ve yeni setleri günceller. Girilmiş setler, o antrenmanda “Hedefleri PB’ye göre güncelle”ye basılmadıkça yüzüldükleri hedefleri korur.',
+      zones_h: 'Bölgeler',
+      zones_sub: '100 başına saniye farkı, PB ÷ 2’ye eklenir',
+      z_name: 'Ad',
+      z_desc: 'Açıklama',
+      z_from: 'Başlangıç +',
+      z_to: 'Bitiş +',
+      add_zone: 'Bölge ekle',
+      del_zone: 'Bölgeyi sil',
+      backup_h: 'Yedekleme',
+      export: 'Verileri dışa aktar',
+      import: 'Dosyadan içe aktar',
+      backup_note: 'Dışa aktarılan dosya düz JSON’dur (antrenmanlar, setler, hedefler ve tekrar süreleri). İçe aktarma, dosyadaki antrenmanları bu cihaza ekler ve eşleşenleri günceller.',
+      imp_bad: 'Bu dosya bir Pace Log yedeği değil.',
+      imp_q: 'Bu dosyadaki {n} antrenman bu cihaza eklensin mi? Eşleşen antrenmanların yerini dosyadaki kopya alır.',
+      imp_yes: 'İçe aktar',
+      imp_no: 'İptal',
+      exp_copy: 'Verileri aşağıdaki kutudan kopyalayın.',
+      locale: 'tr-TR'
+    }
+  };
+  var LSL = 'pacelog-lang';
+  var lang = 'tr';
+  try {
+    var l = localStorage.getItem(LSL);
+    if (l === 'en' || l === 'tr') lang = l;
+  } catch (e) {}
+  var strokeName = function strokeName(x) {
+    return T[lang]['st_' + x] || x;
+  };
   var fmtDate = function fmtDate(s) {
     var d = new Date(s + 'T12:00');
-    return isNaN(d) ? s : d.toLocaleDateString(undefined, {
+    return isNaN(d) ? s : d.toLocaleDateString(t('locale'), {
       day: 'numeric',
       month: 'short'
     });
   };
   var hhmm = function hhmm(d) {
-    return d.toLocaleTimeString(undefined, {
+    return d.toLocaleTimeString(t('locale'), {
       hour: '2-digit',
       minute: '2-digit'
     });
@@ -1676,11 +2041,8 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   var fmtT = function fmtT(t) {
     return fmt(t, state.settings.round === 's' ? 0 : 1);
   };
-  var LBL = {
-    in: 'in range',
-    fast: 'fast',
-    slow: 'slow',
-    '': ''
+  var LBL = function LBL(s) {
+    return s ? t(s) : '';
   };
 
   /* ---------- sync with the Google Sheet ---------- */
@@ -1733,9 +2095,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     note: ''
   };
   var PATTERNS = {
-    hold: 'Hold',
-    desc: 'Descend',
-    asc: 'Ascend'
+    hold: 'p_hold',
+    desc: 'p_desc',
+    asc: 'p_asc'
   };
   var valid = function valid(t) {
     return t != null && !isNaN(t);
@@ -1767,8 +2129,19 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             }
             return _context3.a(2, sync());
           case 2:
-            if (!(b.dataset.pool && s)) {
+            if (!b.dataset.lang) {
               _context3.n = 3;
+              break;
+            }
+            lang = b.dataset.lang === 'en' ? 'en' : 'tr';
+            try {
+              localStorage.setItem(LSL, lang);
+            } catch (x) {}
+            route();
+            return _context3.a(2);
+          case 3:
+            if (!(b.dataset.pool && s)) {
+              _context3.n = 4;
               break;
             }
             s.pool = b.dataset.pool;
@@ -1778,33 +2151,33 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             commit('s');
             renderLog();
             return _context3.a(2);
-          case 3:
+          case 4:
             if (!b.dataset.pp) {
-              _context3.n = 4;
+              _context3.n = 5;
               break;
             }
             pacePool = b.dataset.pp;
             renderPaces();
             return _context3.a(2);
-          case 4:
+          case 5:
             if (!b.dataset.hz) {
-              _context3.n = 5;
+              _context3.n = 6;
               break;
             }
             histZone = b.dataset.hz;
             renderHistory();
             return _context3.a(2);
-          case 5:
+          case 6:
             if (!(a === 'new')) {
-              _context3.n = 6;
+              _context3.n = 7;
               break;
             }
             newSession();
-            _context3.n = 20;
+            _context3.n = 21;
             break;
-          case 6:
+          case 7:
             if (!(a === 'retarget' && s)) {
-              _context3.n = 7;
+              _context3.n = 8;
               break;
             }
             s.sets.forEach(function (st) {
@@ -1812,21 +2185,21 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             });
             commit('s');
             renderLog();
-            _context3.n = 20;
+            _context3.n = 21;
             break;
-          case 7:
+          case 8:
             if (!(a === 'addset' && s)) {
-              _context3.n = 9;
+              _context3.n = 10;
               break;
             }
             reps = Math.round(+form.reps), dist = Math.round(+form.dist), iv = parseT(form.int);
             if (reps >= 1 && reps <= 60 && dist >= 25) {
-              _context3.n = 8;
+              _context3.n = 9;
               break;
             }
-            $('#preview').textContent = 'Check reps (1–60) and distance (25 m or more).';
+            $('#preview').textContent = t('bad_set');
             return _context3.a(2);
-          case 8:
+          case 9:
             s.sets.push({
               id: uid(),
               reps: reps,
@@ -1843,11 +2216,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             form.note = '';
             commit('s');
             renderLog();
-            _context3.n = 20;
+            _context3.n = 21;
             break;
-          case 9:
+          case 10:
             if (!(a === 'delset' && s)) {
-              _context3.n = 10;
+              _context3.n = 11;
               break;
             }
             twoStep(b, function () {
@@ -1857,22 +2230,22 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               commit('s');
               renderLog();
             });
-            _context3.n = 20;
+            _context3.n = 21;
             break;
-          case 10:
+          case 11:
             if (!(a === 'open')) {
-              _context3.n = 11;
+              _context3.n = 12;
               break;
             }
             state.current = b.dataset.id;
             persist();
             location.hash = '#log';
             route();
-            _context3.n = 20;
+            _context3.n = 21;
             break;
-          case 11:
+          case 12:
             if (!(a === 'delses')) {
-              _context3.n = 12;
+              _context3.n = 13;
               break;
             }
             twoStep(b, function () {
@@ -1885,11 +2258,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               commit('x');
               renderHistory();
             });
-            _context3.n = 20;
+            _context3.n = 21;
             break;
-          case 12:
+          case 13:
             if (!(a === 'addzone')) {
-              _context3.n = 13;
+              _context3.n = 14;
               break;
             }
             state.zones.push({
@@ -1900,11 +2273,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             });
             commit('c');
             renderSetup();
-            _context3.n = 20;
+            _context3.n = 21;
             break;
-          case 13:
+          case 14:
             if (!(a === 'delzone')) {
-              _context3.n = 14;
+              _context3.n = 15;
               break;
             }
             twoStep(b, function () {
@@ -1912,36 +2285,36 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               commit('c');
               renderSetup();
             });
-            _context3.n = 20;
+            _context3.n = 21;
             break;
-          case 14:
+          case 15:
             if (!(a === 'gencode')) {
-              _context3.n = 15;
+              _context3.n = 16;
               break;
             }
             $('#syCode').value = genCode();
-            _context3.n = 20;
+            _context3.n = 21;
             break;
-          case 15:
+          case 16:
             if (!(a === 'connect')) {
-              _context3.n = 19;
+              _context3.n = 20;
               break;
             }
             code = $('#syCode').value.trim().toLowerCase(), url = $('#syUrl').value.trim(), msg = $('#syMsg');
             if (/^[a-z0-9-]{4,40}$/.test(code)) {
-              _context3.n = 16;
-              break;
-            }
-            msg.textContent = 'Codes use 4 to 40 letters, numbers or dashes.';
-            return _context3.a(2);
-          case 16:
-            if (/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) {
               _context3.n = 17;
               break;
             }
-            msg.textContent = 'Paste the web app link from Apps Script (it starts with https://script.google.com/).';
+            msg.textContent = t('bad_code');
             return _context3.a(2);
           case 17:
+            if (/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) {
+              _context3.n = 18;
+              break;
+            }
+            msg.textContent = t('bad_url');
+            return _context3.a(2);
+          case 18:
             if (code !== cfg.code || url !== cfg.url) {
               cfg.code = code;
               cfg.url = url;
@@ -1950,15 +2323,17 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               state.dirty = state.sessions.length > 0 || !!state.cu;
               persist();
             }
-            msg.textContent = 'Connecting…';
-            _context3.n = 18;
+            msg.textContent = t('connecting');
+            _context3.n = 19;
             return sync();
-          case 18:
-            renderSetup();
-            $('#syMsg').textContent = syncErr ? 'Couldn’t reach the sync sheet. Check the link and that the web app is deployed for “Anyone”.' : "Connected. ".concat(state.sessions.length, " session").concat(state.sessions.length === 1 ? '' : 's', " for this code.");
-            _context3.n = 20;
-            break;
           case 19:
+            renderSetup();
+            $('#syMsg').textContent = syncErr ? t('conn_err') : state.sessions.length === 1 ? t('connected_1') : t('connected_n', {
+              n: state.sessions.length
+            });
+            _context3.n = 21;
+            break;
+          case 20:
             if (a === 'disconnect') twoStep(b, function () {
               cfg.code = '';
               saveCfg();
@@ -1980,7 +2355,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               pendingImport = null;
               $('#impMsg').innerHTML = '';
             }
-          case 20:
+          case 21:
             return _context3.a(2);
         }
       }, _callee3);
@@ -2001,7 +2376,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       var s = ok ? status(v, st.at) : '',
         lab = t.closest('.rep');
       lab.className = 'rep ' + s;
-      lab.querySelector('em').textContent = ok ? LBL[s] : '?';
+      lab.querySelector('em').textContent = ok ? LBL(s) : '?';
       $$('input[data-set="' + st.id + '"]').forEach(function (inp) {
         var x = inp.closest('.rep').querySelector('.rx');
         if (x) x.innerHTML = repExtra(st, +inp.dataset.rep);
@@ -2011,7 +2386,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     }
     if (t.id === 'fTiming') {
       form.timing = t.value;
-      $('#fIntLbl').textContent = t.value === 'rest' ? 'Rest time' : 'Send-off';
+      $('#fIntLbl').textContent = T[lang][t.value === 'rest' ? 'rest_lbl' : 'sendoff_lbl'];
       $('#fInt').placeholder = t.value === 'rest' ? '0:20' : '1:30';
       return;
     }
@@ -2097,11 +2472,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         } catch (x) {}
         var m = $('#impMsg');
         if (!d || !Array.isArray(d.sessions) || !Array.isArray(d.zones)) {
-          m.innerHTML = '<p class="note" style="color:var(--slow)">That file isn’t a Pace Log export.</p>';
+          m.innerHTML = "<p class=\"note\" style=\"color:var(--slow)\">".concat(T[lang].imp_bad, "</p>");
           return;
         }
         pendingImport = d;
-        m.innerHTML = "<div class=\"banner\"><span>Add the ".concat(d.sessions.length, " sessions in this file to this device? Matching sessions are replaced by the file\u2019s copy.</span><span><button class=\"btn warn\" data-act=\"impyes\">Import</button> <button class=\"btn\" data-act=\"impno\">Cancel</button></span></div>");
+        m.innerHTML = "<div class=\"banner\"><span>".concat(T[lang].imp_q.split('{n}').join(d.sessions.length), "</span><span><button class=\"btn warn\" data-act=\"impyes\">").concat(T[lang].imp_yes, "</button> <button class=\"btn\" data-act=\"impno\">").concat(T[lang].imp_no, "</button></span></div>");
       };
       r.readAsText(t.files[0]);
       t.value = '';
