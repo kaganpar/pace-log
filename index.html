@@ -8,6 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pace Log">
 <title>Pace Log</title>
+<script>(function(){function show(t){var e=document.getElementById('saveStatus');if(e){e.textContent=t;e.style.color='#c8322a';e.style.fontWeight='600'}else window.__plErr=t}
+window.onerror=function(m,s,l){show('App error: '+m+(l?' (line '+l+')':'')+'. Please send this message to Kagan.');};
+document.addEventListener('DOMContentLoaded',function(){if(window.__plErr)show(window.__plErr)});})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
@@ -119,344 +122,1950 @@ textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;border-rad
   <section id="v-setup" hidden><h2>Setup</h2><div id="setupBody"></div></section>
 </main>
 <script>
-{
-/* Paste your Google Apps Script web app URL here (it ends in /exec), so swimmers only need their code. */
-const SYNC_URL='https://script.google.com/macros/s/AKfycbxDxcbqdlgMii3TqDaElfbXibE43Rtk_i05xJ3MLddUMMo-nQKhZOTzyNSns6iXppdi5Q/exec';
+(function(){
+if(!String.prototype.padStart)String.prototype.padStart=function(n,c){var s=String(this);c=c===undefined?' ':String(c);while(s.length<n)s=c+s;return s};
+if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){var r=[];for(var i=0;i<this.length;i++){var v=f.call(t,this[i],i,this);if(Array.isArray(v))r.push.apply(r,v);else r.push(v)}return r};
+if(!Array.prototype.includes)Array.prototype.includes=function(x){return this.indexOf(x)>-1};
+if(!String.prototype.includes)String.prototype.includes=function(x){return this.indexOf(x)>-1};
+if(!Object.assign)Object.assign=function(t){for(var i=1;i<arguments.length;i++){var s=arguments[i];if(s)for(var k in s)if(Object.prototype.hasOwnProperty.call(s,k))t[k]=s[k]}return t};
+if(!window.fetch)window.fetch=function(url,opt){opt=opt||{};return new Promise(function(res,rej){var x=new XMLHttpRequest();x.open(opt.method||'GET',url,true);
+ x.onload=function(){res({ok:x.status>=200&&x.status<300,status:x.status,json:function(){return Promise.resolve(JSON.parse(x.responseText))},text:function(){return Promise.resolve(x.responseText)}})};
+ x.onerror=function(){rej(new TypeError('Network request failed'))};x.send(opt.body||null)})};
+})();
+/**
+ * Copyright (c) 2014-present, Facebook, Inc.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
 
-const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS='pacelog-web-v1',LSC='pacelog-sync-v1';
-const ZONES0=[{id:'E1',desc:'Aerobic / flow',min:11,max:13},{id:'E1+',desc:'',min:8,max:10},{id:'E2',desc:'',min:6,max:8},{id:'E3',desc:'',min:2,max:4}];
-const STROKES=['Free','Back','Breast','Fly','IM','Kick','Pull','Choice'];
-const DISTS=[25,50,75,100,150,200,300,400,500,800,1000];
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
-const fmtDate=s=>{const d=new Date(s+'T12:00');return isNaN(d)?s:d.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
-const hhmm=d=>d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+var runtime = (function (exports) {
+  "use strict";
 
-function parseT(raw){
-  const s=String(raw==null?'':raw).trim().replace(/,/g,'.');let m;
-  if(!s)return null;
-  if((m=s.match(/^(\d+):(\d{1,2}(?:\.\d+)?)$/)))return +m[2]<60?+m[1]*60+ +m[2]:NaN;
-  if((m=s.match(/^(\d+)\.(\d{2})\.(\d+)$/)))return +m[2]<60?+m[1]*60+ +m[2]+ +('0.'+m[3]):NaN;
-  if((m=s.match(/^(\d)\.(\d{2})$/)))return +m[2]<60?+m[1]*60+ +m[2]:NaN;
-  if(/^\d{3,4}$/.test(s)){const n=+s;return n%100<60?Math.floor(n/100)*60+n%100:NaN}
-  if((m=s.match(/^(\d{1,2})(\d{2})\.(\d+)$/)))return +m[2]<60?+m[1]*60+ +m[2]+ +('0.'+m[3]):NaN;
-  if(/^\d+(\.\d+)?$/.test(s))return +s;
-  return NaN;
-}
-function fmt(t,dec=1){
-  if(t==null||isNaN(t))return '–';
-  const f=10**dec,x=Math.round(t*f)/f,m=Math.floor(x/60),sec=x-m*60;let ss=sec.toFixed(dec);
-  if(m>0&&sec<10)ss='0'+ss;return m>0?m+':'+ss:ss;
-}
+  var Op = Object.prototype;
+  var hasOwn = Op.hasOwnProperty;
+  var defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; };
+  var undefined; // More compressible than void 0.
+  var $Symbol = typeof Symbol === "function" ? Symbol : {};
+  var iteratorSymbol = $Symbol.iterator || "@@iterator";
+  var asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator";
+  var toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag";
 
-/* ---------- state ---------- */
-function fresh(){return{v:1,swimmer:{name:'',pb:119,course:'LC'},settings:{conv:2,round:'s'},zones:JSON.parse(JSON.stringify(ZONES0)),sessions:[],deleted:[],cu:0,current:null,srv:0,dirty:false,ed:0}}
-let state=fresh();
-try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.zones)state=Object.assign(fresh(),d)}catch(e){}
-let cfg={url:'',code:''};
-try{Object.assign(cfg,JSON.parse(localStorage.getItem(LSC)||'{}'))}catch(e){}
-if(!cfg.url)cfg.url=SYNC_URL;
-const synced=()=>!!(cfg.url&&cfg.code);
-function persist(){try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}}
-function saveCfg(){try{localStorage.setItem(LSC,JSON.stringify(cfg))}catch(e){}}
-const payload=()=>({v:1,swimmer:state.swimmer,settings:state.settings,zones:state.zones,cu:state.cu||0,sessions:state.sessions,deleted:state.deleted||[]});
+  function define(obj, key, value) {
+    Object.defineProperty(obj, key, {
+      value: value,
+      enumerable: true,
+      configurable: true,
+      writable: true
+    });
+    return obj[key];
+  }
+  try {
+    // IE 8 has a broken Object.defineProperty that only works on DOM objects.
+    define({}, "");
+  } catch (err) {
+    define = function(obj, key, value) {
+      return obj[key] = value;
+    };
+  }
 
-/* kind: 's' = the open session changed, 'c' = swimmer, settings or zones changed, 'x' = other */
-function commit(kind='s'){
-  if(kind==='s'){const s=cur();if(s)s.u=Date.now()}
-  if(kind==='c')state.cu=Date.now();
-  state.ed=(state.ed||0)+1;state.dirty=true;persist();scheduleSync();
-}
+  function wrap(innerFn, outerFn, self, tryLocsList) {
+    // If outerFn provided and outerFn.prototype is a Generator, then outerFn.prototype instanceof Generator.
+    var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator;
+    var generator = Object.create(protoGenerator.prototype);
+    var context = new Context(tryLocsList || []);
 
-const fmtT=t=>fmt(t,state.settings.round==='s'?0:1);
-function base100(pool){const sw=state.swimmer,c=(+state.settings.conv||0)/100;let b=sw.pb/2;if(sw.course!==pool)b*=sw.course==='LC'?1-c:1+c;return b}
-function rnd(x){return state.settings.round==='s'?Math.round(x+1e-9):Math.round(x*10+1e-9)/10}
-function target(zid,dist,pool){
-  const z=state.zones.find(z=>z.id===zid);if(!z||!dist||!state.swimmer.pb)return null;
-  const b=base100(pool),a=Math.min(+z.min,+z.max),c=Math.max(+z.min,+z.max);
-  return{lo:rnd((b+a)*dist/100),hi:rnd((b+c)*dist/100)};
-}
-function status(t,at){if(!at||t==null||isNaN(t))return '';const tol=state.settings.round==='s'?.99:.09;return t<at.lo-1e-9?'fast':t>at.hi+tol?'slow':'in'}
-const LBL={in:'in range',fast:'fast',slow:'slow','':''};
+    // The ._invoke method unifies the implementations of the .next,
+    // .throw, and .return methods.
+    defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) });
 
-/* ---------- sync with the Google Sheet ---------- */
-let syncing=false,again=false,timer=null,lastSync=null,syncErr='',needRender=false;
-function merge(L,R){
-  const del=new Set([...(L.deleted||[]),...(R.deleted||[])]),m=new Map();
-  [...(R.sessions||[]),...(L.sessions||[])].forEach(s=>{if(del.has(s.id))return;const o=m.get(s.id);if(!o||(s.u||0)>=(o.u||0))m.set(s.id,s)});
-  const c=(R.cu||0)>(L.cu||0)?R:L;
-  return{v:1,swimmer:c.swimmer,settings:c.settings,zones:c.zones,cu:c.cu||0,sessions:[...m.values()],deleted:[...del].slice(-500)};
-}
-function apply(p,srv,dirty){
-  const keep=state.current,ed=state.ed;
-  state=Object.assign(fresh(),p,{srv,dirty,ed});
-  state.current=state.sessions.some(s=>s.id===keep)?keep:latestId();
-  persist();
-  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('main input,main select'))needRender=true;else route();
-}
-async function api(post){
-  const url=post?cfg.url:cfg.url+(cfg.url.includes('?')?'&':'?')+'code='+encodeURIComponent(cfg.code)+'&t='+Date.now();
-  const r=await fetch(url,post?{method:'POST',body:JSON.stringify(post)}:{cache:'no-store'});
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  return r.json();
-}
-function scheduleSync(ms=2500){clearTimeout(timer);if(synced())timer=setTimeout(sync,ms);updStatus()}
-async function sync(){
-  if(!synced())return updStatus();
-  if(syncing){again=true;return}
-  clearTimeout(timer);syncing=true;syncErr='';updStatus();
-  try{
-    for(let i=0;i<4;i++){
-      const g=await api();
-      if(!g.ok)throw new Error(g.error||'server');
-      if(g.rev>state.srv){
-        if(!state.dirty||!g.data){if(g.data)apply(g.data,g.rev,false);else state.srv=g.rev;}
-        else apply(merge(payload(),g.data),g.rev,true);
-      }
-      if(!state.dirty)break;
-      const ed=state.ed,r=await api({code:cfg.code,baseRev:state.srv,data:payload()});
-      if(r.ok){state.srv=r.rev;if(state.ed===ed)state.dirty=false;else again=true;persist();break}
-      if(!r.conflict)throw new Error(r.error||'server');
+    return generator;
+  }
+  exports.wrap = wrap;
+
+  // Try/catch helper to minimize deoptimizations. Returns a completion
+  // record like context.tryEntries[i].completion. This interface could
+  // have been (and was previously) designed to take a closure to be
+  // invoked without arguments, but in all the cases we care about we
+  // already have an existing method we want to call, so there's no need
+  // to create a new function object. We can even get away with assuming
+  // the method takes exactly one argument, since that happens to be true
+  // in every case, so we don't have to touch the arguments object. The
+  // only additional allocation required is the completion record, which
+  // has a stable shape and so hopefully should be cheap to allocate.
+  function tryCatch(fn, obj, arg) {
+    try {
+      return { type: "normal", arg: fn.call(obj, arg) };
+    } catch (err) {
+      return { type: "throw", arg: err };
     }
-    lastSync=new Date();
-  }catch(e){syncErr=navigator.onLine===false?'offline':'error'}
-  syncing=false;updStatus();
-  if(again){again=false;scheduleSync(1500)}
-}
-function updStatus(){
-  const st=$('#saveStatus'),b=$('#syncBtn');st.classList.remove('dirty');b.hidden=!synced();
-  if(!synced()){st.innerHTML='Saved on this phone only. <a href="#setup">Set up sync</a> to use it on other devices.';return}
-  if(syncing)st.textContent='Syncing…';
-  else if(syncErr==='offline'){st.textContent='Offline. Times are safe on this phone and will sync when you’re back online.';st.classList.add('dirty')}
-  else if(syncErr){st.textContent='Couldn’t reach the sync sheet. Times are safe on this phone.';st.classList.add('dirty')}
-  else if(state.dirty)st.textContent='Saving…';
-  else st.textContent=lastSync?'Synced at '+hhmm(lastSync):'Synced';
-}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
-addEventListener('online',()=>sync());
-document.addEventListener('focusout',()=>{setTimeout(()=>{if(needRender&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('main input,main select'))){needRender=false;route()}},50)});
-
-/* ---------- helpers ---------- */
-const cur=()=>state.sessions.find(s=>s.id===state.current);
-const findSet=id=>{const c=cur();return c?c.sets.find(s=>s.id===id):undefined};
-const latestId=()=>([...state.sessions].sort((a,b)=>a.date<b.date?1:-1)[0]||{}).id||null;
-function hdr(){const sw=state.swimmer;$('#pbChip').innerHTML=(sw.name?esc(sw.name)+' · ':'')+'200 free PB <b>'+fmt(sw.pb,2)+'</b> '+esc(sw.course)+' · base <b>'+fmt(sw.pb/2,1)+'</b>/100'}
-
-/* ---------- Log ---------- */
-let form={reps:8,dist:100,zone:'E2',int:'',stroke:'Free'};
-function summ(st){
-  const ts=st.in.filter(t=>t!=null&&!isNaN(t));if(!ts.length)return 'No times yet';
-  const n=ts.filter(t=>status(t,st.at)==='in').length,a=mean(ts);
-  return `Logged <b>${ts.length}/${st.reps}</b> · avg <b class="num">${fmt(a)}</b> · best <b class="num">${fmt(Math.min(...ts))}</b> · ${st.at?`in range <b>${n}/${ts.length}</b> · `:''}per 100 <b class="num">${fmt(a*100/st.dist)}</b>`;
-}
-function setCard(st){
-  const tgt=st.at?`${fmtT(st.at.lo)} – ${fmtT(st.at.hi)}`:'—';
-  const reps=st.in.map((t,j)=>{const s=status(t,st.at);return `<label class="rep ${s}"><span class="rn">${j+1}</span><input inputmode="decimal" autocomplete="off" data-set="${esc(st.id)}" data-rep="${j}" value="${t==null||isNaN(t)?'':fmt(t)}" aria-label="Rep ${j+1}"><em>${LBL[s]}</em></label>`}).join('');
-  return `<div class="set"><div class="sh"><div><span class="t num">${+st.reps} × ${+st.dist} ${esc(st.stroke)}</span>${st.zone?`<span class="z">${esc(st.zone)}</span>`:''}${st.int?` <span class="note">on ${fmt(st.int,0)}</span>`:''}</div>
-  <div class="big">${tgt} <small>target</small></div></div>
-  <div class="reps">${reps}</div><div class="sh"><span class="sum" id="sum-${esc(st.id)}">${summ(st)}</span><button class="btn x warn" data-act="delset" data-id="${esc(st.id)}" aria-label="Delete set">✕</button></div></div>`;
-}
-function renderLog(){
-  const s=cur(),el=$('#logBody');
-  const nudge=synced()?'':`<div class="banner"><span>Times are saved on this phone only. Set up sync to see them on other devices too.</span><a class="btn" href="#setup" style="display:inline-flex;align-items:center;text-decoration:none">Set up sync</a></div>`;
-  if(!s){el.innerHTML=nudge+`<div class="empty"><p>No session open.</p><button class="btn pri" data-act="new">Start today’s session</button></div>`;return}
-  const zopts=state.zones.map(z=>`<option value="${esc(z.id)}"${z.id===form.zone?' selected':''}>${esc(z.id)}${z.desc?' · '+esc(z.desc):''}</option>`).join('')+`<option value=""${form.zone===''?' selected':''}>No target</option>`;
-  el.innerHTML=nudge+`<div class="card"><div class="bar" style="justify-content:space-between;margin:0">
-    <div class="bar" style="margin:0"><label class="f">Date<input type="date" id="sDate" value="${esc(s.date)}"></label>
-    <label class="f">Pool<span class="seg">${['SC','LC'].map(p=>`<button data-pool="${p}" class="${s.pool===p?'on':''}">${p==='SC'?'25 m':'50 m'}</button>`).join('')}</span></label></div>
-    <div class="bar" style="margin:0"><button class="btn" data-act="retarget">Update targets to PB</button><button class="btn" data-act="new">New session</button></div></div>
-    <label class="f" style="margin-top:10px">Notes<input id="sNotes" value="${esc(s.notes)}" placeholder="How it felt, coach comments"></label></div>
-  <div id="sets">${s.sets.map(setCard).join('')||'<p class="note">No sets yet. Add the first one below.</p>'}</div>
-  <div class="card"><h2 style="font-size:22px;margin-top:0">Add a set</h2><div class="grid">
-    <label class="f">Reps<input id="fReps" type="number" min="1" max="60" value="${esc(form.reps)}"></label>
-    <label class="f">Distance (m)<input id="fDist" type="number" min="25" step="25" list="dl" value="${esc(form.dist)}"><datalist id="dl">${DISTS.map(d=>`<option value="${d}">`).join('')}</datalist></label>
-    <label class="f">Zone<select id="fZone">${zopts}</select></label>
-    <label class="f">Interval<input id="fInt" placeholder="1:30" value="${esc(form.int)}"></label>
-    <label class="f">Stroke<select id="fStroke">${STROKES.map(x=>`<option${x===form.stroke?' selected':''}>${x}</option>`).join('')}</select></label></div>
-    <div class="bar" style="margin:12px 0 0;justify-content:space-between"><div class="preview" id="preview"></div><button class="btn pri" data-act="addset">Add set</button></div>
-    <p class="note">Type times as 1:05.3, 1.05.3, 105.3 (=1:05.3) or 65.3. Press Enter to jump to the next rep.</p></div>`;
-  preview();
-}
-function preview(){const p=$('#preview'),s=cur();if(!p||!s)return;const t=target(form.zone,+form.dist,s.pool);p.innerHTML=t?`Target per ${+form.dist} m <b>${fmtT(t.lo)} – ${fmtT(t.hi)}</b>`:'No target for this set'}
-
-/* ---------- Paces ---------- */
-let pacePool=null;
-function renderPaces(){
-  const pool=pacePool||state.swimmer.course,b=base100(pool);
-  const rows=[50,75,100,150,200,300,400,800].map(d=>`<tr><td class="num">${d} m</td>${state.zones.map(z=>{const t=target(z.id,d,pool);return `<td class="r num">${t?fmtT(t.lo)+' – '+fmtT(t.hi):'–'}</td>`}).join('')}</tr>`).join('');
-  $('#pacesBody').innerHTML=`<div class="hero"><div class="big">${fmt(b,1)} <small>s per 100 base, ${pool==='SC'?'25 m':'50 m'} pool</small></div>
-  <span class="seg">${['SC','LC'].map(p=>`<button data-pp="${p}" class="${pool===p?'on':''}">${p==='SC'?'25 m':'50 m'}</button>`).join('')}</span></div>
-  <div class="card scroll"><table><thead><tr><th>Rep</th>${state.zones.map(z=>`<th class="r">${esc(z.id)}<br><span style="font-weight:400">+${esc(z.min)} to +${esc(z.max)}</span></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="note">Base = 200 free PB ÷ 2${state.swimmer.course!==pool?`, converted from ${esc(state.swimmer.course)} by ${esc(state.settings.conv)}%`:''}. Target per 100 = base + zone offset, scaled to the rep distance.</p>`;
-}
-
-/* ---------- History ---------- */
-let histZone=null,chartCtx=null;
-function chartData(zone){
-  const out=[];
-  [...state.sessions].sort((a,b)=>a.date<b.date?-1:1).forEach(s=>{
-    const ts=[],lo=[],hi=[];
-    s.sets.forEach(st=>{if(st.zone!==zone)return;const k=100/st.dist;st.in.forEach(t=>{if(t!=null&&!isNaN(t))ts.push(t*k)});if(st.at){lo.push(st.at.lo*k);hi.push(st.at.hi*k)}});
-    if(ts.length)out.push({date:s.date,pool:s.pool,avg:mean(ts),lo:lo.length?mean(lo):null,hi:hi.length?mean(hi):null,n:ts.length});
-  });return out;
-}
-function renderHistory(){
-  if(!histZone||!state.zones.some(z=>z.id===histZone))histZone=(state.zones.find(z=>chartData(z.id).length)||state.zones[0]||{}).id;
-  $('#zoneChips').innerHTML=state.zones.map(z=>`<button data-hz="${esc(z.id)}" class="${z.id===histZone?'on':''}">${esc(z.id)}</button>`).join('');
-  $('#chartTitle').textContent=histZone?`${histZone}: average pace per 100 by session (faster is higher)`:'';
-  const list=[...state.sessions].sort((a,b)=>a.date<b.date?1:-1).map(s=>{
-    const all=s.sets.flatMap(st=>st.in.filter(t=>t!=null&&!isNaN(t)).map(t=>status(t,st.at))).filter(Boolean);
-    const m=s.sets.reduce((a,st)=>a+st.reps*st.dist,0),inr=all.filter(x=>x==='in').length;
-    return `<tr><td><button class="btn" data-act="open" data-id="${esc(s.id)}" aria-label="Open session">${esc(fmtDate(s.date))}</button></td><td>${s.pool==='SC'?'25 m':'50 m'}</td><td class="r">${s.sets.length}</td><td class="r">${m}</td><td class="r">${all.length?Math.round(inr/all.length*100)+'%':'–'}</td>
-    <td class="r"><button class="btn x warn" data-act="delses" data-id="${esc(s.id)}" aria-label="Delete session">✕</button></td></tr>`}).join('');
-  $('#histList').innerHTML=state.sessions.length?`<div class="card scroll"><table><thead><tr><th>Date</th><th>Pool</th><th class="r">Sets</th><th class="r">Metres</th><th class="r">In range</th><th></th></tr></thead><tbody>${list}</tbody></table></div>`:'<p class="note">No sessions yet.</p>';
-  draw();
-}
-function draw(){
-  const s=$('#chart');const W=s.clientWidth,H=s.clientHeight;if(!W||!H||$('#v-history').hidden)return;
-  const d=histZone?chartData(histZone):[];$('#tip').hidden=true;
-  if(!d.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="tick">No times logged in this zone yet</text>`;chartCtx=null;return}
-  const m={l:50,r:18,t:16,b:30},xs=d.map(p=>Date.parse(p.date+'T12:00'));let x0=Math.min(...xs),x1=Math.max(...xs);if(x0===x1){x0-=3*864e5;x1+=3*864e5}
-  const v=d.flatMap(p=>[p.avg,p.lo,p.hi]).filter(x=>x!=null);const y0=Math.floor(Math.min(...v)-1),y1=Math.ceil(Math.max(...v)+1);
-  const X=t=>m.l+(t-x0)/(x1-x0)*(W-m.l-m.r),Y=val=>m.t+(val-y0)/(y1-y0)*(H-m.t-m.b);
-  const step=[.5,1,2,5,10,15,30,60].find(q=>(y1-y0)/q<=6)||120;let g='';
-  for(let val=Math.ceil(y0/step)*step;val<=y1+1e-9;val+=step)g+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(val)}" y2="${Y(val)}"/><text class="tick" x="${m.l-8}" y="${Y(val)+4}" text-anchor="end">${fmt(val,step<1?1:0)}</text>`;
-  const nl=W<520?3:6,every=Math.max(1,Math.ceil(d.length/nl));
-  d.forEach((p,i)=>{if(i%every===0||i===d.length-1&&d.length<=nl)g+=`<text class="tick" x="${X(xs[i])}" y="${H-8}" text-anchor="middle">${esc(fmtDate(p.date))}</text>`});
-  const bands=d.map((p,i)=>p.lo==null?'':`<rect class="band" x="${X(xs[i])-7}" y="${Y(p.lo)}" width="14" height="${Math.max(3,Y(p.hi)-Y(p.lo))}" rx="4"/>`).join('');
-  const path='M'+d.map((p,i)=>X(xs[i])+','+Y(p.avg)).join('L');
-  s.innerHTML=g+bands+`<line id="cx" class="cross" y1="${m.t}" y2="${H-m.b}" visibility="hidden"/>`+`<path class="ln" d="${path}"/>`+d.map((p,i)=>`<circle class="dot" cx="${X(xs[i])}" cy="${Y(p.avg)}" r="5"/>`).join('');
-  chartCtx={d,xs,X,Y};
-}
-function hover(e){
-  if(!chartCtx)return;const r=$('#chart').getBoundingClientRect(),px=e.clientX-r.left,{d,xs,X,Y}=chartCtx;
-  let i=0;xs.forEach((x,k)=>{if(Math.abs(X(x)-px)<Math.abs(X(xs[i])-px))i=k});
-  const p=d[i],tip=$('#tip'),cx=$('#cx');
-  tip.innerHTML=`<b>${esc(fmtDate(p.date))}</b> · ${p.pool==='SC'?'25 m':'50 m'}<br>avg ${fmt(p.avg)} /100 · ${p.n} reps${p.lo!=null?`<br>target ${fmt(p.lo)} – ${fmt(p.hi)}`:''}`;
-  tip.hidden=false;tip.style.left=Math.min(Math.max(X(xs[i]),80),r.width-80)+'px';tip.style.top=Y(p.avg)+'px';
-  cx.setAttribute('x1',X(xs[i]));cx.setAttribute('x2',X(xs[i]));cx.setAttribute('visibility','visible');
-}
-
-/* ---------- Setup ---------- */
-let pendingImport=null;
-function renderSetup(){
-  const sw=state.swimmer,st=state.settings;
-  $('#setupBody').innerHTML=`<div class="card"><h2 style="font-size:22px;margin-top:0">Sync</h2>
-    <p class="note" style="margin-top:0">Use the same swimmer code on every phone or computer that should share this swimmer’s times. One swimmer per device.</p>
-    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
-    <label class="f">Swimmer code<input id="syCode" value="${esc(cfg.code)}" placeholder="e.g. deniz-7k2q" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
-    <label class="f">Sync sheet link${SYNC_URL?' (already set in the app)':''}<input id="syUrl" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocomplete="off" spellcheck="false"></label></div>
-    <div class="bar" style="margin:12px 0 0"><button class="btn pri" data-act="connect">${synced()?'Save sync settings':'Connect'}</button><button class="btn" data-act="gencode">Make a code</button>${synced()?'<button class="btn warn" data-act="disconnect">Stop syncing</button>':''}</div>
-    <div id="syMsg" class="note" style="margin-top:8px"></div>
-    <p class="note">Anyone who has both the sync link and a code can see that swimmer’s times, so use a code that’s hard to guess.</p></div>
-  <div class="card"><h2 style="font-size:22px;margin-top:0">Swimmer</h2><div class="grid">
-    <label class="f">Name<input id="swName" value="${esc(sw.name)}" placeholder="Optional"></label>
-    <label class="f">200 free PB<input id="swPb" value="${fmt(sw.pb,2)}" inputmode="decimal"></label>
-    <label class="f">PB pool<select id="swCourse"><option value="LC"${sw.course==='LC'?' selected':''}>50 m (LC)</option><option value="SC"${sw.course==='SC'?' selected':''}>25 m (SC)</option></select></label>
-    <label class="f">LC ↔ SC conversion %<input id="conv" type="number" step="0.1" min="0" max="10" value="${esc(st.conv)}"></label>
-    <label class="f">Round targets to<select id="roundSel"><option value="s"${st.round==='s'?' selected':''}>Whole seconds</option><option value="t"${st.round==='t'?' selected':''}>Tenths</option></select></label></div>
-    <p class="note">Changing the PB updates the pace table and new sets. Logged sets keep the targets they were swum to, unless you press “Update targets to PB” on that session.</p></div>
-  <div class="card"><h2 style="font-size:22px;margin-top:0">Zones <span class="note">offset in seconds per 100, added to PB ÷ 2</span></h2>
-    <div class="zrow note"><span>Name</span><span>Description</span><span>From +</span><span>To +</span><span></span></div>
-    ${state.zones.map((z,i)=>`<div class="zrow"><input data-z="${i}" data-f="id" value="${esc(z.id)}" aria-label="Zone name"><input data-z="${i}" data-f="desc" value="${esc(z.desc)}" aria-label="Description"><input data-z="${i}" data-f="min" type="number" step="0.5" value="${esc(z.min)}" aria-label="From"><input data-z="${i}" data-f="max" type="number" step="0.5" value="${esc(z.max)}" aria-label="To"><button class="btn x warn" data-act="delzone" data-i="${i}" aria-label="Delete zone">✕</button></div>`).join('')}
-    <button class="btn" data-act="addzone">Add zone</button></div>
-  <div class="card"><h2 style="font-size:22px;margin-top:0">Backup</h2><div class="bar">
-    <button class="btn" data-act="export">Export data</button><label class="btn" style="display:inline-flex;align-items:center">Import file<input type="file" id="impFile" accept=".json,application/json" hidden></label></div>
-    <div id="impMsg"></div><textarea id="expBox" hidden readonly aria-label="Exported data"></textarea>
-    <p class="note">Exports are plain JSON (sessions, sets, targets and rep times). Importing adds the file’s sessions to this device and updates any that match.</p></div>`;
-}
-
-/* ---------- routing & events ---------- */
-const VIEWS=['log','paces','history','setup'];
-function route(){
-  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'log';
-  VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
-  hdr();({log:renderLog,paces:renderPaces,history:renderHistory,setup:renderSetup})[v]();updStatus();
-}
-addEventListener('hashchange',route);
-const armed=new Map();
-function twoStep(btn,fn){if(armed.get(btn)){fn();return}armed.set(btn,1);btn.textContent='Delete?';btn.style.minWidth='88px';setTimeout(()=>{if(btn.isConnected){armed.delete(btn);btn.textContent='✕';btn.style.minWidth=''}},3000)}
-function newSession(){const last=[...state.sessions].sort((a,b)=>a.date<b.date?1:-1)[0];const s={id:uid(),date:ymd(new Date()),pool:last?last.pool:'SC',notes:'',sets:[]};state.sessions.push(s);state.current=s.id;commit('s');location.hash='#log';route()}
-function genCode(){const base=(state.swimmer.name||'swimmer').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,20)||'swimmer';const r=Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');return base+'-'+r}
-
-document.addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;const a=b.dataset.act,s=cur();
-  if(b.id==='syncBtn')return sync();
-  if(b.dataset.pool&&s){s.pool=b.dataset.pool;s.sets.forEach(st=>st.at=target(st.zone,st.dist,s.pool));commit('s');renderLog();return}
-  if(b.dataset.pp){pacePool=b.dataset.pp;renderPaces();return}
-  if(b.dataset.hz){histZone=b.dataset.hz;renderHistory();return}
-  if(a==='new')newSession();
-  else if(a==='retarget'&&s){s.sets.forEach(st=>st.at=target(st.zone,st.dist,s.pool));commit('s');renderLog()}
-  else if(a==='addset'&&s){
-    const reps=Math.round(+form.reps),dist=Math.round(+form.dist),iv=parseT(form.int);
-    if(!(reps>=1&&reps<=60&&dist>=25)){$('#preview').textContent='Check reps (1–60) and distance (25 m or more).';return}
-    s.sets.push({id:uid(),reps,dist,zone:form.zone,stroke:form.stroke,int:iv&&!isNaN(iv)?iv:null,at:target(form.zone,dist,s.pool),in:Array(reps).fill(null)});commit('s');renderLog();
   }
-  else if(a==='delset'&&s)twoStep(b,()=>{s.sets=s.sets.filter(x=>x.id!==b.dataset.id);commit('s');renderLog()});
-  else if(a==='open'){state.current=b.dataset.id;persist();location.hash='#log';route()}
-  else if(a==='delses')twoStep(b,()=>{const id=b.dataset.id;state.sessions=state.sessions.filter(x=>x.id!==id);(state.deleted=state.deleted||[]).push(id);if(!cur())state.current=null;commit('x');renderHistory()});
-  else if(a==='addzone'){state.zones.push({id:'Z'+(state.zones.length+1),desc:'',min:0,max:1});commit('c');renderSetup()}
-  else if(a==='delzone')twoStep(b,()=>{state.zones.splice(+b.dataset.i,1);commit('c');renderSetup()});
-  else if(a==='gencode'){$('#syCode').value=genCode()}
-  else if(a==='connect'){
-    const code=$('#syCode').value.trim().toLowerCase(),url=$('#syUrl').value.trim(),msg=$('#syMsg');
-    if(!/^[a-z0-9-]{4,40}$/.test(code)){msg.textContent='Codes use 4 to 40 letters, numbers or dashes.';return}
-    if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){msg.textContent='Paste the web app link from Apps Script (it starts with https://script.google.com/).';return}
-    if(code!==cfg.code||url!==cfg.url){cfg.code=code;cfg.url=url;saveCfg();state.srv=0;state.dirty=state.sessions.length>0||!!state.cu;persist()}
-    msg.textContent='Connecting…';await sync();renderSetup();
-    $('#syMsg').textContent=syncErr?'Couldn’t reach the sync sheet. Check the link and that the web app is deployed for “Anyone”.':`Connected. ${state.sessions.length} session${state.sessions.length===1?'':'s'} for this code.`;
+
+  var GenStateSuspendedStart = "suspendedStart";
+  var GenStateSuspendedYield = "suspendedYield";
+  var GenStateExecuting = "executing";
+  var GenStateCompleted = "completed";
+
+  // Returning this object from the innerFn has the same effect as
+  // breaking out of the dispatch switch statement.
+  var ContinueSentinel = {};
+
+  // Dummy constructor functions that we use as the .constructor and
+  // .constructor.prototype properties for functions that return Generator
+  // objects. For full spec compliance, you may wish to configure your
+  // minifier not to mangle the names of these two functions.
+  function Generator() {}
+  function GeneratorFunction() {}
+  function GeneratorFunctionPrototype() {}
+
+  // This is a polyfill for %IteratorPrototype% for environments that
+  // don't natively support it.
+  var IteratorPrototype = {};
+  define(IteratorPrototype, iteratorSymbol, function () {
+    return this;
+  });
+
+  var getProto = Object.getPrototypeOf;
+  var NativeIteratorPrototype = getProto && getProto(getProto(values([])));
+  if (NativeIteratorPrototype &&
+      NativeIteratorPrototype !== Op &&
+      hasOwn.call(NativeIteratorPrototype, iteratorSymbol)) {
+    // This environment has a native %IteratorPrototype%; use it instead
+    // of the polyfill.
+    IteratorPrototype = NativeIteratorPrototype;
   }
-  else if(a==='disconnect')twoStep(b,()=>{cfg.code='';saveCfg();renderSetup();updStatus()});
-  else if(a==='export')exportData();
-  else if(a==='impyes'&&pendingImport){
-    const d=pendingImport,now=Date.now();pendingImport=null;
-    (d.sessions||[]).forEach(x=>x.u=now);d.cu=now;
-    const m=merge(d,payload());Object.assign(state,m);if(!cur())state.current=latestId();commit('x');route();
+
+  var Gp = GeneratorFunctionPrototype.prototype =
+    Generator.prototype = Object.create(IteratorPrototype);
+  GeneratorFunction.prototype = GeneratorFunctionPrototype;
+  defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: true });
+  defineProperty(
+    GeneratorFunctionPrototype,
+    "constructor",
+    { value: GeneratorFunction, configurable: true }
+  );
+  GeneratorFunction.displayName = define(
+    GeneratorFunctionPrototype,
+    toStringTagSymbol,
+    "GeneratorFunction"
+  );
+
+  // Helper for defining the .next, .throw, and .return methods of the
+  // Iterator interface in terms of a single ._invoke method.
+  function defineIteratorMethods(prototype) {
+    ["next", "throw", "return"].forEach(function(method) {
+      define(prototype, method, function(arg) {
+        return this._invoke(method, arg);
+      });
+    });
   }
-  else if(a==='impno'){pendingImport=null;$('#impMsg').innerHTML=''}
-});
-document.addEventListener('input',e=>{
-  const t=e.target;
-  if(t.dataset.rep!=null){const st=findSet(t.dataset.set);if(!st)return;const v=parseT(t.value),ok=v==null||!isNaN(v);
-    t.classList.toggle('bad',!ok);st.in[+t.dataset.rep]=ok?v:null;const s=ok?status(v,st.at):'',lab=t.closest('.rep');lab.className='rep '+s;lab.querySelector('em').textContent=ok?LBL[s]:'?';document.getElementById('sum-'+st.id).innerHTML=summ(st);return}
-  const map={fReps:'reps',fDist:'dist',fZone:'zone',fInt:'int',fStroke:'stroke'};
-  if(map[t.id]){form[map[t.id]]=t.value;preview();return}
-});
-document.addEventListener('change',e=>{
-  const t=e.target,s=cur(),sw=state.swimmer;
-  if(t.dataset.rep!=null){const v=parseT(t.value);if(v!=null&&!isNaN(v))t.value=fmt(v);commit('s');return}
-  if(t.id==='sDate'&&s){s.date=t.value;commit('s')}
-  else if(t.id==='sNotes'&&s){s.notes=t.value;commit('s')}
-  else if(t.id==='swName'){sw.name=t.value.trim();commit('c');hdr()}
-  else if(t.id==='swPb'){const v=parseT(t.value);if(v&&!isNaN(v)&&v>30){sw.pb=v;t.classList.remove('bad');t.value=fmt(v,2);commit('c');hdr()}else t.classList.add('bad')}
-  else if(t.id==='swCourse'){sw.course=t.value;commit('c');hdr()}
-  else if(t.id==='conv'){state.settings.conv=Math.max(0,+t.value||0);commit('c')}
-  else if(t.id==='roundSel'){state.settings.round=t.value;commit('c')}
-  else if(t.dataset.z!=null){const z=state.zones[+t.dataset.z],f=t.dataset.f;z[f]=f==='min'||f==='max'?+t.value||0:t.value.trim();commit('c')}
-  else if(t.id==='impFile'&&t.files[0]){const r=new FileReader();r.onload=()=>{let d=null;try{d=JSON.parse(r.result)}catch(x){}
-    const m=$('#impMsg');if(!d||!Array.isArray(d.sessions)||!Array.isArray(d.zones)){m.innerHTML='<p class="note" style="color:var(--slow)">That file isn’t a Pace Log export.</p>';return}
-    pendingImport=d;m.innerHTML=`<div class="banner"><span>Add the ${d.sessions.length} sessions in this file to this device? Matching sessions are replaced by the file’s copy.</span><span><button class="btn warn" data-act="impyes">Import</button> <button class="btn" data-act="impno">Cancel</button></span></div>`};r.readAsText(t.files[0]);t.value=''}
-});
-document.addEventListener('keydown',e=>{
-  const t=e.target;if(e.key!=='Enter'||t.dataset.rep==null)return;e.preventDefault();
-  const all=$$('input[data-rep]'),i=all.indexOf(t);t.dispatchEvent(new Event('change',{bubbles:true}));if(all[i+1])all[i+1].focus();else t.blur();
-});
-async function exportData(){
-  const data=JSON.stringify(payload(),null,1),name='pace-log-'+ymd(new Date())+'.json';
-  try{const file=new File([data],name,{type:'application/json'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Pace Log backup'});return}}catch(x){if(x&&x.name==='AbortError')return}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();return}catch(x){}
-  const box=$('#expBox');box.hidden=false;box.value=data;$('#impMsg').innerHTML='<p class="note">Copy the data from the box below.</p>';
+
+  exports.isGeneratorFunction = function(genFun) {
+    var ctor = typeof genFun === "function" && genFun.constructor;
+    return ctor
+      ? ctor === GeneratorFunction ||
+        // For the native GeneratorFunction constructor, the best we can
+        // do is to check its .name property.
+        (ctor.displayName || ctor.name) === "GeneratorFunction"
+      : false;
+  };
+
+  exports.mark = function(genFun) {
+    if (Object.setPrototypeOf) {
+      Object.setPrototypeOf(genFun, GeneratorFunctionPrototype);
+    } else {
+      genFun.__proto__ = GeneratorFunctionPrototype;
+      define(genFun, toStringTagSymbol, "GeneratorFunction");
+    }
+    genFun.prototype = Object.create(Gp);
+    return genFun;
+  };
+
+  // Within the body of any async function, `await x` is transformed to
+  // `yield regeneratorRuntime.awrap(x)`, so that the runtime can test
+  // `hasOwn.call(value, "__await")` to determine if the yielded value is
+  // meant to be awaited.
+  exports.awrap = function(arg) {
+    return { __await: arg };
+  };
+
+  function AsyncIterator(generator, PromiseImpl) {
+    function invoke(method, arg, resolve, reject) {
+      var record = tryCatch(generator[method], generator, arg);
+      if (record.type === "throw") {
+        reject(record.arg);
+      } else {
+        var result = record.arg;
+        var value = result.value;
+        if (value &&
+            typeof value === "object" &&
+            hasOwn.call(value, "__await")) {
+          return PromiseImpl.resolve(value.__await).then(function(value) {
+            invoke("next", value, resolve, reject);
+          }, function(err) {
+            invoke("throw", err, resolve, reject);
+          });
+        }
+
+        return PromiseImpl.resolve(value).then(function(unwrapped) {
+          // When a yielded Promise is resolved, its final value becomes
+          // the .value of the Promise<{value,done}> result for the
+          // current iteration.
+          result.value = unwrapped;
+          resolve(result);
+        }, function(error) {
+          // If a rejected Promise was yielded, throw the rejection back
+          // into the async generator function so it can be handled there.
+          return invoke("throw", error, resolve, reject);
+        });
+      }
+    }
+
+    var previousPromise;
+
+    function enqueue(method, arg) {
+      function callInvokeWithMethodAndArg() {
+        return new PromiseImpl(function(resolve, reject) {
+          invoke(method, arg, resolve, reject);
+        });
+      }
+
+      return previousPromise =
+        // If enqueue has been called before, then we want to wait until
+        // all previous Promises have been resolved before calling invoke,
+        // so that results are always delivered in the correct order. If
+        // enqueue has not been called before, then it is important to
+        // call invoke immediately, without waiting on a callback to fire,
+        // so that the async generator function has the opportunity to do
+        // any necessary setup in a predictable way. This predictability
+        // is why the Promise constructor synchronously invokes its
+        // executor callback, and why async functions synchronously
+        // execute code before the first await. Since we implement simple
+        // async functions in terms of async generators, it is especially
+        // important to get this right, even though it requires care.
+        previousPromise ? previousPromise.then(
+          callInvokeWithMethodAndArg,
+          // Avoid propagating failures to Promises returned by later
+          // invocations of the iterator.
+          callInvokeWithMethodAndArg
+        ) : callInvokeWithMethodAndArg();
+    }
+
+    // Define the unified helper method that is used to implement .next,
+    // .throw, and .return (see defineIteratorMethods).
+    defineProperty(this, "_invoke", { value: enqueue });
+  }
+
+  defineIteratorMethods(AsyncIterator.prototype);
+  define(AsyncIterator.prototype, asyncIteratorSymbol, function () {
+    return this;
+  });
+  exports.AsyncIterator = AsyncIterator;
+
+  // Note that simple async functions are implemented on top of
+  // AsyncIterator objects; they just return a Promise for the value of
+  // the final result produced by the iterator.
+  exports.async = function(innerFn, outerFn, self, tryLocsList, PromiseImpl) {
+    if (PromiseImpl === void 0) PromiseImpl = Promise;
+
+    var iter = new AsyncIterator(
+      wrap(innerFn, outerFn, self, tryLocsList),
+      PromiseImpl
+    );
+
+    return exports.isGeneratorFunction(outerFn)
+      ? iter // If outerFn is a generator, return the full iterator.
+      : iter.next().then(function(result) {
+          return result.done ? result.value : iter.next();
+        });
+  };
+
+  function makeInvokeMethod(innerFn, self, context) {
+    var state = GenStateSuspendedStart;
+
+    return function invoke(method, arg) {
+      if (state === GenStateExecuting) {
+        throw new Error("Generator is already running");
+      }
+
+      if (state === GenStateCompleted) {
+        if (method === "throw") {
+          throw arg;
+        }
+
+        // Be forgiving, per GeneratorResume behavior specified since ES2015:
+        // ES2015 spec, step 3: https://262.ecma-international.org/6.0/#sec-generatorresume
+        // Latest spec, step 2: https://tc39.es/ecma262/#sec-generatorresume
+        return doneResult();
+      }
+
+      context.method = method;
+      context.arg = arg;
+
+      while (true) {
+        var delegate = context.delegate;
+        if (delegate) {
+          var delegateResult = maybeInvokeDelegate(delegate, context);
+          if (delegateResult) {
+            if (delegateResult === ContinueSentinel) continue;
+            return delegateResult;
+          }
+        }
+
+        if (context.method === "next") {
+          // Setting context._sent for legacy support of Babel's
+          // function.sent implementation.
+          context.sent = context._sent = context.arg;
+
+        } else if (context.method === "throw") {
+          if (state === GenStateSuspendedStart) {
+            state = GenStateCompleted;
+            throw context.arg;
+          }
+
+          context.dispatchException(context.arg);
+
+        } else if (context.method === "return") {
+          context.abrupt("return", context.arg);
+        }
+
+        state = GenStateExecuting;
+
+        var record = tryCatch(innerFn, self, context);
+        if (record.type === "normal") {
+          // If an exception is thrown from innerFn, we leave state ===
+          // GenStateExecuting and loop back for another invocation.
+          state = context.done
+            ? GenStateCompleted
+            : GenStateSuspendedYield;
+
+          if (record.arg === ContinueSentinel) {
+            continue;
+          }
+
+          return {
+            value: record.arg,
+            done: context.done
+          };
+
+        } else if (record.type === "throw") {
+          state = GenStateCompleted;
+          // Dispatch the exception by looping back around to the
+          // context.dispatchException(context.arg) call above.
+          context.method = "throw";
+          context.arg = record.arg;
+        }
+      }
+    };
+  }
+
+  // Call delegate.iterator[context.method](context.arg) and handle the
+  // result, either by returning a { value, done } result from the
+  // delegate iterator, or by modifying context.method and context.arg,
+  // setting context.delegate to null, and returning the ContinueSentinel.
+  function maybeInvokeDelegate(delegate, context) {
+    var methodName = context.method;
+    var method = delegate.iterator[methodName];
+    if (method === undefined) {
+      // A .throw or .return when the delegate iterator has no .throw
+      // method, or a missing .next method, always terminate the
+      // yield* loop.
+      context.delegate = null;
+
+      // Note: ["return"] must be used for ES3 parsing compatibility.
+      if (methodName === "throw" && delegate.iterator["return"]) {
+        // If the delegate iterator has a return method, give it a
+        // chance to clean up.
+        context.method = "return";
+        context.arg = undefined;
+        maybeInvokeDelegate(delegate, context);
+
+        if (context.method === "throw") {
+          // If maybeInvokeDelegate(context) changed context.method from
+          // "return" to "throw", let that override the TypeError below.
+          return ContinueSentinel;
+        }
+      }
+      if (methodName !== "return") {
+        context.method = "throw";
+        context.arg = new TypeError(
+          "The iterator does not provide a '" + methodName + "' method");
+      }
+
+      return ContinueSentinel;
+    }
+
+    var record = tryCatch(method, delegate.iterator, context.arg);
+
+    if (record.type === "throw") {
+      context.method = "throw";
+      context.arg = record.arg;
+      context.delegate = null;
+      return ContinueSentinel;
+    }
+
+    var info = record.arg;
+
+    if (! info) {
+      context.method = "throw";
+      context.arg = new TypeError("iterator result is not an object");
+      context.delegate = null;
+      return ContinueSentinel;
+    }
+
+    if (info.done) {
+      // Assign the result of the finished delegate to the temporary
+      // variable specified by delegate.resultName (see delegateYield).
+      context[delegate.resultName] = info.value;
+
+      // Resume execution at the desired location (see delegateYield).
+      context.next = delegate.nextLoc;
+
+      // If context.method was "throw" but the delegate handled the
+      // exception, let the outer generator proceed normally. If
+      // context.method was "next", forget context.arg since it has been
+      // "consumed" by the delegate iterator. If context.method was
+      // "return", allow the original .return call to continue in the
+      // outer generator.
+      if (context.method !== "return") {
+        context.method = "next";
+        context.arg = undefined;
+      }
+
+    } else {
+      // Re-yield the result returned by the delegate method.
+      return info;
+    }
+
+    // The delegate iterator is finished, so forget it and continue with
+    // the outer generator.
+    context.delegate = null;
+    return ContinueSentinel;
+  }
+
+  // Define Generator.prototype.{next,throw,return} in terms of the
+  // unified ._invoke helper method.
+  defineIteratorMethods(Gp);
+
+  define(Gp, toStringTagSymbol, "Generator");
+
+  // A Generator should always return itself as the iterator object when the
+  // @@iterator function is called on it. Some browsers' implementations of the
+  // iterator prototype chain incorrectly implement this, causing the Generator
+  // object to not be returned from this call. This ensures that doesn't happen.
+  // See https://github.com/facebook/regenerator/issues/274 for more details.
+  define(Gp, iteratorSymbol, function() {
+    return this;
+  });
+
+  define(Gp, "toString", function() {
+    return "[object Generator]";
+  });
+
+  function pushTryEntry(locs) {
+    var entry = { tryLoc: locs[0] };
+
+    if (1 in locs) {
+      entry.catchLoc = locs[1];
+    }
+
+    if (2 in locs) {
+      entry.finallyLoc = locs[2];
+      entry.afterLoc = locs[3];
+    }
+
+    this.tryEntries.push(entry);
+  }
+
+  function resetTryEntry(entry) {
+    var record = entry.completion || {};
+    record.type = "normal";
+    delete record.arg;
+    entry.completion = record;
+  }
+
+  function Context(tryLocsList) {
+    // The root entry object (effectively a try statement without a catch
+    // or a finally block) gives us a place to store values thrown from
+    // locations where there is no enclosing try statement.
+    this.tryEntries = [{ tryLoc: "root" }];
+    tryLocsList.forEach(pushTryEntry, this);
+    this.reset(true);
+  }
+
+  exports.keys = function(val) {
+    var object = Object(val);
+    var keys = [];
+    for (var key in object) {
+      keys.push(key);
+    }
+    keys.reverse();
+
+    // Rather than returning an object with a next method, we keep
+    // things simple and return the next function itself.
+    return function next() {
+      while (keys.length) {
+        var key = keys.pop();
+        if (key in object) {
+          next.value = key;
+          next.done = false;
+          return next;
+        }
+      }
+
+      // To avoid creating an additional object, we just hang the .value
+      // and .done properties off the next function object itself. This
+      // also ensures that the minifier will not anonymize the function.
+      next.done = true;
+      return next;
+    };
+  };
+
+  function values(iterable) {
+    if (iterable != null) {
+      var iteratorMethod = iterable[iteratorSymbol];
+      if (iteratorMethod) {
+        return iteratorMethod.call(iterable);
+      }
+
+      if (typeof iterable.next === "function") {
+        return iterable;
+      }
+
+      if (!isNaN(iterable.length)) {
+        var i = -1, next = function next() {
+          while (++i < iterable.length) {
+            if (hasOwn.call(iterable, i)) {
+              next.value = iterable[i];
+              next.done = false;
+              return next;
+            }
+          }
+
+          next.value = undefined;
+          next.done = true;
+
+          return next;
+        };
+
+        return next.next = next;
+      }
+    }
+
+    throw new TypeError(typeof iterable + " is not iterable");
+  }
+  exports.values = values;
+
+  function doneResult() {
+    return { value: undefined, done: true };
+  }
+
+  Context.prototype = {
+    constructor: Context,
+
+    reset: function(skipTempReset) {
+      this.prev = 0;
+      this.next = 0;
+      // Resetting context._sent for legacy support of Babel's
+      // function.sent implementation.
+      this.sent = this._sent = undefined;
+      this.done = false;
+      this.delegate = null;
+
+      this.method = "next";
+      this.arg = undefined;
+
+      this.tryEntries.forEach(resetTryEntry);
+
+      if (!skipTempReset) {
+        for (var name in this) {
+          // Not sure about the optimal order of these conditions:
+          if (name.charAt(0) === "t" &&
+              hasOwn.call(this, name) &&
+              !isNaN(+name.slice(1))) {
+            this[name] = undefined;
+          }
+        }
+      }
+    },
+
+    stop: function() {
+      this.done = true;
+
+      var rootEntry = this.tryEntries[0];
+      var rootRecord = rootEntry.completion;
+      if (rootRecord.type === "throw") {
+        throw rootRecord.arg;
+      }
+
+      return this.rval;
+    },
+
+    dispatchException: function(exception) {
+      if (this.done) {
+        throw exception;
+      }
+
+      var context = this;
+      function handle(loc, caught) {
+        record.type = "throw";
+        record.arg = exception;
+        context.next = loc;
+
+        if (caught) {
+          // If the dispatched exception was caught by a catch block,
+          // then let that catch block handle the exception normally.
+          context.method = "next";
+          context.arg = undefined;
+        }
+
+        return !! caught;
+      }
+
+      for (var i = this.tryEntries.length - 1; i >= 0; --i) {
+        var entry = this.tryEntries[i];
+        var record = entry.completion;
+
+        if (entry.tryLoc === "root") {
+          // Exception thrown outside of any try block that could handle
+          // it, so set the completion value of the entire function to
+          // throw the exception.
+          return handle("end");
+        }
+
+        if (entry.tryLoc <= this.prev) {
+          var hasCatch = hasOwn.call(entry, "catchLoc");
+          var hasFinally = hasOwn.call(entry, "finallyLoc");
+
+          if (hasCatch && hasFinally) {
+            if (this.prev < entry.catchLoc) {
+              return handle(entry.catchLoc, true);
+            } else if (this.prev < entry.finallyLoc) {
+              return handle(entry.finallyLoc);
+            }
+
+          } else if (hasCatch) {
+            if (this.prev < entry.catchLoc) {
+              return handle(entry.catchLoc, true);
+            }
+
+          } else if (hasFinally) {
+            if (this.prev < entry.finallyLoc) {
+              return handle(entry.finallyLoc);
+            }
+
+          } else {
+            throw new Error("try statement without catch or finally");
+          }
+        }
+      }
+    },
+
+    abrupt: function(type, arg) {
+      for (var i = this.tryEntries.length - 1; i >= 0; --i) {
+        var entry = this.tryEntries[i];
+        if (entry.tryLoc <= this.prev &&
+            hasOwn.call(entry, "finallyLoc") &&
+            this.prev < entry.finallyLoc) {
+          var finallyEntry = entry;
+          break;
+        }
+      }
+
+      if (finallyEntry &&
+          (type === "break" ||
+           type === "continue") &&
+          finallyEntry.tryLoc <= arg &&
+          arg <= finallyEntry.finallyLoc) {
+        // Ignore the finally entry if control is not jumping to a
+        // location outside the try/catch block.
+        finallyEntry = null;
+      }
+
+      var record = finallyEntry ? finallyEntry.completion : {};
+      record.type = type;
+      record.arg = arg;
+
+      if (finallyEntry) {
+        this.method = "next";
+        this.next = finallyEntry.finallyLoc;
+        return ContinueSentinel;
+      }
+
+      return this.complete(record);
+    },
+
+    complete: function(record, afterLoc) {
+      if (record.type === "throw") {
+        throw record.arg;
+      }
+
+      if (record.type === "break" ||
+          record.type === "continue") {
+        this.next = record.arg;
+      } else if (record.type === "return") {
+        this.rval = this.arg = record.arg;
+        this.method = "return";
+        this.next = "end";
+      } else if (record.type === "normal" && afterLoc) {
+        this.next = afterLoc;
+      }
+
+      return ContinueSentinel;
+    },
+
+    finish: function(finallyLoc) {
+      for (var i = this.tryEntries.length - 1; i >= 0; --i) {
+        var entry = this.tryEntries[i];
+        if (entry.finallyLoc === finallyLoc) {
+          this.complete(entry.completion, entry.afterLoc);
+          resetTryEntry(entry);
+          return ContinueSentinel;
+        }
+      }
+    },
+
+    "catch": function(tryLoc) {
+      for (var i = this.tryEntries.length - 1; i >= 0; --i) {
+        var entry = this.tryEntries[i];
+        if (entry.tryLoc === tryLoc) {
+          var record = entry.completion;
+          if (record.type === "throw") {
+            var thrown = record.arg;
+            resetTryEntry(entry);
+          }
+          return thrown;
+        }
+      }
+
+      // The context.catch method must only be called with a location
+      // argument that corresponds to a known catch block.
+      throw new Error("illegal catch attempt");
+    },
+
+    delegateYield: function(iterable, resultName, nextLoc) {
+      this.delegate = {
+        iterator: values(iterable),
+        resultName: resultName,
+        nextLoc: nextLoc
+      };
+
+      if (this.method === "next") {
+        // Deliberately forget the last sent value so that we don't
+        // accidentally pass it on to the delegate.
+        this.arg = undefined;
+      }
+
+      return ContinueSentinel;
+    }
+  };
+
+  // Regardless of whether this script is executing as a CommonJS module
+  // or not, return the runtime object so that we can declare the variable
+  // regeneratorRuntime in the outer scope, which allows this module to be
+  // injected easily by `bin/regenerator --include-runtime script.js`.
+  return exports;
+
+}(
+  // If this script is executing as a CommonJS module, use module.exports
+  // as the regeneratorRuntime namespace. Otherwise create a new empty
+  // object. Either way, the resulting object will be used to initialize
+  // the regeneratorRuntime variable at the top of this file.
+  typeof module === "object" ? module.exports : {}
+));
+
+try {
+  regeneratorRuntime = runtime;
+} catch (accidentalStrictMode) {
+  // This module should not be running in strict mode, so the above
+  // assignment should always work unless something is misconfigured. Just
+  // in case runtime.js accidentally runs in strict mode, in modern engines
+  // we can explicitly access globalThis. In older engines we can escape
+  // strict mode using a global Function call. This could conceivably fail
+  // if a Content Security Policy forbids using Function, but in that case
+  // the proper solution is to fix the accidental strict mode problem. If
+  // you've misconfigured your bundler to force strict mode and applied a
+  // CSP to forbid Function, and you're not willing to fix either of those
+  // problems, please detail your unique predicament in a GitHub issue.
+  if (typeof globalThis === "object") {
+    globalThis.regeneratorRuntime = runtime;
+  } else {
+    Function("r", "regeneratorRuntime = r")(runtime);
+  }
 }
-const chart=$('#chart');chart.addEventListener('pointermove',hover);chart.addEventListener('pointerleave',()=>{$('#tip').hidden=true;{const c=$('#cx');if(c)c.setAttribute('visibility','hidden')}});
-if(window.ResizeObserver){const ro=new ResizeObserver(()=>draw());ro.observe(chart)}else addEventListener('resize',()=>draw());
-if(!cur())state.current=latestId();
-route();sync();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+(function(){
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i.return) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+{
+  var parseT = function parseT(raw) {
+    var s = String(raw == null ? '' : raw).trim().replace(/,/g, '.');
+    var m;
+    if (!s) return null;
+    if (m = s.match(/^(\d+):(\d{1,2}(?:\.\d+)?)$/)) return +m[2] < 60 ? +m[1] * 60 + +m[2] : NaN;
+    if (m = s.match(/^(\d+)\.(\d{2})\.(\d+)$/)) return +m[2] < 60 ? +m[1] * 60 + +m[2] + +('0.' + m[3]) : NaN;
+    if (m = s.match(/^(\d)\.(\d{2})$/)) return +m[2] < 60 ? +m[1] * 60 + +m[2] : NaN;
+    if (/^\d{3,4}$/.test(s)) {
+      var n = +s;
+      return n % 100 < 60 ? Math.floor(n / 100) * 60 + n % 100 : NaN;
+    }
+    if (m = s.match(/^(\d{1,2})(\d{2})\.(\d+)$/)) return +m[2] < 60 ? +m[1] * 60 + +m[2] + +('0.' + m[3]) : NaN;
+    if (/^\d+(\.\d+)?$/.test(s)) return +s;
+    return NaN;
+  };
+  var fmt = function fmt(t) {
+    var dec = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 1;
+    if (t == null || isNaN(t)) return '–';
+    var f = Math.pow(10, dec),
+      x = Math.round(t * f) / f,
+      m = Math.floor(x / 60),
+      sec = x - m * 60;
+    var ss = sec.toFixed(dec);
+    if (m > 0 && sec < 10) ss = '0' + ss;
+    return m > 0 ? m + ':' + ss : ss;
+  };
+  /* ---------- state ---------- */
+  var fresh = function fresh() {
+    return {
+      v: 1,
+      swimmer: {
+        name: '',
+        pb: 119,
+        course: 'LC'
+      },
+      settings: {
+        conv: 2,
+        round: 's'
+      },
+      zones: JSON.parse(JSON.stringify(ZONES0)),
+      sessions: [],
+      deleted: [],
+      cu: 0,
+      current: null,
+      srv: 0,
+      dirty: false,
+      ed: 0
+    };
+  };
+  var persist = function persist() {
+    try {
+      localStorage.setItem(LS, JSON.stringify(state));
+    } catch (e) {}
+  };
+  var saveCfg = function saveCfg() {
+    try {
+      localStorage.setItem(LSC, JSON.stringify(cfg));
+    } catch (e) {}
+  };
+  /* kind: 's' = the open session changed, 'c' = swimmer, settings or zones changed, 'x' = other */
+  var commit = function commit() {
+    var kind = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 's';
+    if (kind === 's') {
+      var s = cur();
+      if (s) s.u = Date.now();
+    }
+    if (kind === 'c') state.cu = Date.now();
+    state.ed = (state.ed || 0) + 1;
+    state.dirty = true;
+    persist();
+    scheduleSync();
+  };
+  var base100 = function base100(pool) {
+    var sw = state.swimmer,
+      c = (+state.settings.conv || 0) / 100;
+    var b = sw.pb / 2;
+    if (sw.course !== pool) b *= sw.course === 'LC' ? 1 - c : 1 + c;
+    return b;
+  };
+  var rnd = function rnd(x) {
+    return state.settings.round === 's' ? Math.round(x + 1e-9) : Math.round(x * 10 + 1e-9) / 10;
+  };
+  var target = function target(zid, dist, pool) {
+    var z = state.zones.find(function (z) {
+      return z.id === zid;
+    });
+    if (!z || !dist || !state.swimmer.pb) return null;
+    var b = base100(pool),
+      a = Math.min(+z.min, +z.max),
+      c = Math.max(+z.min, +z.max);
+    return {
+      lo: rnd((b + a) * dist / 100),
+      hi: rnd((b + c) * dist / 100)
+    };
+  };
+  var status = function status(t, at) {
+    if (!at || t == null || isNaN(t)) return '';
+    var tol = state.settings.round === 's' ? .99 : .09;
+    return t < at.lo - 1e-9 ? 'fast' : t > at.hi + tol ? 'slow' : 'in';
+  };
+  var merge = function merge(L, R) {
+    var del = new Set([].concat(_toConsumableArray(L.deleted || []), _toConsumableArray(R.deleted || []))),
+      m = new Map();
+    [].concat(_toConsumableArray(R.sessions || []), _toConsumableArray(L.sessions || [])).forEach(function (s) {
+      if (del.has(s.id)) return;
+      var o = m.get(s.id);
+      if (!o || (s.u || 0) >= (o.u || 0)) m.set(s.id, s);
+    });
+    var c = (R.cu || 0) > (L.cu || 0) ? R : L;
+    return {
+      v: 1,
+      swimmer: c.swimmer,
+      settings: c.settings,
+      zones: c.zones,
+      cu: c.cu || 0,
+      sessions: _toConsumableArray(m.values()),
+      deleted: _toConsumableArray(del).slice(-500)
+    };
+  };
+  var apply = function apply(p, srv, dirty) {
+    var keep = state.current,
+      ed = state.ed;
+    state = Object.assign(fresh(), p, {
+      srv: srv,
+      dirty: dirty,
+      ed: ed
+    });
+    state.current = state.sessions.some(function (s) {
+      return s.id === keep;
+    }) ? keep : latestId();
+    persist();
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('main input,main select')) needRender = true;else route();
+  };
+  var api = /*#__PURE__*/function () {
+    var _ref = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee(post) {
+      var url, r;
+      return _regenerator().w(function (_context) {
+        while (1) switch (_context.n) {
+          case 0:
+            url = post ? cfg.url : cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'code=' + encodeURIComponent(cfg.code) + '&t=' + Date.now();
+            _context.n = 1;
+            return fetch(url, post ? {
+              method: 'POST',
+              body: JSON.stringify(post)
+            } : {
+              cache: 'no-store'
+            });
+          case 1:
+            r = _context.v;
+            if (r.ok) {
+              _context.n = 2;
+              break;
+            }
+            throw new Error('HTTP ' + r.status);
+          case 2:
+            return _context.a(2, r.json());
+        }
+      }, _callee);
+    }));
+    return function api(_x) {
+      return _ref.apply(this, arguments);
+    };
+  }();
+  var scheduleSync = function scheduleSync() {
+    var ms = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 2500;
+    clearTimeout(timer);
+    if (synced()) timer = setTimeout(sync, ms);
+    updStatus();
+  };
+  var sync = /*#__PURE__*/function () {
+    var _ref2 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+      var i, g, ed, r, _t;
+      return _regenerator().w(function (_context2) {
+        while (1) switch (_context2.p = _context2.n) {
+          case 0:
+            if (synced()) {
+              _context2.n = 1;
+              break;
+            }
+            return _context2.a(2, updStatus());
+          case 1:
+            if (!syncing) {
+              _context2.n = 2;
+              break;
+            }
+            again = true;
+            return _context2.a(2);
+          case 2:
+            clearTimeout(timer);
+            syncing = true;
+            syncErr = '';
+            updStatus();
+            _context2.p = 3;
+            i = 0;
+          case 4:
+            if (!(i < 4)) {
+              _context2.n = 11;
+              break;
+            }
+            _context2.n = 5;
+            return api();
+          case 5:
+            g = _context2.v;
+            if (g.ok) {
+              _context2.n = 6;
+              break;
+            }
+            throw new Error(g.error || 'server');
+          case 6:
+            if (g.rev > state.srv) {
+              if (!state.dirty || !g.data) {
+                if (g.data) apply(g.data, g.rev, false);else state.srv = g.rev;
+              } else apply(merge(payload(), g.data), g.rev, true);
+            }
+            if (state.dirty) {
+              _context2.n = 7;
+              break;
+            }
+            return _context2.a(3, 11);
+          case 7:
+            ed = state.ed;
+            _context2.n = 8;
+            return api({
+              code: cfg.code,
+              baseRev: state.srv,
+              data: payload()
+            });
+          case 8:
+            r = _context2.v;
+            if (!r.ok) {
+              _context2.n = 9;
+              break;
+            }
+            state.srv = r.rev;
+            if (state.ed === ed) state.dirty = false;else again = true;
+            persist();
+            return _context2.a(3, 11);
+          case 9:
+            if (r.conflict) {
+              _context2.n = 10;
+              break;
+            }
+            throw new Error(r.error || 'server');
+          case 10:
+            i++;
+            _context2.n = 4;
+            break;
+          case 11:
+            lastSync = new Date();
+            _context2.n = 13;
+            break;
+          case 12:
+            _context2.p = 12;
+            _t = _context2.v;
+            syncErr = navigator.onLine === false ? 'offline' : 'error';
+          case 13:
+            syncing = false;
+            updStatus();
+            if (again) {
+              again = false;
+              scheduleSync(1500);
+            }
+          case 14:
+            return _context2.a(2);
+        }
+      }, _callee2, null, [[3, 12]]);
+    }));
+    return function sync() {
+      return _ref2.apply(this, arguments);
+    };
+  }();
+  var updStatus = function updStatus() {
+    var st = $('#saveStatus'),
+      b = $('#syncBtn');
+    st.classList.remove('dirty');
+    b.hidden = !synced();
+    if (!synced()) {
+      st.innerHTML = 'Saved on this phone only. <a href="#setup">Set up sync</a> to use it on other devices.';
+      return;
+    }
+    if (syncing) st.textContent = 'Syncing…';else if (syncErr === 'offline') {
+      st.textContent = 'Offline. Times are safe on this phone and will sync when you’re back online.';
+      st.classList.add('dirty');
+    } else if (syncErr) {
+      st.textContent = 'Couldn’t reach the sync sheet. Times are safe on this phone.';
+      st.classList.add('dirty');
+    } else if (state.dirty) st.textContent = 'Saving…';else st.textContent = lastSync ? 'Synced at ' + hhmm(lastSync) : 'Synced';
+  };
+  var hdr = function hdr() {
+    var sw = state.swimmer;
+    $('#pbChip').innerHTML = (sw.name ? esc(sw.name) + ' · ' : '') + '200 free PB <b>' + fmt(sw.pb, 2) + '</b> ' + esc(sw.course) + ' · base <b>' + fmt(sw.pb / 2, 1) + '</b>/100';
+  };
+  /* ---------- Log ---------- */
+  var summ = function summ(st) {
+    var ts = st.in.filter(function (t) {
+      return t != null && !isNaN(t);
+    });
+    if (!ts.length) return 'No times yet';
+    var n = ts.filter(function (t) {
+        return status(t, st.at) === 'in';
+      }).length,
+      a = mean(ts);
+    return "Logged <b>".concat(ts.length, "/").concat(st.reps, "</b> \xB7 avg <b class=\"num\">").concat(fmt(a), "</b> \xB7 best <b class=\"num\">").concat(fmt(Math.min.apply(Math, _toConsumableArray(ts))), "</b> \xB7 ").concat(st.at ? "in range <b>".concat(n, "/").concat(ts.length, "</b> \xB7 ") : '', "per 100 <b class=\"num\">").concat(fmt(a * 100 / st.dist), "</b>");
+  };
+  var setCard = function setCard(st) {
+    var tgt = st.at ? "".concat(fmtT(st.at.lo), " \u2013 ").concat(fmtT(st.at.hi)) : '—';
+    var reps = st.in.map(function (t, j) {
+      var s = status(t, st.at);
+      return "<label class=\"rep ".concat(s, "\"><span class=\"rn\">").concat(j + 1, "</span><input inputmode=\"decimal\" autocomplete=\"off\" data-set=\"").concat(esc(st.id), "\" data-rep=\"").concat(j, "\" value=\"").concat(t == null || isNaN(t) ? '' : fmt(t), "\" aria-label=\"Rep ").concat(j + 1, "\"><em>").concat(LBL[s], "</em></label>");
+    }).join('');
+    return "<div class=\"set\"><div class=\"sh\"><div><span class=\"t num\">".concat(+st.reps, " \xD7 ").concat(+st.dist, " ").concat(esc(st.stroke), "</span>").concat(st.zone ? "<span class=\"z\">".concat(esc(st.zone), "</span>") : '').concat(st.int ? " <span class=\"note\">on ".concat(fmt(st.int, 0), "</span>") : '', "</div>\n  <div class=\"big\">").concat(tgt, " <small>target</small></div></div>\n  <div class=\"reps\">").concat(reps, "</div><div class=\"sh\"><span class=\"sum\" id=\"sum-").concat(esc(st.id), "\">").concat(summ(st), "</span><button class=\"btn x warn\" data-act=\"delset\" data-id=\"").concat(esc(st.id), "\" aria-label=\"Delete set\">\u2715</button></div></div>");
+  };
+  var renderLog = function renderLog() {
+    var s = cur(),
+      el = $('#logBody');
+    var nudge = synced() ? '' : "<div class=\"banner\"><span>Times are saved on this phone only. Set up sync to see them on other devices too.</span><a class=\"btn\" href=\"#setup\" style=\"display:inline-flex;align-items:center;text-decoration:none\">Set up sync</a></div>";
+    if (!s) {
+      el.innerHTML = nudge + "<div class=\"empty\"><p>No session open.</p><button class=\"btn pri\" data-act=\"new\">Start today\u2019s session</button></div>";
+      return;
+    }
+    var zopts = state.zones.map(function (z) {
+      return "<option value=\"".concat(esc(z.id), "\"").concat(z.id === form.zone ? ' selected' : '', ">").concat(esc(z.id)).concat(z.desc ? ' · ' + esc(z.desc) : '', "</option>");
+    }).join('') + "<option value=\"\"".concat(form.zone === '' ? ' selected' : '', ">No target</option>");
+    el.innerHTML = nudge + "<div class=\"card\"><div class=\"bar\" style=\"justify-content:space-between;margin:0\">\n    <div class=\"bar\" style=\"margin:0\"><label class=\"f\">Date<input type=\"date\" id=\"sDate\" value=\"".concat(esc(s.date), "\"></label>\n    <label class=\"f\">Pool<span class=\"seg\">").concat(['SC', 'LC'].map(function (p) {
+      return "<button data-pool=\"".concat(p, "\" class=\"").concat(s.pool === p ? 'on' : '', "\">").concat(p === 'SC' ? '25 m' : '50 m', "</button>");
+    }).join(''), "</span></label></div>\n    <div class=\"bar\" style=\"margin:0\"><button class=\"btn\" data-act=\"retarget\">Update targets to PB</button><button class=\"btn\" data-act=\"new\">New session</button></div></div>\n    <label class=\"f\" style=\"margin-top:10px\">Notes<input id=\"sNotes\" value=\"").concat(esc(s.notes), "\" placeholder=\"How it felt, coach comments\"></label></div>\n  <div id=\"sets\">").concat(s.sets.map(setCard).join('') || '<p class="note">No sets yet. Add the first one below.</p>', "</div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">Add a set</h2><div class=\"grid\">\n    <label class=\"f\">Reps<input id=\"fReps\" type=\"number\" min=\"1\" max=\"60\" value=\"").concat(esc(form.reps), "\"></label>\n    <label class=\"f\">Distance (m)<input id=\"fDist\" type=\"number\" min=\"25\" step=\"25\" list=\"dl\" value=\"").concat(esc(form.dist), "\"><datalist id=\"dl\">").concat(DISTS.map(function (d) {
+      return "<option value=\"".concat(d, "\">");
+    }).join(''), "</datalist></label>\n    <label class=\"f\">Zone<select id=\"fZone\">").concat(zopts, "</select></label>\n    <label class=\"f\">Interval<input id=\"fInt\" placeholder=\"1:30\" value=\"").concat(esc(form.int), "\"></label>\n    <label class=\"f\">Stroke<select id=\"fStroke\">").concat(STROKES.map(function (x) {
+      return "<option".concat(x === form.stroke ? ' selected' : '', ">").concat(x, "</option>");
+    }).join(''), "</select></label></div>\n    <div class=\"bar\" style=\"margin:12px 0 0;justify-content:space-between\"><div class=\"preview\" id=\"preview\"></div><button class=\"btn pri\" data-act=\"addset\">Add set</button></div>\n    <p class=\"note\">Type times as 1:05.3, 1.05.3, 105.3 (=1:05.3) or 65.3. Press Enter to jump to the next rep.</p></div>");
+    preview();
+  };
+  var preview = function preview() {
+    var p = $('#preview'),
+      s = cur();
+    if (!p || !s) return;
+    var t = target(form.zone, +form.dist, s.pool);
+    p.innerHTML = t ? "Target per ".concat(+form.dist, " m <b>").concat(fmtT(t.lo), " \u2013 ").concat(fmtT(t.hi), "</b>") : 'No target for this set';
+  };
+  /* ---------- Paces ---------- */
+  var renderPaces = function renderPaces() {
+    var pool = pacePool || state.swimmer.course,
+      b = base100(pool);
+    var rows = [50, 75, 100, 150, 200, 300, 400, 800].map(function (d) {
+      return "<tr><td class=\"num\">".concat(d, " m</td>").concat(state.zones.map(function (z) {
+        var t = target(z.id, d, pool);
+        return "<td class=\"r num\">".concat(t ? fmtT(t.lo) + ' – ' + fmtT(t.hi) : '–', "</td>");
+      }).join(''), "</tr>");
+    }).join('');
+    $('#pacesBody').innerHTML = "<div class=\"hero\"><div class=\"big\">".concat(fmt(b, 1), " <small>s per 100 base, ").concat(pool === 'SC' ? '25 m' : '50 m', " pool</small></div>\n  <span class=\"seg\">").concat(['SC', 'LC'].map(function (p) {
+      return "<button data-pp=\"".concat(p, "\" class=\"").concat(pool === p ? 'on' : '', "\">").concat(p === 'SC' ? '25 m' : '50 m', "</button>");
+    }).join(''), "</span></div>\n  <div class=\"card scroll\"><table><thead><tr><th>Rep</th>").concat(state.zones.map(function (z) {
+      return "<th class=\"r\">".concat(esc(z.id), "<br><span style=\"font-weight:400\">+").concat(esc(z.min), " to +").concat(esc(z.max), "</span></th>");
+    }).join(''), "</tr></thead><tbody>").concat(rows, "</tbody></table></div>\n  <p class=\"note\">Base = 200 free PB \xF7 2").concat(state.swimmer.course !== pool ? ", converted from ".concat(esc(state.swimmer.course), " by ").concat(esc(state.settings.conv), "%") : '', ". Target per 100 = base + zone offset, scaled to the rep distance.</p>");
+  };
+  /* ---------- History ---------- */
+  var chartData = function chartData(zone) {
+    var out = [];
+    _toConsumableArray(state.sessions).sort(function (a, b) {
+      return a.date < b.date ? -1 : 1;
+    }).forEach(function (s) {
+      var ts = [],
+        lo = [],
+        hi = [];
+      s.sets.forEach(function (st) {
+        if (st.zone !== zone) return;
+        var k = 100 / st.dist;
+        st.in.forEach(function (t) {
+          if (t != null && !isNaN(t)) ts.push(t * k);
+        });
+        if (st.at) {
+          lo.push(st.at.lo * k);
+          hi.push(st.at.hi * k);
+        }
+      });
+      if (ts.length) out.push({
+        date: s.date,
+        pool: s.pool,
+        avg: mean(ts),
+        lo: lo.length ? mean(lo) : null,
+        hi: hi.length ? mean(hi) : null,
+        n: ts.length
+      });
+    });
+    return out;
+  };
+  var renderHistory = function renderHistory() {
+    if (!histZone || !state.zones.some(function (z) {
+      return z.id === histZone;
+    })) histZone = (state.zones.find(function (z) {
+      return chartData(z.id).length;
+    }) || state.zones[0] || {}).id;
+    $('#zoneChips').innerHTML = state.zones.map(function (z) {
+      return "<button data-hz=\"".concat(esc(z.id), "\" class=\"").concat(z.id === histZone ? 'on' : '', "\">").concat(esc(z.id), "</button>");
+    }).join('');
+    $('#chartTitle').textContent = histZone ? "".concat(histZone, ": average pace per 100 by session (faster is higher)") : '';
+    var list = _toConsumableArray(state.sessions).sort(function (a, b) {
+      return a.date < b.date ? 1 : -1;
+    }).map(function (s) {
+      var all = s.sets.flatMap(function (st) {
+        return st.in.filter(function (t) {
+          return t != null && !isNaN(t);
+        }).map(function (t) {
+          return status(t, st.at);
+        });
+      }).filter(Boolean);
+      var m = s.sets.reduce(function (a, st) {
+          return a + st.reps * st.dist;
+        }, 0),
+        inr = all.filter(function (x) {
+          return x === 'in';
+        }).length;
+      return "<tr><td><button class=\"btn\" data-act=\"open\" data-id=\"".concat(esc(s.id), "\" aria-label=\"Open session\">").concat(esc(fmtDate(s.date)), "</button></td><td>").concat(s.pool === 'SC' ? '25 m' : '50 m', "</td><td class=\"r\">").concat(s.sets.length, "</td><td class=\"r\">").concat(m, "</td><td class=\"r\">").concat(all.length ? Math.round(inr / all.length * 100) + '%' : '–', "</td>\n    <td class=\"r\"><button class=\"btn x warn\" data-act=\"delses\" data-id=\"").concat(esc(s.id), "\" aria-label=\"Delete session\">\u2715</button></td></tr>");
+    }).join('');
+    $('#histList').innerHTML = state.sessions.length ? "<div class=\"card scroll\"><table><thead><tr><th>Date</th><th>Pool</th><th class=\"r\">Sets</th><th class=\"r\">Metres</th><th class=\"r\">In range</th><th></th></tr></thead><tbody>".concat(list, "</tbody></table></div>") : '<p class="note">No sessions yet.</p>';
+    draw();
+  };
+  var draw = function draw() {
+    var s = $('#chart');
+    var W = s.clientWidth,
+      H = s.clientHeight;
+    if (!W || !H || $('#v-history').hidden) return;
+    var d = histZone ? chartData(histZone) : [];
+    $('#tip').hidden = true;
+    if (!d.length) {
+      s.innerHTML = "<text x=\"".concat(W / 2, "\" y=\"").concat(H / 2, "\" text-anchor=\"middle\" class=\"tick\">No times logged in this zone yet</text>");
+      chartCtx = null;
+      return;
+    }
+    var m = {
+        l: 50,
+        r: 18,
+        t: 16,
+        b: 30
+      },
+      xs = d.map(function (p) {
+        return Date.parse(p.date + 'T12:00');
+      });
+    var x0 = Math.min.apply(Math, _toConsumableArray(xs)),
+      x1 = Math.max.apply(Math, _toConsumableArray(xs));
+    if (x0 === x1) {
+      x0 -= 3 * 864e5;
+      x1 += 3 * 864e5;
+    }
+    var v = d.flatMap(function (p) {
+      return [p.avg, p.lo, p.hi];
+    }).filter(function (x) {
+      return x != null;
+    });
+    var y0 = Math.floor(Math.min.apply(Math, _toConsumableArray(v)) - 1),
+      y1 = Math.ceil(Math.max.apply(Math, _toConsumableArray(v)) + 1);
+    var X = function X(t) {
+        return m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r);
+      },
+      Y = function Y(val) {
+        return m.t + (val - y0) / (y1 - y0) * (H - m.t - m.b);
+      };
+    var step = [.5, 1, 2, 5, 10, 15, 30, 60].find(function (q) {
+      return (y1 - y0) / q <= 6;
+    }) || 120;
+    var g = '';
+    for (var val = Math.ceil(y0 / step) * step; val <= y1 + 1e-9; val += step) g += "<line class=\"gl\" x1=\"".concat(m.l, "\" x2=\"").concat(W - m.r, "\" y1=\"").concat(Y(val), "\" y2=\"").concat(Y(val), "\"/><text class=\"tick\" x=\"").concat(m.l - 8, "\" y=\"").concat(Y(val) + 4, "\" text-anchor=\"end\">").concat(fmt(val, step < 1 ? 1 : 0), "</text>");
+    var nl = W < 520 ? 3 : 6,
+      every = Math.max(1, Math.ceil(d.length / nl));
+    d.forEach(function (p, i) {
+      if (i % every === 0 || i === d.length - 1 && d.length <= nl) g += "<text class=\"tick\" x=\"".concat(X(xs[i]), "\" y=\"").concat(H - 8, "\" text-anchor=\"middle\">").concat(esc(fmtDate(p.date)), "</text>");
+    });
+    var bands = d.map(function (p, i) {
+      return p.lo == null ? '' : "<rect class=\"band\" x=\"".concat(X(xs[i]) - 7, "\" y=\"").concat(Y(p.lo), "\" width=\"14\" height=\"").concat(Math.max(3, Y(p.hi) - Y(p.lo)), "\" rx=\"4\"/>");
+    }).join('');
+    var path = 'M' + d.map(function (p, i) {
+      return X(xs[i]) + ',' + Y(p.avg);
+    }).join('L');
+    s.innerHTML = g + bands + "<line id=\"cx\" class=\"cross\" y1=\"".concat(m.t, "\" y2=\"").concat(H - m.b, "\" visibility=\"hidden\"/>") + "<path class=\"ln\" d=\"".concat(path, "\"/>") + d.map(function (p, i) {
+      return "<circle class=\"dot\" cx=\"".concat(X(xs[i]), "\" cy=\"").concat(Y(p.avg), "\" r=\"5\"/>");
+    }).join('');
+    chartCtx = {
+      d: d,
+      xs: xs,
+      X: X,
+      Y: Y
+    };
+  };
+  var hover = function hover(e) {
+    if (!chartCtx) return;
+    var r = $('#chart').getBoundingClientRect(),
+      px = e.clientX - r.left,
+      _chartCtx = chartCtx,
+      d = _chartCtx.d,
+      xs = _chartCtx.xs,
+      X = _chartCtx.X,
+      Y = _chartCtx.Y;
+    var i = 0;
+    xs.forEach(function (x, k) {
+      if (Math.abs(X(x) - px) < Math.abs(X(xs[i]) - px)) i = k;
+    });
+    var p = d[i],
+      tip = $('#tip'),
+      cx = $('#cx');
+    tip.innerHTML = "<b>".concat(esc(fmtDate(p.date)), "</b> \xB7 ").concat(p.pool === 'SC' ? '25 m' : '50 m', "<br>avg ").concat(fmt(p.avg), " /100 \xB7 ").concat(p.n, " reps").concat(p.lo != null ? "<br>target ".concat(fmt(p.lo), " \u2013 ").concat(fmt(p.hi)) : '');
+    tip.hidden = false;
+    tip.style.left = Math.min(Math.max(X(xs[i]), 80), r.width - 80) + 'px';
+    tip.style.top = Y(p.avg) + 'px';
+    cx.setAttribute('x1', X(xs[i]));
+    cx.setAttribute('x2', X(xs[i]));
+    cx.setAttribute('visibility', 'visible');
+  };
+  /* ---------- Setup ---------- */
+  var renderSetup = function renderSetup() {
+    var sw = state.swimmer,
+      st = state.settings;
+    $('#setupBody').innerHTML = "<div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">Sync</h2>\n    <p class=\"note\" style=\"margin-top:0\">Use the same swimmer code on every phone or computer that should share this swimmer\u2019s times. One swimmer per device.</p>\n    <div class=\"grid\" style=\"grid-template-columns:repeat(auto-fit,minmax(200px,1fr))\">\n    <label class=\"f\">Swimmer code<input id=\"syCode\" value=\"".concat(esc(cfg.code), "\" placeholder=\"e.g. deniz-7k2q\" autocapitalize=\"off\" autocomplete=\"off\" spellcheck=\"false\"></label>\n    <label class=\"f\">Sync sheet link").concat(SYNC_URL ? ' (already set in the app)' : '', "<input id=\"syUrl\" value=\"").concat(esc(cfg.url), "\" placeholder=\"https://script.google.com/macros/s/\u2026/exec\" autocapitalize=\"off\" autocomplete=\"off\" spellcheck=\"false\"></label></div>\n    <div class=\"bar\" style=\"margin:12px 0 0\"><button class=\"btn pri\" data-act=\"connect\">").concat(synced() ? 'Save sync settings' : 'Connect', "</button><button class=\"btn\" data-act=\"gencode\">Make a code</button>").concat(synced() ? '<button class="btn warn" data-act="disconnect">Stop syncing</button>' : '', "</div>\n    <div id=\"syMsg\" class=\"note\" style=\"margin-top:8px\"></div>\n    <p class=\"note\">Anyone who has both the sync link and a code can see that swimmer\u2019s times, so use a code that\u2019s hard to guess.</p></div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">Swimmer</h2><div class=\"grid\">\n    <label class=\"f\">Name<input id=\"swName\" value=\"").concat(esc(sw.name), "\" placeholder=\"Optional\"></label>\n    <label class=\"f\">200 free PB<input id=\"swPb\" value=\"").concat(fmt(sw.pb, 2), "\" inputmode=\"decimal\"></label>\n    <label class=\"f\">PB pool<select id=\"swCourse\"><option value=\"LC\"").concat(sw.course === 'LC' ? ' selected' : '', ">50 m (LC)</option><option value=\"SC\"").concat(sw.course === 'SC' ? ' selected' : '', ">25 m (SC)</option></select></label>\n    <label class=\"f\">LC \u2194 SC conversion %<input id=\"conv\" type=\"number\" step=\"0.1\" min=\"0\" max=\"10\" value=\"").concat(esc(st.conv), "\"></label>\n    <label class=\"f\">Round targets to<select id=\"roundSel\"><option value=\"s\"").concat(st.round === 's' ? ' selected' : '', ">Whole seconds</option><option value=\"t\"").concat(st.round === 't' ? ' selected' : '', ">Tenths</option></select></label></div>\n    <p class=\"note\">Changing the PB updates the pace table and new sets. Logged sets keep the targets they were swum to, unless you press \u201CUpdate targets to PB\u201D on that session.</p></div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">Zones <span class=\"note\">offset in seconds per 100, added to PB \xF7 2</span></h2>\n    <div class=\"zrow note\"><span>Name</span><span>Description</span><span>From +</span><span>To +</span><span></span></div>\n    ").concat(state.zones.map(function (z, i) {
+      return "<div class=\"zrow\"><input data-z=\"".concat(i, "\" data-f=\"id\" value=\"").concat(esc(z.id), "\" aria-label=\"Zone name\"><input data-z=\"").concat(i, "\" data-f=\"desc\" value=\"").concat(esc(z.desc), "\" aria-label=\"Description\"><input data-z=\"").concat(i, "\" data-f=\"min\" type=\"number\" step=\"0.5\" value=\"").concat(esc(z.min), "\" aria-label=\"From\"><input data-z=\"").concat(i, "\" data-f=\"max\" type=\"number\" step=\"0.5\" value=\"").concat(esc(z.max), "\" aria-label=\"To\"><button class=\"btn x warn\" data-act=\"delzone\" data-i=\"").concat(i, "\" aria-label=\"Delete zone\">\u2715</button></div>");
+    }).join(''), "\n    <button class=\"btn\" data-act=\"addzone\">Add zone</button></div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">Backup</h2><div class=\"bar\">\n    <button class=\"btn\" data-act=\"export\">Export data</button><label class=\"btn\" style=\"display:inline-flex;align-items:center\">Import file<input type=\"file\" id=\"impFile\" accept=\".json,application/json\" hidden></label></div>\n    <div id=\"impMsg\"></div><textarea id=\"expBox\" hidden readonly aria-label=\"Exported data\"></textarea>\n    <p class=\"note\">Exports are plain JSON (sessions, sets, targets and rep times). Importing adds the file\u2019s sessions to this device and updates any that match.</p></div>");
+  };
+  /* ---------- routing & events ---------- */
+  var route = function route() {
+    var v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'log';
+    VIEWS.forEach(function (x) {
+      return $('#v-' + x).hidden = x !== v;
+    });
+    $$('#tabs a').forEach(function (a) {
+      return a.classList.toggle('on', a.getAttribute('href') === '#' + v);
+    });
+    hdr();
+    ({
+      log: renderLog,
+      paces: renderPaces,
+      history: renderHistory,
+      setup: renderSetup
+    })[v]();
+    updStatus();
+  };
+  var twoStep = function twoStep(btn, fn) {
+    if (armed.get(btn)) {
+      fn();
+      return;
+    }
+    armed.set(btn, 1);
+    btn.textContent = 'Delete?';
+    btn.style.minWidth = '88px';
+    setTimeout(function () {
+      if (btn.isConnected) {
+        armed.delete(btn);
+        btn.textContent = '✕';
+        btn.style.minWidth = '';
+      }
+    }, 3000);
+  };
+  var newSession = function newSession() {
+    var last = _toConsumableArray(state.sessions).sort(function (a, b) {
+      return a.date < b.date ? 1 : -1;
+    })[0];
+    var s = {
+      id: uid(),
+      date: ymd(new Date()),
+      pool: last ? last.pool : 'SC',
+      notes: '',
+      sets: []
+    };
+    state.sessions.push(s);
+    state.current = s.id;
+    commit('s');
+    location.hash = '#log';
+    route();
+  };
+  var genCode = function genCode() {
+    var base = (state.swimmer.name || 'swimmer').toLowerCase().replace(/./g, function (c) {
+      return c.normalize ? c.normalize('NFD') : c;
+    }).replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) || 'swimmer';
+    var r = Array.from(crypto.getRandomValues(new Uint8Array(5)), function (b) {
+      return 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31];
+    }).join('');
+    return base + '-' + r;
+  };
+  var exportData = /*#__PURE__*/function () {
+    var _ref4 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
+      var data, name, file, a, box, _t2, _t3;
+      return _regenerator().w(function (_context4) {
+        while (1) switch (_context4.p = _context4.n) {
+          case 0:
+            data = JSON.stringify(payload(), null, 1), name = 'pace-log-' + ymd(new Date()) + '.json';
+            _context4.p = 1;
+            file = new File([data], name, {
+              type: 'application/json'
+            });
+            if (!(navigator.canShare && navigator.canShare({
+              files: [file]
+            }))) {
+              _context4.n = 3;
+              break;
+            }
+            _context4.n = 2;
+            return navigator.share({
+              files: [file],
+              title: 'Pace Log backup'
+            });
+          case 2:
+            return _context4.a(2);
+          case 3:
+            _context4.n = 5;
+            break;
+          case 4:
+            _context4.p = 4;
+            _t2 = _context4.v;
+            if (!(_t2 && _t2.name === 'AbortError')) {
+              _context4.n = 5;
+              break;
+            }
+            return _context4.a(2);
+          case 5:
+            _context4.p = 5;
+            a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([data], {
+              type: 'application/json'
+            }));
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            return _context4.a(2);
+          case 6:
+            _context4.p = 6;
+            _t3 = _context4.v;
+            box = $('#expBox');
+            box.hidden = false;
+            box.value = data;
+            $('#impMsg').innerHTML = '<p class="note">Copy the data from the box below.</p>';
+          case 7:
+            return _context4.a(2);
+        }
+      }, _callee4, null, [[5, 6], [1, 4]]);
+    }));
+    return function exportData() {
+      return _ref4.apply(this, arguments);
+    };
+  }();
+  /* Paste your Google Apps Script web app URL here (it ends in /exec), so swimmers only need their code. */
+  var SYNC_URL = 'https://script.google.com/macros/s/AKfycbxDxcbqdlgMii3TqDaElfbXibE43Rtk_i05xJ3MLddUMMo-nQKhZOTzyNSns6iXppdi5Q/exec';
+  var $ = function $(s) {
+      var r = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : document;
+      return r.querySelector(s);
+    },
+    $$ = function $$(s) {
+      var r = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : document;
+      return Array.prototype.slice.call(r.querySelectorAll(s));
+    };
+  var esc = function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c];
+    });
+  };
+  var LS = 'pacelog-web-v1',
+    LSC = 'pacelog-sync-v1';
+  var ZONES0 = [{
+    id: 'E1',
+    desc: 'Aerobic / flow',
+    min: 11,
+    max: 13
+  }, {
+    id: 'E1+',
+    desc: '',
+    min: 8,
+    max: 10
+  }, {
+    id: 'E2',
+    desc: '',
+    min: 6,
+    max: 8
+  }, {
+    id: 'E3',
+    desc: '',
+    min: 2,
+    max: 4
+  }];
+  var STROKES = ['Free', 'Back', 'Breast', 'Fly', 'IM', 'Kick', 'Pull', 'Choice'];
+  var DISTS = [25, 50, 75, 100, 150, 200, 300, 400, 500, 800, 1000];
+  var uid = function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  };
+  var ymd = function ymd(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
+  var mean = function mean(a) {
+    return a.reduce(function (x, y) {
+      return x + y;
+    }, 0) / a.length;
+  };
+  var fmtDate = function fmtDate(s) {
+    var d = new Date(s + 'T12:00');
+    return isNaN(d) ? s : d.toLocaleDateString(undefined, {
+      day: 'numeric',
+      month: 'short'
+    });
+  };
+  var hhmm = function hhmm(d) {
+    return d.toLocaleTimeString(undefined, {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+  var state = fresh();
+  try {
+    var d = JSON.parse(localStorage.getItem(LS) || 'null');
+    if (d && d.zones) state = Object.assign(fresh(), d);
+  } catch (e) {}
+  var cfg = {
+    url: '',
+    code: ''
+  };
+  try {
+    Object.assign(cfg, JSON.parse(localStorage.getItem(LSC) || '{}'));
+  } catch (e) {}
+  if (!cfg.url) cfg.url = SYNC_URL;
+  var synced = function synced() {
+    return !!(cfg.url && cfg.code);
+  };
+  var payload = function payload() {
+    return {
+      v: 1,
+      swimmer: state.swimmer,
+      settings: state.settings,
+      zones: state.zones,
+      cu: state.cu || 0,
+      sessions: state.sessions,
+      deleted: state.deleted || []
+    };
+  };
+  var fmtT = function fmtT(t) {
+    return fmt(t, state.settings.round === 's' ? 0 : 1);
+  };
+  var LBL = {
+    in: 'in range',
+    fast: 'fast',
+    slow: 'slow',
+    '': ''
+  };
+
+  /* ---------- sync with the Google Sheet ---------- */
+  var syncing = false,
+    again = false,
+    timer = null,
+    lastSync = null,
+    syncErr = '',
+    needRender = false;
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') sync();
+  });
+  addEventListener('online', function () {
+    return sync();
+  });
+  document.addEventListener('focusout', function () {
+    setTimeout(function () {
+      if (needRender && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('main input,main select'))) {
+        needRender = false;
+        route();
+      }
+    }, 50);
+  });
+
+  /* ---------- helpers ---------- */
+  var cur = function cur() {
+    return state.sessions.find(function (s) {
+      return s.id === state.current;
+    });
+  };
+  var findSet = function findSet(id) {
+    var c = cur();
+    return c ? c.sets.find(function (s) {
+      return s.id === id;
+    }) : undefined;
+  };
+  var latestId = function latestId() {
+    return (_toConsumableArray(state.sessions).sort(function (a, b) {
+      return a.date < b.date ? 1 : -1;
+    })[0] || {}).id || null;
+  };
+  var form = {
+    reps: 8,
+    dist: 100,
+    zone: 'E2',
+    int: '',
+    stroke: 'Free'
+  };
+  var pacePool = null;
+  var histZone = null,
+    chartCtx = null;
+  var pendingImport = null;
+  var VIEWS = ['log', 'paces', 'history', 'setup'];
+  addEventListener('hashchange', route);
+  var armed = new Map();
+  document.addEventListener('click', /*#__PURE__*/function () {
+    var _ref3 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3(e) {
+      var b, a, s, reps, dist, iv, code, url, msg, _d, now, m;
+      return _regenerator().w(function (_context3) {
+        while (1) switch (_context3.n) {
+          case 0:
+            b = e.target.closest('button');
+            if (b) {
+              _context3.n = 1;
+              break;
+            }
+            return _context3.a(2);
+          case 1:
+            a = b.dataset.act, s = cur();
+            if (!(b.id === 'syncBtn')) {
+              _context3.n = 2;
+              break;
+            }
+            return _context3.a(2, sync());
+          case 2:
+            if (!(b.dataset.pool && s)) {
+              _context3.n = 3;
+              break;
+            }
+            s.pool = b.dataset.pool;
+            s.sets.forEach(function (st) {
+              return st.at = target(st.zone, st.dist, s.pool);
+            });
+            commit('s');
+            renderLog();
+            return _context3.a(2);
+          case 3:
+            if (!b.dataset.pp) {
+              _context3.n = 4;
+              break;
+            }
+            pacePool = b.dataset.pp;
+            renderPaces();
+            return _context3.a(2);
+          case 4:
+            if (!b.dataset.hz) {
+              _context3.n = 5;
+              break;
+            }
+            histZone = b.dataset.hz;
+            renderHistory();
+            return _context3.a(2);
+          case 5:
+            if (!(a === 'new')) {
+              _context3.n = 6;
+              break;
+            }
+            newSession();
+            _context3.n = 20;
+            break;
+          case 6:
+            if (!(a === 'retarget' && s)) {
+              _context3.n = 7;
+              break;
+            }
+            s.sets.forEach(function (st) {
+              return st.at = target(st.zone, st.dist, s.pool);
+            });
+            commit('s');
+            renderLog();
+            _context3.n = 20;
+            break;
+          case 7:
+            if (!(a === 'addset' && s)) {
+              _context3.n = 9;
+              break;
+            }
+            reps = Math.round(+form.reps), dist = Math.round(+form.dist), iv = parseT(form.int);
+            if (reps >= 1 && reps <= 60 && dist >= 25) {
+              _context3.n = 8;
+              break;
+            }
+            $('#preview').textContent = 'Check reps (1–60) and distance (25 m or more).';
+            return _context3.a(2);
+          case 8:
+            s.sets.push({
+              id: uid(),
+              reps: reps,
+              dist: dist,
+              zone: form.zone,
+              stroke: form.stroke,
+              int: iv && !isNaN(iv) ? iv : null,
+              at: target(form.zone, dist, s.pool),
+              in: Array(reps).fill(null)
+            });
+            commit('s');
+            renderLog();
+            _context3.n = 20;
+            break;
+          case 9:
+            if (!(a === 'delset' && s)) {
+              _context3.n = 10;
+              break;
+            }
+            twoStep(b, function () {
+              s.sets = s.sets.filter(function (x) {
+                return x.id !== b.dataset.id;
+              });
+              commit('s');
+              renderLog();
+            });
+            _context3.n = 20;
+            break;
+          case 10:
+            if (!(a === 'open')) {
+              _context3.n = 11;
+              break;
+            }
+            state.current = b.dataset.id;
+            persist();
+            location.hash = '#log';
+            route();
+            _context3.n = 20;
+            break;
+          case 11:
+            if (!(a === 'delses')) {
+              _context3.n = 12;
+              break;
+            }
+            twoStep(b, function () {
+              var id = b.dataset.id;
+              state.sessions = state.sessions.filter(function (x) {
+                return x.id !== id;
+              });
+              (state.deleted = state.deleted || []).push(id);
+              if (!cur()) state.current = null;
+              commit('x');
+              renderHistory();
+            });
+            _context3.n = 20;
+            break;
+          case 12:
+            if (!(a === 'addzone')) {
+              _context3.n = 13;
+              break;
+            }
+            state.zones.push({
+              id: 'Z' + (state.zones.length + 1),
+              desc: '',
+              min: 0,
+              max: 1
+            });
+            commit('c');
+            renderSetup();
+            _context3.n = 20;
+            break;
+          case 13:
+            if (!(a === 'delzone')) {
+              _context3.n = 14;
+              break;
+            }
+            twoStep(b, function () {
+              state.zones.splice(+b.dataset.i, 1);
+              commit('c');
+              renderSetup();
+            });
+            _context3.n = 20;
+            break;
+          case 14:
+            if (!(a === 'gencode')) {
+              _context3.n = 15;
+              break;
+            }
+            $('#syCode').value = genCode();
+            _context3.n = 20;
+            break;
+          case 15:
+            if (!(a === 'connect')) {
+              _context3.n = 19;
+              break;
+            }
+            code = $('#syCode').value.trim().toLowerCase(), url = $('#syUrl').value.trim(), msg = $('#syMsg');
+            if (/^[a-z0-9-]{4,40}$/.test(code)) {
+              _context3.n = 16;
+              break;
+            }
+            msg.textContent = 'Codes use 4 to 40 letters, numbers or dashes.';
+            return _context3.a(2);
+          case 16:
+            if (/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) {
+              _context3.n = 17;
+              break;
+            }
+            msg.textContent = 'Paste the web app link from Apps Script (it starts with https://script.google.com/).';
+            return _context3.a(2);
+          case 17:
+            if (code !== cfg.code || url !== cfg.url) {
+              cfg.code = code;
+              cfg.url = url;
+              saveCfg();
+              state.srv = 0;
+              state.dirty = state.sessions.length > 0 || !!state.cu;
+              persist();
+            }
+            msg.textContent = 'Connecting…';
+            _context3.n = 18;
+            return sync();
+          case 18:
+            renderSetup();
+            $('#syMsg').textContent = syncErr ? 'Couldn’t reach the sync sheet. Check the link and that the web app is deployed for “Anyone”.' : "Connected. ".concat(state.sessions.length, " session").concat(state.sessions.length === 1 ? '' : 's', " for this code.");
+            _context3.n = 20;
+            break;
+          case 19:
+            if (a === 'disconnect') twoStep(b, function () {
+              cfg.code = '';
+              saveCfg();
+              renderSetup();
+              updStatus();
+            });else if (a === 'export') exportData();else if (a === 'impyes' && pendingImport) {
+              _d = pendingImport, now = Date.now();
+              pendingImport = null;
+              (_d.sessions || []).forEach(function (x) {
+                return x.u = now;
+              });
+              _d.cu = now;
+              m = merge(_d, payload());
+              Object.assign(state, m);
+              if (!cur()) state.current = latestId();
+              commit('x');
+              route();
+            } else if (a === 'impno') {
+              pendingImport = null;
+              $('#impMsg').innerHTML = '';
+            }
+          case 20:
+            return _context3.a(2);
+        }
+      }, _callee3);
+    }));
+    return function (_x2) {
+      return _ref3.apply(this, arguments);
+    };
+  }());
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.dataset.rep != null) {
+      var st = findSet(t.dataset.set);
+      if (!st) return;
+      var v = parseT(t.value),
+        ok = v == null || !isNaN(v);
+      t.classList.toggle('bad', !ok);
+      st.in[+t.dataset.rep] = ok ? v : null;
+      var s = ok ? status(v, st.at) : '',
+        lab = t.closest('.rep');
+      lab.className = 'rep ' + s;
+      lab.querySelector('em').textContent = ok ? LBL[s] : '?';
+      document.getElementById('sum-' + st.id).innerHTML = summ(st);
+      return;
+    }
+    var map = {
+      fReps: 'reps',
+      fDist: 'dist',
+      fZone: 'zone',
+      fInt: 'int',
+      fStroke: 'stroke'
+    };
+    if (map[t.id]) {
+      form[map[t.id]] = t.value;
+      preview();
+      return;
+    }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target,
+      s = cur(),
+      sw = state.swimmer;
+    if (t.dataset.rep != null) {
+      var v = parseT(t.value);
+      if (v != null && !isNaN(v)) t.value = fmt(v);
+      commit('s');
+      return;
+    }
+    if (t.id === 'sDate' && s) {
+      s.date = t.value;
+      commit('s');
+    } else if (t.id === 'sNotes' && s) {
+      s.notes = t.value;
+      commit('s');
+    } else if (t.id === 'swName') {
+      sw.name = t.value.trim();
+      commit('c');
+      hdr();
+    } else if (t.id === 'swPb') {
+      var _v = parseT(t.value);
+      if (_v && !isNaN(_v) && _v > 30) {
+        sw.pb = _v;
+        t.classList.remove('bad');
+        t.value = fmt(_v, 2);
+        commit('c');
+        hdr();
+      } else t.classList.add('bad');
+    } else if (t.id === 'swCourse') {
+      sw.course = t.value;
+      commit('c');
+      hdr();
+    } else if (t.id === 'conv') {
+      state.settings.conv = Math.max(0, +t.value || 0);
+      commit('c');
+    } else if (t.id === 'roundSel') {
+      state.settings.round = t.value;
+      commit('c');
+    } else if (t.dataset.z != null) {
+      var z = state.zones[+t.dataset.z],
+        f = t.dataset.f;
+      z[f] = f === 'min' || f === 'max' ? +t.value || 0 : t.value.trim();
+      commit('c');
+    } else if (t.id === 'impFile' && t.files[0]) {
+      var r = new FileReader();
+      r.onload = function () {
+        var d = null;
+        try {
+          d = JSON.parse(r.result);
+        } catch (x) {}
+        var m = $('#impMsg');
+        if (!d || !Array.isArray(d.sessions) || !Array.isArray(d.zones)) {
+          m.innerHTML = '<p class="note" style="color:var(--slow)">That file isn’t a Pace Log export.</p>';
+          return;
+        }
+        pendingImport = d;
+        m.innerHTML = "<div class=\"banner\"><span>Add the ".concat(d.sessions.length, " sessions in this file to this device? Matching sessions are replaced by the file\u2019s copy.</span><span><button class=\"btn warn\" data-act=\"impyes\">Import</button> <button class=\"btn\" data-act=\"impno\">Cancel</button></span></div>");
+      };
+      r.readAsText(t.files[0]);
+      t.value = '';
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (e.key !== 'Enter' || t.dataset.rep == null) return;
+    e.preventDefault();
+    var all = $$('input[data-rep]'),
+      i = all.indexOf(t);
+    t.dispatchEvent(new Event('change', {
+      bubbles: true
+    }));
+    if (all[i + 1]) all[i + 1].focus();else t.blur();
+  });
+  var chart = $('#chart');
+  chart.addEventListener('pointermove', hover);
+  chart.addEventListener('pointerleave', function () {
+    $('#tip').hidden = true;
+    {
+      var c = $('#cx');
+      if (c) c.setAttribute('visibility', 'hidden');
+    }
+  });
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () {
+      return draw();
+    });
+    ro.observe(chart);
+  } else addEventListener('resize', function () {
+    return draw();
+  });
+  if (!cur()) state.current = latestId();
+  route();
+  sync();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 }
+})();
 </script>
 
 </body>
