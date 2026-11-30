@@ -73,6 +73,8 @@ input.bad{border-color:var(--slow)}
 .rep.in input{border-color:var(--good);background:var(--goodbg)}.rep.in em{color:var(--good)}
 .rep.fast input{border-color:var(--fast);background:var(--fastbg)}.rep.fast em{color:var(--fast)}
 .rep.slow input{border-color:var(--slow);background:var(--slowbg)}.rep.slow em{color:var(--slow)}
+.rep .rx{display:block;text-align:center;font-style:normal;font-size:11px;color:var(--muted);height:15px;white-space:nowrap;overflow:hidden}.rx .ok{color:var(--good);font-weight:600}.rx .no{color:var(--slow);font-weight:600}
+.snote{margin-top:10px;font-size:15px;min-height:40px}
 .sum{font-size:14px;color:var(--muted)}.sum b{color:var(--ink);font-weight:600}
 .empty{text-align:center;padding:40px 10px;color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -1198,6 +1200,36 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     $('#pbChip').innerHTML = (sw.name ? esc(sw.name) + ' · ' : '') + '200 free PB <b>' + fmt(sw.pb, 2) + '</b> ' + esc(sw.course) + ' · base <b>' + fmt(sw.pb / 2, 1) + '</b>/100';
   };
   /* ---------- Log ---------- */
+  var timingText = function timingText(st) {
+    if (!st.int) return '';
+    return st.timing === 'rest' ? st.int < 60 ? Math.round(st.int) + ' s rest' : fmt(st.int, 0) + ' rest' : 'on ' + fmt(st.int, 0);
+  };
+  var repExtra = function repExtra(st, j) {
+    var t = st.in[j];
+    if (!valid(t)) return '';
+    var bits = [];
+    if ((st.pattern === 'desc' || st.pattern === 'asc') && j > 0 && valid(st.in[j - 1])) {
+      var _d = t - st.in[j - 1],
+        ok = st.pattern === 'desc' ? _d < 0 : _d > 0;
+      bits.push("<span class=\"".concat(ok ? 'ok' : 'no', "\">").concat(_d < 0 ? '−' : '+').concat(Math.abs(_d).toFixed(1), "</span>"));
+    }
+    if (st.timing !== 'rest' && st.int) {
+      var r = st.int - t;
+      bits.push(r >= 0 ? Math.round(r) + ' s rest' : 'late');
+    }
+    return bits.join(' · ');
+  };
+  var trend = function trend(st) {
+    if (st.pattern !== 'desc' && st.pattern !== 'asc') return '';
+    var k = 0,
+      n = 0;
+    for (var j = 1; j < st.in.length; j++) if (valid(st.in[j]) && valid(st.in[j - 1])) {
+      n++;
+      var _d2 = st.in[j] - st.in[j - 1];
+      if (st.pattern === 'desc' ? _d2 < 0 : _d2 > 0) k++;
+    }
+    return n ? " \xB7 ".concat(st.pattern === 'desc' ? 'descended' : 'ascended', " <b>").concat(k, " of ").concat(n, "</b>") : '';
+  };
   var summ = function summ(st) {
     var ts = st.in.filter(function (t) {
       return t != null && !isNaN(t);
@@ -1207,15 +1239,15 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         return status(t, st.at) === 'in';
       }).length,
       a = mean(ts);
-    return "Logged <b>".concat(ts.length, "/").concat(st.reps, "</b> \xB7 avg <b class=\"num\">").concat(fmt(a), "</b> \xB7 best <b class=\"num\">").concat(fmt(Math.min.apply(Math, _toConsumableArray(ts))), "</b> \xB7 ").concat(st.at ? "in range <b>".concat(n, "/").concat(ts.length, "</b> \xB7 ") : '', "per 100 <b class=\"num\">").concat(fmt(a * 100 / st.dist), "</b>");
+    return "Logged <b>".concat(ts.length, "/").concat(st.reps, "</b> \xB7 avg <b class=\"num\">").concat(fmt(a), "</b> \xB7 best <b class=\"num\">").concat(fmt(Math.min.apply(Math, _toConsumableArray(ts))), "</b> \xB7 ").concat(st.at ? "in range <b>".concat(n, "/").concat(ts.length, "</b> \xB7 ") : '', "per 100 <b class=\"num\">").concat(fmt(a * 100 / st.dist), "</b>").concat(trend(st));
   };
   var setCard = function setCard(st) {
     var tgt = st.at ? "".concat(fmtT(st.at.lo), " \u2013 ").concat(fmtT(st.at.hi)) : '—';
     var reps = st.in.map(function (t, j) {
       var s = status(t, st.at);
-      return "<label class=\"rep ".concat(s, "\"><span class=\"rn\">").concat(j + 1, "</span><input inputmode=\"decimal\" autocomplete=\"off\" data-set=\"").concat(esc(st.id), "\" data-rep=\"").concat(j, "\" value=\"").concat(t == null || isNaN(t) ? '' : fmt(t), "\" aria-label=\"Rep ").concat(j + 1, "\"><em>").concat(LBL[s], "</em></label>");
+      return "<label class=\"rep ".concat(s, "\"><span class=\"rn\">").concat(j + 1, "</span><input inputmode=\"decimal\" autocomplete=\"off\" data-set=\"").concat(esc(st.id), "\" data-rep=\"").concat(j, "\" value=\"").concat(t == null || isNaN(t) ? '' : fmt(t), "\" aria-label=\"Rep ").concat(j + 1, "\"><em>").concat(LBL[s], "</em><i class=\"rx\">").concat(repExtra(st, j), "</i></label>");
     }).join('');
-    return "<div class=\"set\"><div class=\"sh\"><div><span class=\"t num\">".concat(+st.reps, " \xD7 ").concat(+st.dist, " ").concat(esc(st.stroke), "</span>").concat(st.zone ? "<span class=\"z\">".concat(esc(st.zone), "</span>") : '').concat(st.int ? " <span class=\"note\">on ".concat(fmt(st.int, 0), "</span>") : '', "</div>\n  <div class=\"big\">").concat(tgt, " <small>target</small></div></div>\n  <div class=\"reps\">").concat(reps, "</div><div class=\"sh\"><span class=\"sum\" id=\"sum-").concat(esc(st.id), "\">").concat(summ(st), "</span><button class=\"btn x warn\" data-act=\"delset\" data-id=\"").concat(esc(st.id), "\" aria-label=\"Delete set\">\u2715</button></div></div>");
+    return "<div class=\"set\"><div class=\"sh\"><div><span class=\"t num\">".concat(+st.reps, " \xD7 ").concat(+st.dist, " ").concat(esc(st.stroke), "</span>").concat(st.zone ? "<span class=\"z\">".concat(esc(st.zone), "</span>") : '', " <span class=\"note\">").concat([timingText(st), (PATTERNS[st.pattern || 'hold'] || 'Hold').toLowerCase()].filter(Boolean).join(' · '), "</span></div>\n  <div class=\"big\">").concat(tgt, " <small>target</small></div></div>\n  <input class=\"snote\" data-note=\"").concat(esc(st.id), "\" value=\"").concat(esc(st.note || ''), "\" placeholder=\"Notes, only if needed (e.g. descend 1\u20134 \xD72)\" aria-label=\"Set notes\" autocomplete=\"off\">\n  <div class=\"reps\">").concat(reps, "</div><div class=\"sh\"><span class=\"sum\" id=\"sum-").concat(esc(st.id), "\">").concat(summ(st), "</span><button class=\"btn x warn\" data-act=\"delset\" data-id=\"").concat(esc(st.id), "\" aria-label=\"Delete set\">\u2715</button></div></div>");
   };
   var renderLog = function renderLog() {
     var s = cur(),
@@ -1232,9 +1264,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       return "<button data-pool=\"".concat(p, "\" class=\"").concat(s.pool === p ? 'on' : '', "\">").concat(p === 'SC' ? '25 m' : '50 m', "</button>");
     }).join(''), "</span></label></div>\n    <div class=\"bar\" style=\"margin:0\"><button class=\"btn\" data-act=\"retarget\">Update targets to PB</button><button class=\"btn\" data-act=\"new\">New session</button></div></div>\n    <label class=\"f\" style=\"margin-top:10px\">Notes<input id=\"sNotes\" value=\"").concat(esc(s.notes), "\" placeholder=\"How it felt, coach comments\"></label></div>\n  <div id=\"sets\">").concat(s.sets.map(setCard).join('') || '<p class="note">No sets yet. Add the first one below.</p>', "</div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">Add a set</h2><div class=\"grid\">\n    <label class=\"f\">Reps<input id=\"fReps\" type=\"number\" min=\"1\" max=\"60\" value=\"").concat(esc(form.reps), "\"></label>\n    <label class=\"f\">Distance (m)<input id=\"fDist\" type=\"number\" min=\"25\" step=\"25\" list=\"dl\" value=\"").concat(esc(form.dist), "\"><datalist id=\"dl\">").concat(DISTS.map(function (d) {
       return "<option value=\"".concat(d, "\">");
-    }).join(''), "</datalist></label>\n    <label class=\"f\">Zone<select id=\"fZone\">").concat(zopts, "</select></label>\n    <label class=\"f\">Interval<input id=\"fInt\" placeholder=\"1:30\" value=\"").concat(esc(form.int), "\"></label>\n    <label class=\"f\">Stroke<select id=\"fStroke\">").concat(STROKES.map(function (x) {
+    }).join(''), "</datalist></label>\n    <label class=\"f\">Zone<select id=\"fZone\">").concat(zopts, "</select></label>\n    <label class=\"f\">Timing<select id=\"fTiming\"><option value=\"on\"").concat(form.timing !== 'rest' ? ' selected' : '', ">On (send-off)</option><option value=\"rest\"").concat(form.timing === 'rest' ? ' selected' : '', ">Rest</option></select></label>\n    <label class=\"f\"><span id=\"fIntLbl\">").concat(form.timing === 'rest' ? 'Rest time' : 'Send-off', "</span><input id=\"fInt\" placeholder=\"").concat(form.timing === 'rest' ? '0:20' : '1:30', "\" value=\"").concat(esc(form.int), "\"></label>\n    <label class=\"f\">Pattern<select id=\"fPattern\">").concat(Object.keys(PATTERNS).map(function (k) {
+      return "<option value=\"".concat(k, "\"").concat(form.pattern === k ? ' selected' : '', ">").concat(PATTERNS[k], "</option>");
+    }).join(''), "</select></label>\n    <label class=\"f\">Stroke<select id=\"fStroke\">").concat(STROKES.map(function (x) {
       return "<option".concat(x === form.stroke ? ' selected' : '', ">").concat(x, "</option>");
-    }).join(''), "</select></label></div>\n    <div class=\"bar\" style=\"margin:12px 0 0;justify-content:space-between\"><div class=\"preview\" id=\"preview\"></div><button class=\"btn pri\" data-act=\"addset\">Add set</button></div>\n    <p class=\"note\">Type times as 1:05.3, 1.05.3, 105.3 (=1:05.3) or 65.3. Press Enter to jump to the next rep.</p></div>");
+    }).join(''), "</select></label></div>\n    <label class=\"f\" style=\"margin-top:10px\">Notes (optional, for anything extra)<input id=\"fNote\" value=\"").concat(esc(form.note), "\" placeholder=\"e.g. descend 1\u20134 \xD72, build each 50\" autocomplete=\"off\"></label>\n    <div class=\"bar\" style=\"margin:12px 0 0;justify-content:space-between\"><div class=\"preview\" id=\"preview\"></div><button class=\"btn pri\" data-act=\"addset\">Add set</button></div>\n    <p class=\"note\">Type times as 1:05.3, 1.05.3, 105.3 (=1:05.3) or 65.3. Press Enter to jump to the next rep.</p></div>");
     preview();
   };
   var preview = function preview() {
@@ -1692,8 +1726,19 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     reps: 8,
     dist: 100,
     zone: 'E2',
+    timing: 'on',
     int: '',
-    stroke: 'Free'
+    pattern: 'hold',
+    stroke: 'Free',
+    note: ''
+  };
+  var PATTERNS = {
+    hold: 'Hold',
+    desc: 'Descend',
+    asc: 'Ascend'
+  };
+  var valid = function valid(t) {
+    return t != null && !isNaN(t);
   };
   var pacePool = null;
   var histZone = null,
@@ -1704,7 +1749,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   var armed = new Map();
   document.addEventListener('click', /*#__PURE__*/function () {
     var _ref3 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3(e) {
-      var b, a, s, reps, dist, iv, code, url, msg, _d, now, m;
+      var b, a, s, reps, dist, iv, code, url, msg, _d3, now, m;
       return _regenerator().w(function (_context3) {
         while (1) switch (_context3.n) {
           case 0:
@@ -1788,10 +1833,14 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               dist: dist,
               zone: form.zone,
               stroke: form.stroke,
+              timing: form.timing === 'rest' ? 'rest' : 'on',
               int: iv && !isNaN(iv) ? iv : null,
+              pattern: PATTERNS[form.pattern] ? form.pattern : 'hold',
+              note: String(form.note || '').trim(),
               at: target(form.zone, dist, s.pool),
               in: Array(reps).fill(null)
             });
+            form.note = '';
             commit('s');
             renderLog();
             _context3.n = 20;
@@ -1916,13 +1965,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               renderSetup();
               updStatus();
             });else if (a === 'export') exportData();else if (a === 'impyes' && pendingImport) {
-              _d = pendingImport, now = Date.now();
+              _d3 = pendingImport, now = Date.now();
               pendingImport = null;
-              (_d.sessions || []).forEach(function (x) {
+              (_d3.sessions || []).forEach(function (x) {
                 return x.u = now;
               });
-              _d.cu = now;
-              m = merge(_d, payload());
+              _d3.cu = now;
+              m = merge(_d3, payload());
               Object.assign(state, m);
               if (!cur()) state.current = latestId();
               commit('x');
@@ -1953,7 +2002,17 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         lab = t.closest('.rep');
       lab.className = 'rep ' + s;
       lab.querySelector('em').textContent = ok ? LBL[s] : '?';
+      $$('input[data-set="' + st.id + '"]').forEach(function (inp) {
+        var x = inp.closest('.rep').querySelector('.rx');
+        if (x) x.innerHTML = repExtra(st, +inp.dataset.rep);
+      });
       document.getElementById('sum-' + st.id).innerHTML = summ(st);
+      return;
+    }
+    if (t.id === 'fTiming') {
+      form.timing = t.value;
+      $('#fIntLbl').textContent = t.value === 'rest' ? 'Rest time' : 'Send-off';
+      $('#fInt').placeholder = t.value === 'rest' ? '0:20' : '1:30';
       return;
     }
     var map = {
@@ -1961,7 +2020,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       fDist: 'dist',
       fZone: 'zone',
       fInt: 'int',
-      fStroke: 'stroke'
+      fStroke: 'stroke',
+      fNote: 'note',
+      fPattern: 'pattern'
     };
     if (map[t.id]) {
       form[map[t.id]] = t.value;
@@ -1973,10 +2034,24 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     var t = e.target,
       s = cur(),
       sw = state.swimmer;
+    if (['fTiming', 'fPattern', 'fZone', 'fStroke'].indexOf(t.id) > -1) {
+      t.dispatchEvent(new Event('input', {
+        bubbles: true
+      }));
+      return;
+    }
     if (t.dataset.rep != null) {
       var v = parseT(t.value);
       if (v != null && !isNaN(v)) t.value = fmt(v);
       commit('s');
+      return;
+    }
+    if (t.dataset.note != null) {
+      var st = findSet(t.dataset.note);
+      if (st) {
+        st.note = t.value.trim();
+        commit('s');
+      }
       return;
     }
     if (t.id === 'sDate' && s) {
