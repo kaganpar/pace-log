@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b63b5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pace Log">
+<title>Pace Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* VOICE: a coach's clipboard on the pool deck, practical and quick to use with wet hands
+   IDEA: the pace clock and lane board, where every rep gets a target and a time
+   PICTURE: the live set card, big target band and rep boxes that light up in, fast or slow
+   COLOUR and TYPE: pool blue band, white deck, lane-rope red accent; Barlow Condensed numbers, Barlow text
+   LAYOUT: band header with lane-rope edge, tabs, one calm column of cards, max 980px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#06151f);--ink:light-dark(#0d2233,#e6f1f8);--muted:light-dark(#55707f,#93b2c4);
+--pool:light-dark(#0b63b5,#0a3a63);--tile:light-dark(#eef6fb,#0c2433);--line:light-dark(#d4e4ef,#1d3a4d);
+--rope:light-dark(#e5352b,#ff5a4e);--good:light-dark(#0a7d1c,#53c556);--goodbg:light-dark(#e6f6e8,#0f2e17);
+--slow:light-dark(#c8322a,#ff7369);--slowbg:light-dark(#fdeceb,#3a1513);--fast:light-dark(#9a6500,#f2b632);--fastbg:light-dark(#fff5dc,#33270a);
+--series:light-dark(#257de0,#338ced);--band:light-dark(#cfe2f3,#1d4466);--field:light-dark(#ffffff,#0a1d29)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.num,h1,h2,.big{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--pool);color:#fff;padding:18px max(4vw,16px) 0;position:relative}
+header::after{content:"";display:block;height:8px;margin:0 calc(-1*max(4vw,16px));background:repeating-linear-gradient(90deg,var(--rope) 0 18px,#fff 18px 36px)}
+.hrow{max-width:980px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-end;justify-content:space-between;padding-bottom:12px}
+h1{margin:0;font-size:40px;line-height:1.05;font-weight:700}
+.chip{font-size:15px;opacity:.95}.chip b{font-family:"Barlow Condensed";font-size:20px;font-weight:600}
+nav{max-width:980px;margin:0 auto;display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;opacity:.8}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:980px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+section[hidden]{display:none}
+h2{font-size:28px;margin:6px 0 12px;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.status{font-size:14px;color:var(--muted)}.status.dirty{color:var(--rope);font-weight:600}
+.btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--pool);border-color:var(--pool);color:#fff}
+.btn.warn{border-color:var(--rope);color:var(--rope)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,nav a:focus-visible{outline:3px solid var(--series);outline-offset:2px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+input,select{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);width:100%}
+input.bad{border-color:var(--slow)}
+.card{background:var(--tile);border-radius:14px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:600 15px Barlow;min-height:42px;min-width:56px;border:0;background:var(--field);color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--pool);color:#fff}
+.preview{margin-top:10px;font-size:15px;color:var(--muted)}.preview b{color:var(--ink);font-family:"Barlow Condensed";font-size:22px}
+.set{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;align-items:baseline}
+.sh .t{font-weight:600;font-size:18px}.sh .z{display:inline-block;background:var(--pool);color:#fff;border-radius:6px;padding:0 8px;margin-left:6px;font-size:15px}
+.big{font-size:34px;font-weight:700;line-height:1.1;white-space:nowrap}.big small{font-size:15px;color:var(--muted);font-family:Barlow;font-weight:500}
+.reps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:12px 0 8px}
+.rep{position:relative;display:block}
+.rep .rn{position:absolute;left:8px;top:4px;font-size:11px;color:var(--muted)}
+.rep input{padding:14px 8px 0;font:600 20px "Barlow Condensed";text-align:center;min-height:54px}
+.rep em{display:block;text-align:center;font-style:normal;font-size:12px;font-weight:600;height:16px}
+.rep.in input{border-color:var(--good);background:var(--goodbg)}.rep.in em{color:var(--good)}
+.rep.fast input{border-color:var(--fast);background:var(--fastbg)}.rep.fast em{color:var(--fast)}
+.rep.slow input{border-color:var(--slow);background:var(--slowbg)}.rep.slow em{color:var(--slow)}
+.sum{font-size:14px;color:var(--muted)}.sum b{color:var(--ink);font-weight:600}
+.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:8px 6px;border-bottom:1.5px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.hero{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{font:600 15px Barlow;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--pool);border-color:var(--pool);color:#fff}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .gl{stroke:var(--line);stroke-width:1}.fig .tick{fill:var(--muted);font:12px Barlow}
+.fig .band{fill:var(--band)}.fig .ln{fill:none;stroke:var(--series);stroke-width:2}
+.fig .dot{fill:var(--series);stroke:var(--bg);stroke-width:2}.fig .cross{stroke:var(--muted);stroke-dasharray:3 3}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;transform:translate(-50%,calc(-100% - 12px));white-space:nowrap}
+.key{display:flex;gap:16px;font-size:13px;color:var(--muted);margin:6px 0 0}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--series);margin-right:6px;vertical-align:middle}
+.key i.b{border-radius:3px;background:var(--band);height:14px}
+.note{font-size:14px;color:var(--muted)}
+.banner{background:var(--fastbg);border-radius:12px;padding:10px 14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:15px}
+.zrow{display:grid;grid-template-columns:80px minmax(0,1fr) 70px 70px 48px;gap:8px;align-items:end;margin-bottom:8px}
+.x{min-width:44px;padding:0}
+textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;border-radius:10px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);padding:8px}
+@media(max-width:600px){h1{font-size:32px}.big{font-size:28px}.zrow{grid-template-columns:64px minmax(0,1fr) 56px 56px 44px}.fig{min-height:240px}}
+@media(prefers-reduced-motion:no-preference){.rep input{transition:background .2s,border-color .2s}}
+.status a{color:inherit;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <h1>Pace Log</h1>
+    <div class="chip" id="pbChip"></div>
+  </div>
+  <nav id="tabs"><a href="#log">Log</a><a href="#paces">Paces</a><a href="#history">History</a><a href="#setup">Setup</a></nav>
+</header>
+<main>
+  <div class="bar"><span class="status" id="saveStatus">Loading…</span><button class="btn" id="syncBtn" hidden>Sync now</button></div>
+  <section id="v-log"><div id="logBody"></div></section>
+  <section id="v-paces" hidden><h2>Pace targets</h2><div id="pacesBody"></div></section>
+  <section id="v-history" hidden><h2>History</h2>
+    <div class="card"><div class="chips" id="zoneChips"></div><div class="note" id="chartTitle"></div>
+      <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Average pace per 100 by session"></svg><div class="tip" id="tip" hidden></div></div>
+      <div class="key"><span><i></i>Average per 100</span><span><i class="b"></i>Target range</span></div></div>
+    <div id="histList"></div></section>
+  <section id="v-setup" hidden><h2>Setup</h2><div id="setupBody"></div></section>
+</main>
+<script>
+{
+/* Paste your Google Apps Script web app URL here (it ends in /exec), so swimmers only need their code. */
+const SYNC_URL='';
+
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='pacelog-web-v1',LSC='pacelog-sync-v1';
+const ZONES0=[{id:'E1',desc:'Aerobic / flow',min:11,max:13},{id:'E1+',desc:'',min:8,max:10},{id:'E2',desc:'',min:6,max:8},{id:'E3',desc:'',min:2,max:4}];
+const STROKES=['Free','Back','Breast','Fly','IM','Kick','Pull','Choice'];
+const DISTS=[25,50,75,100,150,200,300,400,500,800,1000];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const fmtDate=s=>{const d=new Date(s+'T12:00');return isNaN(d)?s:d.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+const hhmm=d=>d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+
+function parseT(raw){
+  const s=String(raw??'').trim().replace(/,/g,'.');let m;
+  if(!s)return null;
+  if((m=s.match(/^(\d+):(\d{1,2}(?:\.\d+)?)$/)))return +m[2]<60?+m[1]*60+ +m[2]:NaN;
+  if((m=s.match(/^(\d+)\.(\d{2})\.(\d+)$/)))return +m[2]<60?+m[1]*60+ +m[2]+ +('0.'+m[3]):NaN;
+  if((m=s.match(/^(\d)\.(\d{2})$/)))return +m[2]<60?+m[1]*60+ +m[2]:NaN;
+  if(/^\d{3,4}$/.test(s)){const n=+s;return n%100<60?Math.floor(n/100)*60+n%100:NaN}
+  if((m=s.match(/^(\d{1,2})(\d{2})\.(\d+)$/)))return +m[2]<60?+m[1]*60+ +m[2]+ +('0.'+m[3]):NaN;
+  if(/^\d+(\.\d+)?$/.test(s))return +s;
+  return NaN;
+}
+function fmt(t,dec=1){
+  if(t==null||isNaN(t))return '–';
+  const f=10**dec,x=Math.round(t*f)/f,m=Math.floor(x/60),sec=x-m*60;let ss=sec.toFixed(dec);
+  if(m>0&&sec<10)ss='0'+ss;return m>0?m+':'+ss:ss;
+}
+
+/* ---------- state ---------- */
+function fresh(){return{v:1,swimmer:{name:'',pb:119,course:'LC'},settings:{conv:2,round:'s'},zones:structuredClone(ZONES0),sessions:[],deleted:[],cu:0,current:null,srv:0,dirty:false,ed:0}}
+let state=fresh();
+try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.zones)state=Object.assign(fresh(),d)}catch(e){}
+let cfg={url:'',code:''};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem(LSC)||'{}'))}catch(e){}
+if(!cfg.url)cfg.url=SYNC_URL;
+const synced=()=>!!(cfg.url&&cfg.code);
+function persist(){try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}}
+function saveCfg(){try{localStorage.setItem(LSC,JSON.stringify(cfg))}catch(e){}}
+const payload=()=>({v:1,swimmer:state.swimmer,settings:state.settings,zones:state.zones,cu:state.cu||0,sessions:state.sessions,deleted:state.deleted||[]});
+
+/* kind: 's' = the open session changed, 'c' = swimmer, settings or zones changed, 'x' = other */
+function commit(kind='s'){
+  if(kind==='s'){const s=cur();if(s)s.u=Date.now()}
+  if(kind==='c')state.cu=Date.now();
+  state.ed=(state.ed||0)+1;state.dirty=true;persist();scheduleSync();
+}
+
+const fmtT=t=>fmt(t,state.settings.round==='s'?0:1);
+function base100(pool){const sw=state.swimmer,c=(+state.settings.conv||0)/100;let b=sw.pb/2;if(sw.course!==pool)b*=sw.course==='LC'?1-c:1+c;return b}
+function rnd(x){return state.settings.round==='s'?Math.round(x+1e-9):Math.round(x*10+1e-9)/10}
+function target(zid,dist,pool){
+  const z=state.zones.find(z=>z.id===zid);if(!z||!dist||!state.swimmer.pb)return null;
+  const b=base100(pool),a=Math.min(+z.min,+z.max),c=Math.max(+z.min,+z.max);
+  return{lo:rnd((b+a)*dist/100),hi:rnd((b+c)*dist/100)};
+}
+function status(t,at){if(!at||t==null||isNaN(t))return '';const tol=state.settings.round==='s'?.99:.09;return t<at.lo-1e-9?'fast':t>at.hi+tol?'slow':'in'}
+const LBL={in:'in range',fast:'fast',slow:'slow','':''};
+
+/* ---------- sync with the Google Sheet ---------- */
+let syncing=false,again=false,timer=null,lastSync=null,syncErr='',needRender=false;
+function merge(L,R){
+  const del=new Set([...(L.deleted||[]),...(R.deleted||[])]),m=new Map();
+  [...(R.sessions||[]),...(L.sessions||[])].forEach(s=>{if(del.has(s.id))return;const o=m.get(s.id);if(!o||(s.u||0)>=(o.u||0))m.set(s.id,s)});
+  const c=(R.cu||0)>(L.cu||0)?R:L;
+  return{v:1,swimmer:c.swimmer,settings:c.settings,zones:c.zones,cu:c.cu||0,sessions:[...m.values()],deleted:[...del].slice(-500)};
+}
+function apply(p,srv,dirty){
+  const keep=state.current,ed=state.ed;
+  state=Object.assign(fresh(),p,{srv,dirty,ed});
+  state.current=state.sessions.some(s=>s.id===keep)?keep:latestId();
+  persist();
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('main input,main select'))needRender=true;else route();
+}
+async function api(post){
+  const url=post?cfg.url:cfg.url+(cfg.url.includes('?')?'&':'?')+'code='+encodeURIComponent(cfg.code)+'&t='+Date.now();
+  const r=await fetch(url,post?{method:'POST',body:JSON.stringify(post)}:{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}
+function scheduleSync(ms=2500){clearTimeout(timer);if(synced())timer=setTimeout(sync,ms);updStatus()}
+async function sync(){
+  if(!synced())return updStatus();
+  if(syncing){again=true;return}
+  clearTimeout(timer);syncing=true;syncErr='';updStatus();
+  try{
+    for(let i=0;i<4;i++){
+      const g=await api();
+      if(!g.ok)throw new Error(g.error||'server');
+      if(g.rev>state.srv){
+        if(!state.dirty||!g.data){if(g.data)apply(g.data,g.rev,false);else state.srv=g.rev;}
+        else apply(merge(payload(),g.data),g.rev,true);
+      }
+      if(!state.dirty)break;
+      const ed=state.ed,r=await api({code:cfg.code,baseRev:state.srv,data:payload()});
+      if(r.ok){state.srv=r.rev;if(state.ed===ed)state.dirty=false;else again=true;persist();break}
+      if(!r.conflict)throw new Error(r.error||'server');
+    }
+    lastSync=new Date();
+  }catch(e){syncErr=navigator.onLine===false?'offline':'error'}
+  syncing=false;updStatus();
+  if(again){again=false;scheduleSync(1500)}
+}
+function updStatus(){
+  const st=$('#saveStatus'),b=$('#syncBtn');st.classList.remove('dirty');b.hidden=!synced();
+  if(!synced()){st.innerHTML='Saved on this phone only. <a href="#setup">Set up sync</a> to use it on other devices.';return}
+  if(syncing)st.textContent='Syncing…';
+  else if(syncErr==='offline'){st.textContent='Offline. Times are safe on this phone and will sync when you’re back online.';st.classList.add('dirty')}
+  else if(syncErr){st.textContent='Couldn’t reach the sync sheet. Times are safe on this phone.';st.classList.add('dirty')}
+  else if(state.dirty)st.textContent='Saving…';
+  else st.textContent=lastSync?'Synced at '+hhmm(lastSync):'Synced';
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+addEventListener('online',()=>sync());
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(needRender&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('main input,main select'))){needRender=false;route()}},50)});
+
+/* ---------- helpers ---------- */
+const cur=()=>state.sessions.find(s=>s.id===state.current);
+const findSet=id=>cur()?.sets.find(s=>s.id===id);
+const latestId=()=>([...state.sessions].sort((a,b)=>a.date<b.date?1:-1)[0]||{}).id||null;
+function hdr(){const sw=state.swimmer;$('#pbChip').innerHTML=(sw.name?esc(sw.name)+' · ':'')+'200 free PB <b>'+fmt(sw.pb,2)+'</b> '+esc(sw.course)+' · base <b>'+fmt(sw.pb/2,1)+'</b>/100'}
+
+/* ---------- Log ---------- */
+let form={reps:8,dist:100,zone:'E2',int:'',stroke:'Free'};
+function summ(st){
+  const ts=st.in.filter(t=>t!=null&&!isNaN(t));if(!ts.length)return 'No times yet';
+  const n=ts.filter(t=>status(t,st.at)==='in').length,a=mean(ts);
+  return `Logged <b>${ts.length}/${st.reps}</b> · avg <b class="num">${fmt(a)}</b> · best <b class="num">${fmt(Math.min(...ts))}</b> · ${st.at?`in range <b>${n}/${ts.length}</b> · `:''}per 100 <b class="num">${fmt(a*100/st.dist)}</b>`;
+}
+function setCard(st){
+  const tgt=st.at?`${fmtT(st.at.lo)} – ${fmtT(st.at.hi)}`:'—';
+  const reps=st.in.map((t,j)=>{const s=status(t,st.at);return `<label class="rep ${s}"><span class="rn">${j+1}</span><input inputmode="decimal" autocomplete="off" data-set="${esc(st.id)}" data-rep="${j}" value="${t==null||isNaN(t)?'':fmt(t)}" aria-label="Rep ${j+1}"><em>${LBL[s]}</em></label>`}).join('');
+  return `<div class="set"><div class="sh"><div><span class="t num">${+st.reps} × ${+st.dist} ${esc(st.stroke)}</span>${st.zone?`<span class="z">${esc(st.zone)}</span>`:''}${st.int?` <span class="note">on ${fmt(st.int,0)}</span>`:''}</div>
+  <div class="big">${tgt} <small>target</small></div></div>
+  <div class="reps">${reps}</div><div class="sh"><span class="sum" id="sum-${esc(st.id)}">${summ(st)}</span><button class="btn x warn" data-act="delset" data-id="${esc(st.id)}" aria-label="Delete set">✕</button></div></div>`;
+}
+function renderLog(){
+  const s=cur(),el=$('#logBody');
+  const nudge=synced()?'':`<div class="banner"><span>Times are saved on this phone only. Set up sync to see them on other devices too.</span><a class="btn" href="#setup" style="display:inline-flex;align-items:center;text-decoration:none">Set up sync</a></div>`;
+  if(!s){el.innerHTML=nudge+`<div class="empty"><p>No session open.</p><button class="btn pri" data-act="new">Start today’s session</button></div>`;return}
+  const zopts=state.zones.map(z=>`<option value="${esc(z.id)}"${z.id===form.zone?' selected':''}>${esc(z.id)}${z.desc?' · '+esc(z.desc):''}</option>`).join('')+`<option value=""${form.zone===''?' selected':''}>No target</option>`;
+  el.innerHTML=nudge+`<div class="card"><div class="bar" style="justify-content:space-between;margin:0">
+    <div class="bar" style="margin:0"><label class="f">Date<input type="date" id="sDate" value="${esc(s.date)}"></label>
+    <label class="f">Pool<span class="seg">${['SC','LC'].map(p=>`<button data-pool="${p}" class="${s.pool===p?'on':''}">${p==='SC'?'25 m':'50 m'}</button>`).join('')}</span></label></div>
+    <div class="bar" style="margin:0"><button class="btn" data-act="retarget">Update targets to PB</button><button class="btn" data-act="new">New session</button></div></div>
+    <label class="f" style="margin-top:10px">Notes<input id="sNotes" value="${esc(s.notes)}" placeholder="How it felt, coach comments"></label></div>
+  <div id="sets">${s.sets.map(setCard).join('')||'<p class="note">No sets yet. Add the first one below.</p>'}</div>
+  <div class="card"><h2 style="font-size:22px;margin-top:0">Add a set</h2><div class="grid">
+    <label class="f">Reps<input id="fReps" type="number" min="1" max="60" value="${esc(form.reps)}"></label>
+    <label class="f">Distance (m)<input id="fDist" type="number" min="25" step="25" list="dl" value="${esc(form.dist)}"><datalist id="dl">${DISTS.map(d=>`<option value="${d}">`).join('')}</datalist></label>
+    <label class="f">Zone<select id="fZone">${zopts}</select></label>
+    <label class="f">Interval<input id="fInt" placeholder="1:30" value="${esc(form.int)}"></label>
+    <label class="f">Stroke<select id="fStroke">${STROKES.map(x=>`<option${x===form.stroke?' selected':''}>${x}</option>`).join('')}</select></label></div>
+    <div class="bar" style="margin:12px 0 0;justify-content:space-between"><div class="preview" id="preview"></div><button class="btn pri" data-act="addset">Add set</button></div>
+    <p class="note">Type times as 1:05.3, 1.05.3, 105.3 (=1:05.3) or 65.3. Press Enter to jump to the next rep.</p></div>`;
+  preview();
+}
+function preview(){const p=$('#preview'),s=cur();if(!p||!s)return;const t=target(form.zone,+form.dist,s.pool);p.innerHTML=t?`Target per ${+form.dist} m <b>${fmtT(t.lo)} – ${fmtT(t.hi)}</b>`:'No target for this set'}
+
+/* ---------- Paces ---------- */
+let pacePool=null;
+function renderPaces(){
+  const pool=pacePool||state.swimmer.course,b=base100(pool);
+  const rows=[50,75,100,150,200,300,400,800].map(d=>`<tr><td class="num">${d} m</td>${state.zones.map(z=>{const t=target(z.id,d,pool);return `<td class="r num">${t?fmtT(t.lo)+' – '+fmtT(t.hi):'–'}</td>`}).join('')}</tr>`).join('');
+  $('#pacesBody').innerHTML=`<div class="hero"><div class="big">${fmt(b,1)} <small>s per 100 base, ${pool==='SC'?'25 m':'50 m'} pool</small></div>
+  <span class="seg">${['SC','LC'].map(p=>`<button data-pp="${p}" class="${pool===p?'on':''}">${p==='SC'?'25 m':'50 m'}</button>`).join('')}</span></div>
+  <div class="card scroll"><table><thead><tr><th>Rep</th>${state.zones.map(z=>`<th class="r">${esc(z.id)}<br><span style="font-weight:400">+${esc(z.min)} to +${esc(z.max)}</span></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="note">Base = 200 free PB ÷ 2${state.swimmer.course!==pool?`, converted from ${esc(state.swimmer.course)} by ${esc(state.settings.conv)}%`:''}. Target per 100 = base + zone offset, scaled to the rep distance.</p>`;
+}
+
+/* ---------- History ---------- */
+let histZone=null,chartCtx=null;
+function chartData(zone){
+  const out=[];
+  [...state.sessions].sort((a,b)=>a.date<b.date?-1:1).forEach(s=>{
+    const ts=[],lo=[],hi=[];
+    s.sets.forEach(st=>{if(st.zone!==zone)return;const k=100/st.dist;st.in.forEach(t=>{if(t!=null&&!isNaN(t))ts.push(t*k)});if(st.at){lo.push(st.at.lo*k);hi.push(st.at.hi*k)}});
+    if(ts.length)out.push({date:s.date,pool:s.pool,avg:mean(ts),lo:lo.length?mean(lo):null,hi:hi.length?mean(hi):null,n:ts.length});
+  });return out;
+}
+function renderHistory(){
+  if(!histZone||!state.zones.some(z=>z.id===histZone))histZone=(state.zones.find(z=>chartData(z.id).length)||state.zones[0]||{}).id;
+  $('#zoneChips').innerHTML=state.zones.map(z=>`<button data-hz="${esc(z.id)}" class="${z.id===histZone?'on':''}">${esc(z.id)}</button>`).join('');
+  $('#chartTitle').textContent=histZone?`${histZone}: average pace per 100 by session (faster is higher)`:'';
+  const list=[...state.sessions].sort((a,b)=>a.date<b.date?1:-1).map(s=>{
+    const all=s.sets.flatMap(st=>st.in.filter(t=>t!=null&&!isNaN(t)).map(t=>status(t,st.at))).filter(Boolean);
+    const m=s.sets.reduce((a,st)=>a+st.reps*st.dist,0),inr=all.filter(x=>x==='in').length;
+    return `<tr><td><button class="btn" data-act="open" data-id="${esc(s.id)}" aria-label="Open session">${esc(fmtDate(s.date))}</button></td><td>${s.pool==='SC'?'25 m':'50 m'}</td><td class="r">${s.sets.length}</td><td class="r">${m}</td><td class="r">${all.length?Math.round(inr/all.length*100)+'%':'–'}</td>
+    <td class="r"><button class="btn x warn" data-act="delses" data-id="${esc(s.id)}" aria-label="Delete session">✕</button></td></tr>`}).join('');
+  $('#histList').innerHTML=state.sessions.length?`<div class="card scroll"><table><thead><tr><th>Date</th><th>Pool</th><th class="r">Sets</th><th class="r">Metres</th><th class="r">In range</th><th></th></tr></thead><tbody>${list}</tbody></table></div>`:'<p class="note">No sessions yet.</p>';
+  draw();
+}
+function draw(){
+  const s=$('#chart');const W=s.clientWidth,H=s.clientHeight;if(!W||!H||$('#v-history').hidden)return;
+  const d=histZone?chartData(histZone):[];$('#tip').hidden=true;
+  if(!d.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="tick">No times logged in this zone yet</text>`;chartCtx=null;return}
+  const m={l:50,r:18,t:16,b:30},xs=d.map(p=>Date.parse(p.date+'T12:00'));let x0=Math.min(...xs),x1=Math.max(...xs);if(x0===x1){x0-=3*864e5;x1+=3*864e5}
+  const v=d.flatMap(p=>[p.avg,p.lo,p.hi]).filter(x=>x!=null);const y0=Math.floor(Math.min(...v)-1),y1=Math.ceil(Math.max(...v)+1);
+  const X=t=>m.l+(t-x0)/(x1-x0)*(W-m.l-m.r),Y=val=>m.t+(val-y0)/(y1-y0)*(H-m.t-m.b);
+  const step=[.5,1,2,5,10,15,30,60].find(q=>(y1-y0)/q<=6)||120;let g='';
+  for(let val=Math.ceil(y0/step)*step;val<=y1+1e-9;val+=step)g+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(val)}" y2="${Y(val)}"/><text class="tick" x="${m.l-8}" y="${Y(val)+4}" text-anchor="end">${fmt(val,step<1?1:0)}</text>`;
+  const nl=W<520?3:6,every=Math.max(1,Math.ceil(d.length/nl));
+  d.forEach((p,i)=>{if(i%every===0||i===d.length-1&&d.length<=nl)g+=`<text class="tick" x="${X(xs[i])}" y="${H-8}" text-anchor="middle">${esc(fmtDate(p.date))}</text>`});
+  const bands=d.map((p,i)=>p.lo==null?'':`<rect class="band" x="${X(xs[i])-7}" y="${Y(p.lo)}" width="14" height="${Math.max(3,Y(p.hi)-Y(p.lo))}" rx="4"/>`).join('');
+  const path='M'+d.map((p,i)=>X(xs[i])+','+Y(p.avg)).join('L');
+  s.innerHTML=g+bands+`<line id="cx" class="cross" y1="${m.t}" y2="${H-m.b}" visibility="hidden"/>`+`<path class="ln" d="${path}"/>`+d.map((p,i)=>`<circle class="dot" cx="${X(xs[i])}" cy="${Y(p.avg)}" r="5"/>`).join('');
+  chartCtx={d,xs,X,Y};
+}
+function hover(e){
+  if(!chartCtx)return;const r=$('#chart').getBoundingClientRect(),px=e.clientX-r.left,{d,xs,X,Y}=chartCtx;
+  let i=0;xs.forEach((x,k)=>{if(Math.abs(X(x)-px)<Math.abs(X(xs[i])-px))i=k});
+  const p=d[i],tip=$('#tip'),cx=$('#cx');
+  tip.innerHTML=`<b>${esc(fmtDate(p.date))}</b> · ${p.pool==='SC'?'25 m':'50 m'}<br>avg ${fmt(p.avg)} /100 · ${p.n} reps${p.lo!=null?`<br>target ${fmt(p.lo)} – ${fmt(p.hi)}`:''}`;
+  tip.hidden=false;tip.style.left=Math.min(Math.max(X(xs[i]),80),r.width-80)+'px';tip.style.top=Y(p.avg)+'px';
+  cx.setAttribute('x1',X(xs[i]));cx.setAttribute('x2',X(xs[i]));cx.setAttribute('visibility','visible');
+}
+
+/* ---------- Setup ---------- */
+let pendingImport=null;
+function renderSetup(){
+  const sw=state.swimmer,st=state.settings;
+  $('#setupBody').innerHTML=`<div class="card"><h2 style="font-size:22px;margin-top:0">Sync</h2>
+    <p class="note" style="margin-top:0">Use the same swimmer code on every phone or computer that should share this swimmer’s times. One swimmer per device.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <label class="f">Swimmer code<input id="syCode" value="${esc(cfg.code)}" placeholder="e.g. deniz-7k2q" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    <label class="f">Sync sheet link${SYNC_URL?' (already set in the app)':''}<input id="syUrl" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocomplete="off" spellcheck="false"></label></div>
+    <div class="bar" style="margin:12px 0 0"><button class="btn pri" data-act="connect">${synced()?'Save sync settings':'Connect'}</button><button class="btn" data-act="gencode">Make a code</button>${synced()?'<button class="btn warn" data-act="disconnect">Stop syncing</button>':''}</div>
+    <div id="syMsg" class="note" style="margin-top:8px"></div>
+    <p class="note">Anyone who has both the sync link and a code can see that swimmer’s times, so use a code that’s hard to guess.</p></div>
+  <div class="card"><h2 style="font-size:22px;margin-top:0">Swimmer</h2><div class="grid">
+    <label class="f">Name<input id="swName" value="${esc(sw.name)}" placeholder="Optional"></label>
+    <label class="f">200 free PB<input id="swPb" value="${fmt(sw.pb,2)}" inputmode="decimal"></label>
+    <label class="f">PB pool<select id="swCourse"><option value="LC"${sw.course==='LC'?' selected':''}>50 m (LC)</option><option value="SC"${sw.course==='SC'?' selected':''}>25 m (SC)</option></select></label>
+    <label class="f">LC ↔ SC conversion %<input id="conv" type="number" step="0.1" min="0" max="10" value="${esc(st.conv)}"></label>
+    <label class="f">Round targets to<select id="roundSel"><option value="s"${st.round==='s'?' selected':''}>Whole seconds</option><option value="t"${st.round==='t'?' selected':''}>Tenths</option></select></label></div>
+    <p class="note">Changing the PB updates the pace table and new sets. Logged sets keep the targets they were swum to, unless you press “Update targets to PB” on that session.</p></div>
+  <div class="card"><h2 style="font-size:22px;margin-top:0">Zones <span class="note">offset in seconds per 100, added to PB ÷ 2</span></h2>
+    <div class="zrow note"><span>Name</span><span>Description</span><span>From +</span><span>To +</span><span></span></div>
+    ${state.zones.map((z,i)=>`<div class="zrow"><input data-z="${i}" data-f="id" value="${esc(z.id)}" aria-label="Zone name"><input data-z="${i}" data-f="desc" value="${esc(z.desc)}" aria-label="Description"><input data-z="${i}" data-f="min" type="number" step="0.5" value="${esc(z.min)}" aria-label="From"><input data-z="${i}" data-f="max" type="number" step="0.5" value="${esc(z.max)}" aria-label="To"><button class="btn x warn" data-act="delzone" data-i="${i}" aria-label="Delete zone">✕</button></div>`).join('')}
+    <button class="btn" data-act="addzone">Add zone</button></div>
+  <div class="card"><h2 style="font-size:22px;margin-top:0">Backup</h2><div class="bar">
+    <button class="btn" data-act="export">Export data</button><label class="btn" style="display:inline-flex;align-items:center">Import file<input type="file" id="impFile" accept=".json,application/json" hidden></label></div>
+    <div id="impMsg"></div><textarea id="expBox" hidden readonly aria-label="Exported data"></textarea>
+    <p class="note">Exports are plain JSON (sessions, sets, targets and rep times). Importing adds the file’s sessions to this device and updates any that match.</p></div>`;
+}
+
+/* ---------- routing & events ---------- */
+const VIEWS=['log','paces','history','setup'];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'log';
+  VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  hdr();({log:renderLog,paces:renderPaces,history:renderHistory,setup:renderSetup})[v]();updStatus();
+}
+addEventListener('hashchange',route);
+const armed=new Map();
+function twoStep(btn,fn){if(armed.get(btn)){fn();return}armed.set(btn,1);btn.textContent='Delete?';btn.style.minWidth='88px';setTimeout(()=>{if(btn.isConnected){armed.delete(btn);btn.textContent='✕';btn.style.minWidth=''}},3000)}
+function newSession(){const last=[...state.sessions].sort((a,b)=>a.date<b.date?1:-1)[0];const s={id:uid(),date:ymd(new Date()),pool:last?last.pool:'SC',notes:'',sets:[]};state.sessions.push(s);state.current=s.id;commit('s');location.hash='#log';route()}
+function genCode(){const base=(state.swimmer.name||'swimmer').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,20)||'swimmer';const r=Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');return base+'-'+r}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.act,s=cur();
+  if(b.id==='syncBtn')return sync();
+  if(b.dataset.pool&&s){s.pool=b.dataset.pool;s.sets.forEach(st=>st.at=target(st.zone,st.dist,s.pool));commit('s');renderLog();return}
+  if(b.dataset.pp){pacePool=b.dataset.pp;renderPaces();return}
+  if(b.dataset.hz){histZone=b.dataset.hz;renderHistory();return}
+  if(a==='new')newSession();
+  else if(a==='retarget'&&s){s.sets.forEach(st=>st.at=target(st.zone,st.dist,s.pool));commit('s');renderLog()}
+  else if(a==='addset'&&s){
+    const reps=Math.round(+form.reps),dist=Math.round(+form.dist),iv=parseT(form.int);
+    if(!(reps>=1&&reps<=60&&dist>=25)){$('#preview').textContent='Check reps (1–60) and distance (25 m or more).';return}
+    s.sets.push({id:uid(),reps,dist,zone:form.zone,stroke:form.stroke,int:iv&&!isNaN(iv)?iv:null,at:target(form.zone,dist,s.pool),in:Array(reps).fill(null)});commit('s');renderLog();
+  }
+  else if(a==='delset'&&s)twoStep(b,()=>{s.sets=s.sets.filter(x=>x.id!==b.dataset.id);commit('s');renderLog()});
+  else if(a==='open'){state.current=b.dataset.id;persist();location.hash='#log';route()}
+  else if(a==='delses')twoStep(b,()=>{const id=b.dataset.id;state.sessions=state.sessions.filter(x=>x.id!==id);(state.deleted=state.deleted||[]).push(id);if(!cur())state.current=null;commit('x');renderHistory()});
+  else if(a==='addzone'){state.zones.push({id:'Z'+(state.zones.length+1),desc:'',min:0,max:1});commit('c');renderSetup()}
+  else if(a==='delzone')twoStep(b,()=>{state.zones.splice(+b.dataset.i,1);commit('c');renderSetup()});
+  else if(a==='gencode'){$('#syCode').value=genCode()}
+  else if(a==='connect'){
+    const code=$('#syCode').value.trim().toLowerCase(),url=$('#syUrl').value.trim(),msg=$('#syMsg');
+    if(!/^[a-z0-9-]{4,40}$/.test(code)){msg.textContent='Codes use 4 to 40 letters, numbers or dashes.';return}
+    if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){msg.textContent='Paste the web app link from Apps Script (it starts with https://script.google.com/).';return}
+    if(code!==cfg.code||url!==cfg.url){cfg.code=code;cfg.url=url;saveCfg();state.srv=0;state.dirty=state.sessions.length>0||!!state.cu;persist()}
+    msg.textContent='Connecting…';await sync();renderSetup();
+    $('#syMsg').textContent=syncErr?'Couldn’t reach the sync sheet. Check the link and that the web app is deployed for “Anyone”.':`Connected. ${state.sessions.length} session${state.sessions.length===1?'':'s'} for this code.`;
+  }
+  else if(a==='disconnect')twoStep(b,()=>{cfg.code='';saveCfg();renderSetup();updStatus()});
+  else if(a==='export')exportData();
+  else if(a==='impyes'&&pendingImport){
+    const d=pendingImport,now=Date.now();pendingImport=null;
+    (d.sessions||[]).forEach(x=>x.u=now);d.cu=now;
+    const m=merge(d,payload());Object.assign(state,m);if(!cur())state.current=latestId();commit('x');route();
+  }
+  else if(a==='impno'){pendingImport=null;$('#impMsg').innerHTML=''}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.rep!=null){const st=findSet(t.dataset.set);if(!st)return;const v=parseT(t.value),ok=v==null||!isNaN(v);
+    t.classList.toggle('bad',!ok);st.in[+t.dataset.rep]=ok?v:null;const s=ok?status(v,st.at):'',lab=t.closest('.rep');lab.className='rep '+s;lab.querySelector('em').textContent=ok?LBL[s]:'?';$('#sum-'+CSS.escape(st.id)).innerHTML=summ(st);return}
+  const map={fReps:'reps',fDist:'dist',fZone:'zone',fInt:'int',fStroke:'stroke'};
+  if(map[t.id]){form[map[t.id]]=t.value;preview();return}
+});
+document.addEventListener('change',e=>{
+  const t=e.target,s=cur(),sw=state.swimmer;
+  if(t.dataset.rep!=null){const v=parseT(t.value);if(v!=null&&!isNaN(v))t.value=fmt(v);commit('s');return}
+  if(t.id==='sDate'&&s){s.date=t.value;commit('s')}
+  else if(t.id==='sNotes'&&s){s.notes=t.value;commit('s')}
+  else if(t.id==='swName'){sw.name=t.value.trim();commit('c');hdr()}
+  else if(t.id==='swPb'){const v=parseT(t.value);if(v&&!isNaN(v)&&v>30){sw.pb=v;t.classList.remove('bad');t.value=fmt(v,2);commit('c');hdr()}else t.classList.add('bad')}
+  else if(t.id==='swCourse'){sw.course=t.value;commit('c');hdr()}
+  else if(t.id==='conv'){state.settings.conv=Math.max(0,+t.value||0);commit('c')}
+  else if(t.id==='roundSel'){state.settings.round=t.value;commit('c')}
+  else if(t.dataset.z!=null){const z=state.zones[+t.dataset.z],f=t.dataset.f;z[f]=f==='min'||f==='max'?+t.value||0:t.value.trim();commit('c')}
+  else if(t.id==='impFile'&&t.files[0]){const r=new FileReader();r.onload=()=>{let d=null;try{d=JSON.parse(r.result)}catch(x){}
+    const m=$('#impMsg');if(!d||!Array.isArray(d.sessions)||!Array.isArray(d.zones)){m.innerHTML='<p class="note" style="color:var(--slow)">That file isn’t a Pace Log export.</p>';return}
+    pendingImport=d;m.innerHTML=`<div class="banner"><span>Add the ${d.sessions.length} sessions in this file to this device? Matching sessions are replaced by the file’s copy.</span><span><button class="btn warn" data-act="impyes">Import</button> <button class="btn" data-act="impno">Cancel</button></span></div>`};r.readAsText(t.files[0]);t.value=''}
+});
+document.addEventListener('keydown',e=>{
+  const t=e.target;if(e.key!=='Enter'||t.dataset.rep==null)return;e.preventDefault();
+  const all=$$('input[data-rep]'),i=all.indexOf(t);t.dispatchEvent(new Event('change',{bubbles:true}));if(all[i+1])all[i+1].focus();else t.blur();
+});
+async function exportData(){
+  const data=JSON.stringify(payload(),null,1),name='pace-log-'+ymd(new Date())+'.json';
+  try{const file=new File([data],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Pace Log backup'});return}}catch(x){if(x&&x.name==='AbortError')return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();return}catch(x){}
+  const box=$('#expBox');box.hidden=false;box.value=data;$('#impMsg').innerHTML='<p class="note">Copy the data from the box below.</p>';
+}
+const chart=$('#chart');chart.addEventListener('pointermove',hover);chart.addEventListener('pointerleave',()=>{$('#tip').hidden=true;$('#cx')?.setAttribute('visibility','hidden')});
+const ro=new ResizeObserver(()=>draw());ro.observe(chart);
+if(!cur())state.current=latestId();
+route();sync();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+
+</body>
+</html>
