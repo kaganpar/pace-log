@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Pace Log">
 <title>Pace Log</title>
 <script>(function(){function show(t){var e=document.getElementById('saveStatus');if(e){e.textContent=t;e.style.color='#c8322a';e.style.fontWeight='600'}else window.__plErr=t}
-window.onerror=function(m,s,l){show('App error: '+m+(l?' (line '+l+')':'')+'. Please send this message to Kagan.');};
+window.onerror=function(m,s,l){if(!l&&/^Script error.?$/.test(String(m)))return;if(window.__plStarted){if(window.console)console.warn('Pace Log: '+m);return}show('App error: '+m+(l?' (line '+l+')':'')+'. Please send this message to Kagan.');};
 document.addEventListener('DOMContentLoaded',function(){if(window.__plErr)show(window.__plErr)});})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
@@ -2063,6 +2063,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   if (!cur()) state.current = latestId();
   route();
   sync();
+  window.__plStarted = true;
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 }
 })();
