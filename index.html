@@ -104,6 +104,7 @@ textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;border-rad
 .status a{color:inherit;font-weight:600}
 @media(max-width:440px){nav a{padding:10px 11px}}
 @media(max-width:360px){nav a{padding:9px 7px;font-size:15px}nav{gap:2px}}
+.pbrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 92px;gap:8px;align-items:center;margin-bottom:8px}
 .hside{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .lang{display:inline-flex;border:1.5px solid rgba(255,255,255,.6);border-radius:8px;overflow:hidden}
 .lang button{font:600 13px Barlow,sans-serif;min-height:32px;min-width:40px;border:0;background:transparent;color:#fff;cursor:pointer}
@@ -1004,27 +1005,42 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     persist();
     scheduleSync();
   };
-  var base100 = function base100(pool) {
+  var pbFor = function pbFor(stroke) {
     var sw = state.swimmer,
+      o = (sw.pbs || {})[stroke];
+    if (stroke !== 'Free' && o && o.pb > 0) return {
+      pb: o.pb,
+      course: o.course || sw.course,
+      src: stroke
+    };
+    return {
+      pb: sw.pb,
+      course: sw.course,
+      src: 'Free'
+    };
+  };
+  var base100 = function base100(pool, stroke) {
+    var r = pbFor(stroke || 'Free'),
       c = (+state.settings.conv || 0) / 100;
-    var b = sw.pb / 2;
-    if (sw.course !== pool) b *= sw.course === 'LC' ? 1 - c : 1 + c;
+    var b = r.pb / 2;
+    if (r.course !== pool) b *= r.course === 'LC' ? 1 - c : 1 + c;
     return b;
   };
   var rnd = function rnd(x) {
     return state.settings.round === 's' ? Math.round(x + 1e-9) : Math.round(x * 10 + 1e-9) / 10;
   };
-  var target = function target(zid, dist, pool) {
+  var target = function target(zid, dist, pool, stroke) {
     var z = state.zones.find(function (z) {
       return z.id === zid;
     });
     if (!z || !dist || !state.swimmer.pb) return null;
-    var b = base100(pool),
+    var b = base100(pool, stroke),
       a = Math.min(+z.min, +z.max),
       c = Math.max(+z.min, +z.max);
     return {
       lo: rnd((b + a) * dist / 100),
-      hi: rnd((b + c) * dist / 100)
+      hi: rnd((b + c) * dist / 100),
+      src: pbFor(stroke || 'Free').src
     };
   };
   var status = function status(t, at) {
@@ -1285,7 +1301,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         n: j + 1
       })), "\"><em>").concat(LBL(s), "</em><i class=\"rx\">").concat(repExtra(st, j), "</i></label>");
     }).join('');
-    return "<div class=\"set\"><div class=\"sh\"><div><span class=\"t num\">".concat(+st.reps, " \xD7 ").concat(+st.dist, " ").concat(esc(strokeName(st.stroke)), "</span>").concat(st.zone ? "<span class=\"z\">".concat(esc(st.zone), "</span>") : '', " <span class=\"note\">").concat([timingText(st), t(PATTERNS[st.pattern] || 'p_hold').toLocaleLowerCase(t('locale'))].filter(Boolean).join(' · '), "</span></div>\n  <div class=\"big\">").concat(tgt, " <small>").concat(t('target_small'), "</small></div></div>\n  <input class=\"snote\" data-note=\"").concat(esc(st.id), "\" value=\"").concat(esc(st.note || ''), "\" placeholder=\"").concat(esc(t('set_note_ph')), "\" aria-label=\"").concat(esc(t('set_note_aria')), "\" autocomplete=\"off\">\n  <div class=\"reps\">").concat(reps, "</div><div class=\"sh\"><span class=\"sum\" id=\"sum-").concat(esc(st.id), "\">").concat(summ(st), "</span><button class=\"btn x warn\" data-act=\"delset\" data-id=\"").concat(esc(st.id), "\" aria-label=\"").concat(esc(t('del_set')), "\">\u2715</button></div></div>");
+    return "<div class=\"set\"><div class=\"sh\"><div><span class=\"t num\">".concat(+st.reps, " \xD7 ").concat(+st.dist, " ").concat(esc(strokeName(st.stroke)), "</span>").concat(st.zone ? "<span class=\"z\">".concat(esc(st.zone), "</span>") : '', " <span class=\"note\">").concat([timingText(st), t(PATTERNS[st.pattern] || 'p_hold').toLocaleLowerCase(t('locale'))].filter(Boolean).join(' · '), "</span></div>\n  <div class=\"big\">").concat(tgt, " <small>").concat(t('target_small')).concat(st.at && st.stroke !== 'Free' && st.at.src === 'Free' ? ' · ' + t('from_free') : '', "</small></div></div>\n  <input class=\"snote\" data-note=\"").concat(esc(st.id), "\" value=\"").concat(esc(st.note || ''), "\" placeholder=\"").concat(esc(t('set_note_ph')), "\" aria-label=\"").concat(esc(t('set_note_aria')), "\" autocomplete=\"off\">\n  <div class=\"reps\">").concat(reps, "</div><div class=\"sh\"><span class=\"sum\" id=\"sum-").concat(esc(st.id), "\">").concat(summ(st), "</span><button class=\"btn x warn\" data-act=\"delset\" data-id=\"").concat(esc(st.id), "\" aria-label=\"").concat(esc(t('del_set')), "\">\u2715</button></div></div>");
   };
   var renderLog = function renderLog() {
     var s = cur(),
@@ -1313,22 +1329,27 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     var p = $('#preview'),
       s = cur();
     if (!p || !s) return;
-    var tg = target(form.zone, +form.dist, s.pool);
+    var tg = target(form.zone, +form.dist, s.pool, form.stroke);
     p.innerHTML = tg ? "".concat(t('prev_target', {
       d: +form.dist
-    }), " <b>").concat(fmtT(tg.lo), " \u2013 ").concat(fmtT(tg.hi), "</b>") : t('prev_none');
+    }), " <b>").concat(fmtT(tg.lo), " \u2013 ").concat(fmtT(tg.hi), "</b>").concat(form.stroke !== 'Free' && tg.src === 'Free' ? ' <span class="note">(' + t('from_free') + ')</span>' : '') : t('prev_none');
   };
   /* ---------- Paces ---------- */
   var renderPaces = function renderPaces() {
     var pool = pacePool || state.swimmer.course,
-      b = base100(pool);
+      b = base100(pool, paceStroke),
+      src = pbFor(paceStroke);
     var rows = [50, 75, 100, 150, 200, 300, 400, 800].map(function (d) {
       return "<tr><td class=\"num\">".concat(d, " m</td>").concat(state.zones.map(function (z) {
-        var tg = target(z.id, d, pool);
+        var tg = target(z.id, d, pool, paceStroke);
         return "<td class=\"r num\">".concat(tg ? fmtT(tg.lo) + ' – ' + fmtT(tg.hi) : '–', "</td>");
       }).join(''), "</tr>");
     }).join('');
-    $('#pacesBody').innerHTML = "<div class=\"hero\"><div class=\"big\">".concat(fmt(b, 1), " <small>").concat(t('paces_base', {
+    $('#pacesBody').innerHTML = "<div class=\"chips\">".concat(PB_STROKES.map(function (x) {
+      return "<button data-ps=\"".concat(x, "\" class=\"").concat(paceStroke === x ? 'on' : '', "\">").concat(esc(strokeName(x)), "</button>");
+    }).join(''), "</div>\n  ").concat(paceStroke !== 'Free' && src.src === 'Free' ? "<p class=\"note\">".concat(esc(t('paces_nopb', {
+      s: strokeName(paceStroke)
+    })), "</p>") : '', "<div class=\"hero\"><div class=\"big\">").concat(fmt(b, 1), " <small>").concat(t('paces_base', {
       pool: pool === 'SC' ? '25 m' : '50 m'
     }), "</small></div>\n  <span class=\"seg\">").concat(['SC', 'LC'].map(function (p) {
       return "<button data-pp=\"".concat(p, "\" class=\"").concat(pool === p ? 'on' : '', "\">").concat(p === 'SC' ? '25 m' : '50 m', "</button>");
@@ -1338,8 +1359,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         b: z.max
       })), "</span></th>");
     }).join(''), "</tr></thead><tbody>").concat(rows, "</tbody></table></div>\n  <p class=\"note\">").concat(t('paces_note', {
-      conv: state.swimmer.course !== pool ? t('paces_conv', {
-        c: esc(state.swimmer.course),
+      s: esc(strokeName(src.src).toLocaleLowerCase(t('locale'))),
+      conv: src.course !== pool ? t('paces_conv', {
+        c: esc(src.course),
         p: esc(state.settings.conv)
       }) : ''
     }), "</p>");
@@ -1508,7 +1530,14 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   var renderSetup = function renderSetup() {
     var sw = state.swimmer,
       st = state.settings;
-    $('#setupBody').innerHTML = "<div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">".concat(t('sync_h'), "</h2>\n    <p class=\"note\" style=\"margin-top:0\">").concat(t('sync_p'), "</p>\n    <div class=\"grid\" style=\"grid-template-columns:repeat(auto-fit,minmax(200px,1fr))\">\n    <label class=\"f\">").concat(t('code_lbl'), "<input id=\"syCode\" value=\"").concat(esc(cfg.code), "\" placeholder=\"").concat(esc(t('code_ph')), "\" autocapitalize=\"off\" autocomplete=\"off\" spellcheck=\"false\"></label>\n    <label class=\"f\">").concat(t('link_lbl')).concat(SYNC_URL ? t('link_set') : '', "<input id=\"syUrl\" value=\"").concat(esc(cfg.url), "\" placeholder=\"https://script.google.com/macros/s/\u2026/exec\" autocapitalize=\"off\" autocomplete=\"off\" spellcheck=\"false\"></label></div>\n    <div class=\"bar\" style=\"margin:12px 0 0\"><button class=\"btn pri\" data-act=\"connect\">").concat(t(synced() ? 'save_sync' : 'connect'), "</button><button class=\"btn\" data-act=\"gencode\">").concat(t('gencode'), "</button>").concat(synced() ? "<button class=\"btn warn\" data-act=\"disconnect\">".concat(t('disconnect'), "</button>") : '', "</div>\n    <div id=\"syMsg\" class=\"note\" style=\"margin-top:8px\"></div>\n    <p class=\"note\">").concat(t('privacy'), "</p></div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">").concat(t('swimmer_h'), "</h2><div class=\"grid\">\n    <label class=\"f\">").concat(t('name'), "<input id=\"swName\" value=\"").concat(esc(sw.name), "\" placeholder=\"").concat(esc(t('optional')), "\"></label>\n    <label class=\"f\">").concat(t('pb_lbl'), "<input id=\"swPb\" value=\"").concat(fmt(sw.pb, 2), "\" inputmode=\"decimal\"></label>\n    <label class=\"f\">").concat(t('pb_pool'), "<select id=\"swCourse\"><option value=\"LC\"").concat(sw.course === 'LC' ? ' selected' : '', ">50 m (LC)</option><option value=\"SC\"").concat(sw.course === 'SC' ? ' selected' : '', ">25 m (SC)</option></select></label>\n    <label class=\"f\">").concat(t('conv_lbl'), "<input id=\"conv\" type=\"number\" step=\"0.1\" min=\"0\" max=\"10\" value=\"").concat(esc(st.conv), "\"></label>\n    <label class=\"f\">").concat(t('round_lbl'), "<select id=\"roundSel\"><option value=\"s\"").concat(st.round === 's' ? ' selected' : '', ">").concat(t('round_s'), "</option><option value=\"t\"").concat(st.round === 't' ? ' selected' : '', ">").concat(t('round_t'), "</option></select></label></div>\n    <p class=\"note\">").concat(t('pb_note'), "</p></div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">").concat(t('zones_h'), " <span class=\"note\">").concat(t('zones_sub'), "</span></h2>\n    <div class=\"zrow note\"><span>").concat(t('z_name'), "</span><span>").concat(t('z_desc'), "</span><span>").concat(t('z_from'), "</span><span>").concat(t('z_to'), "</span><span></span></div>\n    ").concat(state.zones.map(function (z, i) {
+    $('#setupBody').innerHTML = "<div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">".concat(t('sync_h'), "</h2>\n    <p class=\"note\" style=\"margin-top:0\">").concat(t('sync_p'), "</p>\n    <div class=\"grid\" style=\"grid-template-columns:repeat(auto-fit,minmax(200px,1fr))\">\n    <label class=\"f\">").concat(t('code_lbl'), "<input id=\"syCode\" value=\"").concat(esc(cfg.code), "\" placeholder=\"").concat(esc(t('code_ph')), "\" autocapitalize=\"off\" autocomplete=\"off\" spellcheck=\"false\"></label>\n    <label class=\"f\">").concat(t('link_lbl')).concat(SYNC_URL ? t('link_set') : '', "<input id=\"syUrl\" value=\"").concat(esc(cfg.url), "\" placeholder=\"https://script.google.com/macros/s/\u2026/exec\" autocapitalize=\"off\" autocomplete=\"off\" spellcheck=\"false\"></label></div>\n    <div class=\"bar\" style=\"margin:12px 0 0\"><button class=\"btn pri\" data-act=\"connect\">").concat(t(synced() ? 'save_sync' : 'connect'), "</button><button class=\"btn\" data-act=\"gencode\">").concat(t('gencode'), "</button>").concat(synced() ? "<button class=\"btn warn\" data-act=\"disconnect\">".concat(t('disconnect'), "</button>") : '', "</div>\n    <div id=\"syMsg\" class=\"note\" style=\"margin-top:8px\"></div>\n    <p class=\"note\">").concat(t('privacy'), "</p></div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">").concat(t('swimmer_h'), "</h2><div class=\"grid\">\n    <label class=\"f\">").concat(t('name'), "<input id=\"swName\" value=\"").concat(esc(sw.name), "\" placeholder=\"").concat(esc(t('optional')), "\"></label>\n    <label class=\"f\">").concat(t('conv_lbl'), "<input id=\"conv\" type=\"number\" step=\"0.1\" min=\"0\" max=\"10\" value=\"").concat(esc(st.conv), "\"></label>\n    <label class=\"f\">").concat(t('round_lbl'), "<select id=\"roundSel\"><option value=\"s\"").concat(st.round === 's' ? ' selected' : '', ">").concat(t('round_s'), "</option><option value=\"t\"").concat(st.round === 't' ? ' selected' : '', ">").concat(t('round_t'), "</option></select></label></div>\n    <h2 style=\"font-size:20px;margin:18px 0 6px\">").concat(t('pbs_h'), "</h2><p class=\"note\" style=\"margin-top:0\">").concat(t('pbs_note'), "</p>\n    <div class=\"pbrow note\"><span>").concat(t('pbs_stroke'), "</span><span>").concat(t('pbs_pb'), "</span><span>").concat(t('pbs_pool'), "</span></div>\n    ").concat(PB_STROKES.map(function (x) {
+      var o = x === 'Free' ? {
+        pb: sw.pb,
+        course: sw.course
+      } : (sw.pbs || {})[x] || {};
+      var c = o.course || sw.course;
+      return "<div class=\"pbrow\"><b>".concat(esc(strokeName(x))).concat(x === 'Free' ? ' *' : '', "</b><input data-pbs=\"").concat(x, "\" data-f=\"pb\" value=\"").concat(o.pb ? fmt(o.pb, 2) : '', "\" inputmode=\"decimal\" placeholder=\"").concat(x === 'Free' ? '' : '–', "\" aria-label=\"").concat(esc(strokeName(x)), " 200 PB\"><select data-pbs=\"").concat(x, "\" data-f=\"course\" aria-label=\"").concat(esc(strokeName(x)), " ").concat(esc(t('pbs_pool')), "\"><option value=\"LC\"").concat(c === 'LC' ? ' selected' : '', ">50 m</option><option value=\"SC\"").concat(c === 'SC' ? ' selected' : '', ">25 m</option></select></div>");
+    }).join(''), "\n    <p class=\"note\">").concat(t('pb_note'), "</p></div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">").concat(t('zones_h'), " <span class=\"note\">").concat(t('zones_sub'), "</span></h2>\n    <div class=\"zrow note\"><span>").concat(t('z_name'), "</span><span>").concat(t('z_desc'), "</span><span>").concat(t('z_from'), "</span><span>").concat(t('z_to'), "</span><span></span></div>\n    ").concat(state.zones.map(function (z, i) {
       return "<div class=\"zrow\"><input data-z=\"".concat(i, "\" data-f=\"id\" value=\"").concat(esc(z.id), "\" aria-label=\"").concat(esc(t('z_name')), "\"><input data-z=\"").concat(i, "\" data-f=\"desc\" value=\"").concat(esc(z.desc), "\" aria-label=\"").concat(esc(t('z_desc')), "\"><input data-z=\"").concat(i, "\" data-f=\"min\" type=\"number\" step=\"0.5\" value=\"").concat(esc(z.min), "\" aria-label=\"").concat(esc(t('z_from')), "\"><input data-z=\"").concat(i, "\" data-f=\"max\" type=\"number\" step=\"0.5\" value=\"").concat(esc(z.max), "\" aria-label=\"").concat(esc(t('z_to')), "\"><button class=\"btn x warn\" data-act=\"delzone\" data-i=\"").concat(i, "\" aria-label=\"").concat(esc(t('del_zone')), "\">\u2715</button></div>");
     }).join(''), "\n    <button class=\"btn\" data-act=\"addzone\">").concat(t('add_zone'), "</button></div>\n  <div class=\"card\"><h2 style=\"font-size:22px;margin-top:0\">").concat(t('backup_h'), "</h2><div class=\"bar\">\n    <button class=\"btn\" data-act=\"export\">").concat(t('export'), "</button><label class=\"btn\" style=\"display:inline-flex;align-items:center\">").concat(t('import'), "<input type=\"file\" id=\"impFile\" accept=\".json,application/json\" hidden></label></div>\n    <div id=\"impMsg\"></div><textarea id=\"expBox\" hidden readonly aria-label=\"Exported data\"></textarea>\n    <p class=\"note\">").concat(t('backup_note'), "</p></div>");
   };
@@ -1781,7 +1810,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       paces_base: 's per 100 base, {pool} pool',
       paces_rep: 'Rep',
       paces_range: '+{a} to +{b}',
-      paces_note: 'Base = 200 free PB ÷ 2{conv}. Target per 100 = base + zone offset, scaled to the rep distance.',
+      paces_note: 'Base = 200 {s} PB ÷ 2{conv}. Target per 100 = base + zone offset, scaled to the rep distance.',
       paces_conv: ', converted from {c} by {p}%',
       chart_title: '{z}: average pace per 100 by session (faster is higher)',
       chart_empty: 'No times logged in this zone yet',
@@ -1812,6 +1841,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       conn_err: 'Couldn’t reach the sync sheet. Check the link and that the web app is deployed for “Anyone”.',
       connected_1: 'Connected. 1 session for this code.',
       connected_n: 'Connected. {n} sessions for this code.',
+      pbs_h: '200 m personal bests',
+      pbs_note: 'Free is required. The others are optional: if filled in, sets in that stroke get targets from its own PB, otherwise from the free PB.',
+      pbs_stroke: 'Stroke',
+      pbs_pb: '200 PB',
+      pbs_pool: 'Pool',
+      from_free: 'from free PB',
+      paces_nopb: 'No {s} PB entered, so these use the free PB.',
       swimmer_h: 'Swimmer',
       name: 'Name',
       optional: 'Optional',
@@ -1928,7 +1964,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       paces_base: 'sn /100 taban, {pool} havuz',
       paces_rep: 'Tekrar',
       paces_range: '+{a} ile +{b}',
-      paces_note: 'Taban = 200 serbest PB ÷ 2{conv}. 100 başına hedef = taban + bölge farkı, tekrar mesafesine göre ölçeklenir.',
+      paces_note: 'Taban = 200 {s} PB ÷ 2{conv}. 100 başına hedef = taban + bölge farkı, tekrar mesafesine göre ölçeklenir.',
       paces_conv: ' ({c} süresinden %{p} ile dönüştürüldü)',
       chart_title: '{z}: antrenmanlara göre 100 başına ortalama tempo (yukarısı daha hızlı)',
       chart_empty: 'Bu bölgede henüz süre yok',
@@ -1959,6 +1995,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       conn_err: 'Senkronizasyon tablosuna ulaşılamadı. Bağlantıyı ve web uygulamasının “Herkes” için yayınlandığını kontrol edin.',
       connected_1: 'Bağlandı. Bu kodda 1 antrenman var.',
       connected_n: 'Bağlandı. Bu kodda {n} antrenman var.',
+      pbs_h: '200 m kişisel rekorlar',
+      pbs_note: 'Serbest zorunlu. Diğerleri isteğe bağlı: girilirse o stildeki setlerin hedefi kendi PB’sinden, girilmezse serbest PB’den hesaplanır.',
+      pbs_stroke: 'Stil',
+      pbs_pb: '200 PB',
+      pbs_pool: 'Havuz',
+      from_free: 'serbest PB’ye göre',
+      paces_nopb: '{s} için PB girilmedi, serbest PB kullanılıyor.',
       swimmer_h: 'Yüzücü',
       name: 'Ad',
       optional: 'İsteğe bağlı',
@@ -2041,6 +2084,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   var fmtT = function fmtT(t) {
     return fmt(t, state.settings.round === 's' ? 0 : 1);
   };
+  var PB_STROKES = ['Free', 'Back', 'Breast', 'Fly', 'IM'];
   var LBL = function LBL(s) {
     return s ? t(s) : '';
   };
@@ -2102,7 +2146,8 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   var valid = function valid(t) {
     return t != null && !isNaN(t);
   };
-  var pacePool = null;
+  var pacePool = null,
+    paceStroke = 'Free';
   var histZone = null,
     chartCtx = null;
   var pendingImport = null;
@@ -2146,7 +2191,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             }
             s.pool = b.dataset.pool;
             s.sets.forEach(function (st) {
-              return st.at = target(st.zone, st.dist, s.pool);
+              return st.at = target(st.zone, st.dist, s.pool, st.stroke);
             });
             commit('s');
             renderLog();
@@ -2160,46 +2205,54 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             renderPaces();
             return _context3.a(2);
           case 5:
-            if (!b.dataset.hz) {
+            if (!b.dataset.ps) {
               _context3.n = 6;
+              break;
+            }
+            paceStroke = b.dataset.ps;
+            renderPaces();
+            return _context3.a(2);
+          case 6:
+            if (!b.dataset.hz) {
+              _context3.n = 7;
               break;
             }
             histZone = b.dataset.hz;
             renderHistory();
             return _context3.a(2);
-          case 6:
-            if (!(a === 'new')) {
-              _context3.n = 7;
-              break;
-            }
-            newSession();
-            _context3.n = 21;
-            break;
           case 7:
-            if (!(a === 'retarget' && s)) {
+            if (!(a === 'new')) {
               _context3.n = 8;
               break;
             }
+            newSession();
+            _context3.n = 22;
+            break;
+          case 8:
+            if (!(a === 'retarget' && s)) {
+              _context3.n = 9;
+              break;
+            }
             s.sets.forEach(function (st) {
-              return st.at = target(st.zone, st.dist, s.pool);
+              return st.at = target(st.zone, st.dist, s.pool, st.stroke);
             });
             commit('s');
             renderLog();
-            _context3.n = 21;
+            _context3.n = 22;
             break;
-          case 8:
+          case 9:
             if (!(a === 'addset' && s)) {
-              _context3.n = 10;
+              _context3.n = 11;
               break;
             }
             reps = Math.round(+form.reps), dist = Math.round(+form.dist), iv = parseT(form.int);
             if (reps >= 1 && reps <= 60 && dist >= 25) {
-              _context3.n = 9;
+              _context3.n = 10;
               break;
             }
             $('#preview').textContent = t('bad_set');
             return _context3.a(2);
-          case 9:
+          case 10:
             s.sets.push({
               id: uid(),
               reps: reps,
@@ -2210,17 +2263,17 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               int: iv && !isNaN(iv) ? iv : null,
               pattern: PATTERNS[form.pattern] ? form.pattern : 'hold',
               note: String(form.note || '').trim(),
-              at: target(form.zone, dist, s.pool),
+              at: target(form.zone, dist, s.pool, form.stroke),
               in: Array(reps).fill(null)
             });
             form.note = '';
             commit('s');
             renderLog();
-            _context3.n = 21;
+            _context3.n = 22;
             break;
-          case 10:
+          case 11:
             if (!(a === 'delset' && s)) {
-              _context3.n = 11;
+              _context3.n = 12;
               break;
             }
             twoStep(b, function () {
@@ -2230,22 +2283,22 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               commit('s');
               renderLog();
             });
-            _context3.n = 21;
+            _context3.n = 22;
             break;
-          case 11:
+          case 12:
             if (!(a === 'open')) {
-              _context3.n = 12;
+              _context3.n = 13;
               break;
             }
             state.current = b.dataset.id;
             persist();
             location.hash = '#log';
             route();
-            _context3.n = 21;
+            _context3.n = 22;
             break;
-          case 12:
+          case 13:
             if (!(a === 'delses')) {
-              _context3.n = 13;
+              _context3.n = 14;
               break;
             }
             twoStep(b, function () {
@@ -2258,11 +2311,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               commit('x');
               renderHistory();
             });
-            _context3.n = 21;
+            _context3.n = 22;
             break;
-          case 13:
+          case 14:
             if (!(a === 'addzone')) {
-              _context3.n = 14;
+              _context3.n = 15;
               break;
             }
             state.zones.push({
@@ -2273,11 +2326,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             });
             commit('c');
             renderSetup();
-            _context3.n = 21;
+            _context3.n = 22;
             break;
-          case 14:
+          case 15:
             if (!(a === 'delzone')) {
-              _context3.n = 15;
+              _context3.n = 16;
               break;
             }
             twoStep(b, function () {
@@ -2285,36 +2338,36 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               commit('c');
               renderSetup();
             });
-            _context3.n = 21;
+            _context3.n = 22;
             break;
-          case 15:
+          case 16:
             if (!(a === 'gencode')) {
-              _context3.n = 16;
+              _context3.n = 17;
               break;
             }
             $('#syCode').value = genCode();
-            _context3.n = 21;
+            _context3.n = 22;
             break;
-          case 16:
+          case 17:
             if (!(a === 'connect')) {
-              _context3.n = 20;
+              _context3.n = 21;
               break;
             }
             code = $('#syCode').value.trim().toLowerCase(), url = $('#syUrl').value.trim(), msg = $('#syMsg');
             if (/^[a-z0-9-]{4,40}$/.test(code)) {
-              _context3.n = 17;
+              _context3.n = 18;
               break;
             }
             msg.textContent = t('bad_code');
             return _context3.a(2);
-          case 17:
+          case 18:
             if (/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) {
-              _context3.n = 18;
+              _context3.n = 19;
               break;
             }
             msg.textContent = t('bad_url');
             return _context3.a(2);
-          case 18:
+          case 19:
             if (code !== cfg.code || url !== cfg.url) {
               cfg.code = code;
               cfg.url = url;
@@ -2324,16 +2377,16 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               persist();
             }
             msg.textContent = t('connecting');
-            _context3.n = 19;
+            _context3.n = 20;
             return sync();
-          case 19:
+          case 20:
             renderSetup();
             $('#syMsg').textContent = syncErr ? t('conn_err') : state.sessions.length === 1 ? t('connected_1') : t('connected_n', {
               n: state.sessions.length
             });
-            _context3.n = 21;
+            _context3.n = 22;
             break;
-          case 20:
+          case 21:
             if (a === 'disconnect') twoStep(b, function () {
               cfg.code = '';
               saveCfg();
@@ -2355,7 +2408,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               pendingImport = null;
               $('#impMsg').innerHTML = '';
             }
-          case 21:
+          case 22:
             return _context3.a(2);
         }
       }, _callee3);
@@ -2439,17 +2492,41 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       sw.name = t.value.trim();
       commit('c');
       hdr();
-    } else if (t.id === 'swPb') {
-      var _v = parseT(t.value);
-      if (_v && !isNaN(_v) && _v > 30) {
-        sw.pb = _v;
-        t.classList.remove('bad');
-        t.value = fmt(_v, 2);
-        commit('c');
-        hdr();
-      } else t.classList.add('bad');
-    } else if (t.id === 'swCourse') {
-      sw.course = t.value;
+    } else if (t.dataset.pbs) {
+      var x = t.dataset.pbs,
+        f = t.dataset.f;
+      if (x === 'Free') {
+        if (f === 'course') {
+          sw.course = t.value;
+        } else {
+          var _v = parseT(t.value);
+          if (!(_v && !isNaN(_v) && _v > 30)) {
+            t.classList.add('bad');
+            return;
+          }
+          sw.pb = _v;
+          t.value = fmt(_v, 2);
+        }
+      } else {
+        sw.pbs = sw.pbs || {};
+        var o = sw.pbs[x] || (sw.pbs[x] = {
+          pb: null,
+          course: sw.course
+        });
+        if (f === 'course') o.course = t.value;else {
+          var _v2 = parseT(t.value);
+          if (_v2 == null) {
+            o.pb = null;
+          } else if (!isNaN(_v2) && _v2 > 30) {
+            o.pb = _v2;
+            t.value = fmt(_v2, 2);
+          } else {
+            t.classList.add('bad');
+            return;
+          }
+        }
+      }
+      t.classList.remove('bad');
       commit('c');
       hdr();
     } else if (t.id === 'conv') {
@@ -2460,8 +2537,8 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       commit('c');
     } else if (t.dataset.z != null) {
       var z = state.zones[+t.dataset.z],
-        f = t.dataset.f;
-      z[f] = f === 'min' || f === 'max' ? +t.value || 0 : t.value.trim();
+        _f = t.dataset.f;
+      z[_f] = _f === 'min' || _f === 'max' ? +t.value || 0 : t.value.trim();
       commit('c');
     } else if (t.id === 'impFile' && t.files[0]) {
       var r = new FileReader();
