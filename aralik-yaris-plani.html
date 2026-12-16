@@ -171,7 +171,7 @@
 
   <section id="sabah">
     <h2>Yarış sabahı</h2>
-    <p class="note">T = sabah bireysel yarışın saati. Havuz ısınması iki yarışmada da yaklaşık 07:30–08:45.</p>
+    <p class="note">T = sabah bireysel yarışın saati. Isınma saatleri koçla belirlenir.</p>
     <div class="card"><table>
       <tr><th>T − 3½ / 3 saat</th><td>Kahvaltı (alıştığı gevrek + süt) + Multivitamin ×2 + D Vit jel</td></tr>
       <tr><th>Sabah</th><td><b>WUP</b> şişesini buzdolabından al (yatmadan önce hazırlandı), yanına <b>hazır su</b> al (1,5 L şişe). Çantaya 50 g kuru üzüm (1 avuç) + 1 muz. LB şişesi öğlen otelde hazırlanır</td></tr>
@@ -312,21 +312,25 @@
   function raceDay(o) {
     var items = [
       { t: o.kah, x: KAH },
-      { t: 'Sabah', x: HAZIRLA },
-      { t: '07:30–08:45', x: ISINMA },
-      { t: o.kaf, x: 'Kafein 200 mg (su şişesinden ~200 ml ile)', k: 1 },
+      { t: 'Sabah', x: HAZIRLA + (o.hazirla || '') },
+      { t: 'Koçun saatinde', x: ISINMA }
+    ];
+    if (o.pre) items.push({ t: o.pre, x: 'Ara öğün: 1 muz', k: 1 });
+    items.push({ t: o.kaf, x: 'Kafein 200 mg (su şişesinden ~200 ml ile)', k: 1 });
+    if (o.rewarm) items.push({ t: 'Yarıştan önce', x: 'Kısa havuzda tekrar ısınma (saati ve içeriği koçla) · WUP\'tan yudum' });
+    items.push(
       { t: o.tuv, x: 'Tuvalet' },
       { t: o.cal, x: 'Ağız çalkalama: WUP şişesinden küçük yudum, 5–10 sn, yut veya tükür' },
       { t: o.race, x: o.event, r: 1 }
-    ];
+    );
     if (o.relay) {
       items.push({ t: 'Aynı seans', x: o.relay + ': öncesinde WUP\'tan yudum ve çalkalama. İkinci kafein yok' });
       items.push({ t: 'Bayraktan sonra', x: SNACK, k: 1 });
     } else {
-      items.push({ t: o.snack, x: SNACK, k: 1 });
+      items.push({ t: o.snack, x: o.snackX || SNACK, k: 1 });
     }
-    items.push({ t: '~12:30', x: OGLE });
-    items.push({ t: '~13:30–15:30', x: o.lastLB ? LB_OTEL + ' · SON DOZ' : LB_OTEL, k: 1 });
+    items.push({ t: o.ogle || '~12:30', x: OGLE });
+    items.push({ t: o.lbt || '~13:30–15:30', x: o.lastLB ? LB_OTEL + ' · SON DOZ' : LB_OTEL, k: 1 });
     items.push({ t: '~15:30 (acıkırsa)', x: 'Finale kaldıysa: ½ paket Gong + 2 mandalina (veya 1 avuç kuru üzüm, 50 g)' });
     items.push({ t: o.final, x: 'Final (kalırsa): WUP şişesi, çalkalama, kafein yok' });
     items.push({ t: 'Akşam', x: AKSAM_YARIS });
@@ -359,11 +363,11 @@
       { t: 'Akşam', x: 'Bol karbonhidratlı akşam yemeği + Balık yağı (1) + Vişne hapı (2) + Kreatin 2 ölçek (3 g), erken yat' },
       { t: 'Yatmadan önce', x: YAT(2) } ] },
     { d: '2026-12-18', name: '18 Aralık Cuma', tag: '100 sırt', race: 1, items: raceDay({
-      kah: '~07:00', kaf: '09:30', tuv: '10:15', cal: '10:20–10:25', race: '10:30', event: '100 m sırtüstü (50 m havuz, seçme)', snack: '~11:00', final: '~18:15' }) },
+      kah: '~07:00', pre: '~10:00–10:30', kaf: '11:20', rewarm: 1, tuv: '12:05', cal: '12:15–12:20', race: '12:23', event: '100 m sırtüstü (50 m havuz, seçme) · Seri 8 · Kulvar 3', snack: '~12:45', snackX: '1 avuç kuru üzüm (50 g) + 1 muz veya 2 mandalina, su ile', ogle: '~13:15–13:30', lbt: '~14:15–16:00', hazirla: '. Bugün 2 muz (biri yarıştan önce) veya 1 muz + 2 mandalina', final: '~18:15' }) },
     { d: '2026-12-19', name: '19 Aralık Cumartesi', tag: '100 kelebek', race: 1, items: raceDay({
-      kah: '~06:15', kaf: '08:45', tuv: '09:30', cal: '09:35–09:40', race: '09:45', event: '100 m kelebek (50 m havuz, seçme)', snack: '~10:15', final: '~18:00' }) },
+      kah: '~06:15', kaf: '09:35', rewarm: 1, tuv: '10:20', cal: '10:25–10:30', race: '10:36', event: '100 m kelebek (50 m havuz, seçme) · Seri 7 · Kulvar 4', snack: '~11:00', final: '~18:00' }) },
     { d: '2026-12-20', name: '20 Aralık Pazar', tag: '200 karışık', race: 1, items: raceDay({
-      kah: '~06:00', kaf: '08:15', tuv: '09:00', cal: '09:05–09:10', race: '09:15', event: '200 m karışık (50 m havuz, seçme)', snack: '~09:45', final: '~17:15', yat: 1 }) },
+      kah: '~06:00', kaf: '08:25', tuv: '09:10', cal: '09:15–09:20', race: '09:27', event: '200 m karışık (50 m havuz, seçme) · Seri 9 · Kulvar 1', snack: '~09:55', final: '~17:15', yat: 1 }) },
     { d: '2026-12-21', name: '21 Aralık Pazartesi', tag: 'Dinlenme', items: [
       { t: 'Sabah', x: KAH }, { t: '~12:30', x: OGLE }, { t: '~13:30–15:30', x: LB_OTEL, k: 1 },
       { t: 'Akşam', x: AKSAM },
