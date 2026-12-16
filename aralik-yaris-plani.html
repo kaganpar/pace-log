@@ -225,7 +225,7 @@
 
   <section id="canta">
     <h2>Yarışa giderken çanta kontrolü</h2>
-    <p class="note">Otelden çıkmadan işaretle. İşaretler her gün kendiliğinden sıfırlanır.</p>
+    <p class="note">Otelden çıkmadan işaretle. Liste her gün 13:00'te ve gece yarısı kendiliğinden sıfırlanır: sabah ve akşam seansı için ayrı kontrol.</p>
     <div id="canta-list"></div>
   </section>
 
@@ -491,7 +491,12 @@
     { g: 'Akşam seansı · yiyecek ve içecek', items: ['WUP şişesi (sabahtan kalan yarısı)', 'Hazır su (1,5 L şişe)', '½ paket Gong + 2 mandalina (veya 1 avuç kuru üzüm)', 'Muz veya 200 ml meyve suyu (yemek gecikirse)', 'LB şişesi (havuza erken çıkılacaksa)', 'Kafein yok'] }
   ];
   var cWrap = document.getElementById('canta-list');
-  var cDay = todayStr();
+  // Çanta listesi her gün 13:00'te ve gece yarısı kendiliğinden sıfırlanır
+  function cantaSession() { return todayStr() + (new Date().getHours() >= 13 ? '-ak' : '-sa'); }
+  var cDay;
+  function buildCanta() {
+  cDay = cantaSession();
+  cWrap.innerHTML = '';
   CANTA.forEach(function (grp, gi) {
     var card = document.createElement('div'); card.className = 'card';
     var h = document.createElement('h3'); h.textContent = grp.g; card.appendChild(h);
@@ -508,6 +513,12 @@
     });
     card.appendChild(ul); cWrap.appendChild(card);
   });
+  }
+  buildCanta();
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && cantaSession() !== cDay) buildCanta();
+  });
+  setInterval(function () { if (cantaSession() !== cDay) buildCanta(); }, 60000);
 
   var buttons = document.querySelectorAll('#tabs button');
   buttons.forEach(function (b) {
