@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İş, enerji ve güç</title>
+<meta name="claude:search" content="Etkileşimli bir 10. sınıf fizik çalışma sitesi: iş, enerji, güç ve enerji biçimleri. Öğrenci kuvvet açısı, kuvvet–yer değiştirme grafiği, sürtünme, güç yarışı, elektrik faturası ve enerji dönüşüm zinciri simülasyonlarıyla çalışır, rastgele sayılı alıştırmalar ve deneme sınavı çözer. Havuz mavisi zeminli, sekmeli bir ders sayfası; konu anlatımı, alıştırma bankası ve sınav bir arada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1420);--ink:light-dark(#0d1b2a,#e6eef6);--mut:light-dark(#506378,#9db2c7);--line:light-dark(#d5e0eb,#23384e);--card:light-dark(#eef5fb,#0f2234);--pool:light-dark(#0a4fa3,#0d2d58);--aqua:#14b3c9;--acc:light-dark(#ef4a24,#ff6a45);--pos:light-dark(#0a8a7c,#2cc4b2);--neg:light-dark(#d23a2f,#ff6b5e);--fx:light-dark(#1f5fd1,#79a8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Lexend,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .5em}h2{font-size:clamp(28px,4vw,40px);font-weight:700}h3{font-size:21px;font-weight:600;margin-top:1.4em}
+p,li{max-width:68ch}a{color:var(--fx)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(16px,4vw)}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--pool);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;padding-top:22px;padding-bottom:10px}
+header h1{font-size:clamp(30px,4.6vw,46px);font-weight:700;margin:0}
+header .sub{color:#cfe6ff;font-size:15px;margin:4px 0 0}
+#prog{font-size:14px;color:#cfe6ff;text-align:right}
+#prog b{color:#fff;font-size:22px}
+@media(max-width:600px){#prog{text-align:left}}
+nav{background:var(--pool);position:sticky;top:0;z-index:5;border-bottom:1px solid rgba(255,255,255,.15)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:10px;scrollbar-width:thin}
+nav a{flex:none;color:#dcecff;text-decoration:none;font-weight:500;font-size:15px;padding:9px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center;gap:7px}
+nav a:hover{background:rgba(255,255,255,.12)}
+nav a[aria-current=page]{background:#fff;color:#0a3f85}
+nav a i{font-style:normal;width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;display:inline-block}
+nav a i.done{background:#5fe3cf;border-color:#5fe3cf}
+.view{display:none;padding-bottom:64px}.view.on{display:block}
+.band{padding-block:clamp(24px,3.4vw,48px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media (max-width:880px){.two{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:19px;color:var(--mut);max-width:60ch}
+.f{display:inline-block;font-weight:600;font-size:21px;padding:8px 16px;border-radius:12px;background:color-mix(in srgb,var(--aqua) 16%,transparent);margin:4px 0}
+.f.sm{font-size:17px;padding:4px 10px}
+var{font-style:italic;font-family:"Times New Roman",Georgia,serif;font-size:1.08em}
+.note{background:var(--card);border-radius:14px;padding:14px 18px;margin:16px 0}
+.note b{color:var(--acc)}
+.sim{background:var(--card);border-radius:18px;padding:clamp(14px,2vw,22px)}
+.sim h3{margin-top:0}
+.sim svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.ctl{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5em;align-items:center;gap:10px;margin:2px 0}
+.ctl label{font-size:15px}
+.ctl output{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.btn:hover{border-color:var(--aqua)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input.n,select.n{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:7.5em}
+select.n{width:auto;max-width:100%}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.read div{background:var(--bg);border-radius:12px;padding:10px 14px}
+.read small{display:block;color:var(--mut);font-size:13px}
+.read b{font-size:26px;font-variant-numeric:tabular-nums}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.acc{color:var(--acc)}.fxc{color:var(--fx)}
+details.ex{border:1.5px solid var(--line);border-radius:14px;padding:4px 18px;margin:18px 0}
+details.ex summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.ex[open]{padding-bottom:14px}
+.k{color:var(--mut);font-size:14px}
+</style>
+<header><div class="wrap">
+<div><h1>İş, enerji ve güç</h1><p class="sub">10. sınıf fizik · 2. ünite · 2.1 İş, Enerji ve Güç · 2.2 Enerji Biçimleri</p></div>
+<div id="prog"></div>
+</div></header>
+<nav aria-label="Bölümler"><div class="wrap" id="tabs"></div></nav>
+<main>
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,44px);align-items:center}
+@media (max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:22px}
+.road a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border-radius:16px;padding:14px 16px;min-height:44px}
+.road a:hover{outline:2px solid var(--aqua)}
+.road b{display:block;font-size:17px}
+.road span{font-size:14px;color:var(--mut)}
+.bar{height:8px;border-radius:9px;background:var(--line);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pos);width:0}
+.tf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}
+</style>
+<section class="view" id="v-baslarken"><div class="wrap band">
+<div class="hero">
+<div>
+<h2>Fizikte “iş” günlük hayattaki iş değildir</h2>
+<p class="lead">Duvarı on dakika itersen yorulursun ama duvar üzerinde hiç iş yapmamış olursun. Bu sitede işin, enerjinin ve gücün fizikteki anlamını adım adım kuracaksın.</p>
+<p>Her bölümde kısa bir konu anlatımı, oynayabileceğin bir simülasyon ve birkaç kontrol sorusu var. Sonunda sınırsız alıştırma ve okul sınavı tarzında bir deneme seni bekliyor.</p>
+<div class="row"><a class="btn pri" href="#is" style="display:inline-flex;align-items:center;text-decoration:none">1. bölümle başla</a><a class="btn" href="#ozet" style="display:inline-flex;align-items:center;text-decoration:none">Formül özeti</a></div>
+</div>
+<svg viewBox="0 0 520 380" role="img" aria-label="Atlama kulesi: 1, 3, 5, 7,5 ve 10 metrelik platformlar, merdiven ve havuz">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#eaf7ff"/></linearGradient>
+<linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19b6d6"/><stop offset="1" stop-color="#0a4fa3"/></linearGradient>
+<linearGradient id="con" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#c9d2dc"/></linearGradient>
+</defs>
+<rect width="520" height="380" fill="url(#sky)"/>
+<circle cx="88" cy="70" r="34" fill="#fff3c4"/>
+<rect x="0" y="300" width="520" height="80" fill="url(#wat)"/>
+<path d="M0 306 q30 -6 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" fill="none" stroke="#bff3ff" stroke-width="2" opacity=".7"/>
+<rect x="330" y="72" width="44" height="232" fill="url(#con)"/>
+<rect x="374" y="72" width="10" height="232" fill="#aab6c3"/>
+<g fill="#e9eef3" stroke="#9fb0c1" stroke-width="1.5">
+<rect x="226" y="72" width="104" height="9" rx="2"/><rect x="246" y="127" width="84" height="9" rx="2"/><rect x="262" y="182" width="68" height="9" rx="2"/><rect x="276" y="226" width="54" height="9" rx="2"/><rect x="290" y="270" width="40" height="9" rx="2"/>
+</g>
+<g stroke="#6d7f92" stroke-width="3"><line x1="398" y1="72" x2="398" y2="304"/><line x1="420" y1="72" x2="420" y2="304"/></g>
+<g stroke="#6d7f92" stroke-width="2.5"><line x1="398" y1="92" x2="420" y2="92"/><line x1="398" y1="116" x2="420" y2="116"/><line x1="398" y1="140" x2="420" y2="140"/><line x1="398" y1="164" x2="420" y2="164"/><line x1="398" y1="188" x2="420" y2="188"/><line x1="398" y1="212" x2="420" y2="212"/><line x1="398" y1="236" x2="420" y2="236"/><line x1="398" y1="260" x2="420" y2="260"/><line x1="398" y1="284" x2="420" y2="284"/></g>
+<g font-size="13" fill="#0d1b2a" font-family="Lexend,sans-serif"><text x="196" y="81">10 m</text><text x="208" y="136">7,5 m</text><text x="232" y="191">5 m</text><text x="246" y="235">3 m</text><text x="260" y="279">1 m</text></g>
+<g transform="translate(250 40)"><circle cx="0" cy="0" r="7" fill="#ffcfb0"/><path d="M0 7 v18 M0 12 l-9 -8 M0 12 l9 -8 M0 25 l-6 7 M0 25 l6 7" stroke="#ef4a24" stroke-width="4" stroke-linecap="round" fill="none"/></g>
+<g transform="translate(409 182)"><circle cx="0" cy="0" r="7" fill="#ffcfb0"/><path d="M0 7 v18 M0 12 l-10 6 M0 12 l10 -6 M0 25 l-6 9 M0 25 l7 4" stroke="#0a4fa3" stroke-width="4" stroke-linecap="round" fill="none"/></g>
+<g font-family="Lexend,sans-serif" font-weight="600">
+<rect x="436" y="150" width="76" height="30" rx="8" fill="#fff"/><text x="446" y="171" font-size="15" fill="#0a4fa3">W = mgh</text>
+<rect x="436" y="190" width="76" height="30" rx="8" fill="#fff"/><text x="447" y="211" font-size="15" fill="#ef4a24">P = W/t</text>
+</g>
+<text x="22" y="340" font-size="14" fill="#e6f8ff" font-family="Lexend,sans-serif"><tspan x="22">Merdiveni çıkan atlayıcı iş yapar.</tspan><tspan x="22" dy="20">Ne kadar çabuk çıkarsa gücü o kadar büyük olur.</tspan></text>
+</svg>
+</div>
+<div class="road" id="road"></div>
+<h3>Isınma: fizikte iş yapılmış mı?</h3>
+<p>Bu altı ifade, ders kitabındaki ön değerlendirme sorularının benzeri. Önce tahmin et, açıklamayı sonra oku. Yanlış yapman sorun değil, bu bölüm notlanmıyor.</p>
+<div class="tf" id="pre"></div>
+</div></section>
+
+<style>
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 0}
+.legend span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:currentColor}
+</style>
+<section class="view" id="v-is"><div class="wrap band">
+<h2>1 · İş nedir?</h2>
+<div class="two">
+<div>
+<p class="lead">Bir kuvvet, cismi kendi doğrultusunda yer değiştirirse iş yapar. Kuvvet var ama yer değiştirme yoksa, ya da yer değiştirme kuvvete dikse, o kuvvet iş yapmaz.</p>
+<div class="f"><var>W</var> = <var>F</var> · Δ<var>x</var></div>
+<p>İş skaler bir büyüklüktür ve <b>W</b> ile gösterilir. Birimi newton·metre, yani <b>joule (J)</b>: 1 N’luk kuvvet cismi kendi doğrultusunda 1 m yer değiştirirse 1 J iş yapar.</p>
+<h3>Kuvvet açılı uygulanırsa</h3>
+<p>Kuvveti iki bileşene ayır. Yalnızca yer değiştirme doğrultusundaki bileşen iş yapar. Ona dik olan bileşen hiç iş yapmaz.</p>
+<div class="f sm"><var>F</var><sub>x</sub> = <var>F</var> · cos α   →   <var>W</var> = <var>F</var> · cos α · Δ<var>x</var></div>
+<p class="k">Sınavlarda verilen değerler: sin 37° = 0,6 · cos 37° = 0,8 · sin 53° = 0,8 · cos 53° = 0,6 · cos 60° = 0,5</p>
+<p><a class="btn" href="#trig" style="display:inline-flex;align-items:center;text-decoration:none">sin ve cos nedir? Üçgenle anlatım →</a></p>
+<h3>İşin işareti</h3>
+<ul>
+<li><b class="pos">Pozitif iş:</b> kuvvet hareketle aynı yönde. Cisim hızlanır, enerjisi artar.</li>
+<li><b class="neg">Negatif iş:</b> kuvvet harekete zıt yönde (örneğin sürtünme ya da fren). Cisim yavaşlar.</li>
+<li><b>Sıfır iş:</b> kuvvet harekete dik ya da hiç yer değiştirme yok.</li>
+</ul>
+<p>Birden fazla kuvvet varsa net iş, işlerin işaretleriyle toplamıdır: <span class="f sm"><var>W</var><sub>net</sub> = (<var>F</var><sub>1</sub> − <var>F</var><sub>2</sub>) · Δ<var>x</var></span></p>
+<p>Cisim <var>F</var> kuvvetiyle düşey doğrultuda Δ<var>h</var> kadar yükseltilirse iş <var>W</var> = <var>F</var> · Δ<var>h</var> olur. Sabit bir kuvvetin yaptığı iş, izlenen yolun şekline değil, kuvvet doğrultusundaki yer değiştirmeye bağlıdır.</p>
+</div>
+<div class="sim" id="sim1">
+<h3>Kızağı çek: açıyı değiştir</h3>
+<p class="k">Kuru antrenmanda direnç kızağı çeken bir yüzücü düşün. Açıyı artırdıkça ileri çeken bileşen küçülür.</p>
+<svg id="s1svg" viewBox="0 0 520 260" aria-label="Kızak, ip kuvveti ve bileşenleri"></svg>
+<div class="legend"><span class="acc">İpteki kuvvet F</span><span class="fxc">Fₓ (iş yapar)</span><span style="color:var(--aqua)">F<sub>y</sub> (iş yapmaz)</span></div>
+<div class="ctl"><label for="s1F">Kuvvet F</label><input type="range" id="s1F" min="0" max="100" step="5" value="50"><output id="o1F"></output></div>
+<div class="ctl"><label for="s1a">Açı α</label><input type="range" id="s1a" min="0" max="90" step="1" value="37"><output id="o1a"></output></div>
+<div class="ctl"><label for="s1d">Yer değiştirme Δx</label><input type="range" id="s1d" min="1" max="20" step="1" value="10"><output id="o1d"></output></div>
+<div class="row"><span class="k">Hazır açılar:</span><button class="btn" data-a="0">0°</button><button class="btn" data-a="37">37°</button><button class="btn" data-a="53">53°</button><button class="btn" data-a="60">60°</button><button class="btn" data-a="90">90°</button></div>
+<div class="read"><div><small>Fₓ = F·cos α</small><b id="r1x"></b></div><div><small>F<sub>y</sub> = F·sin α</small><b id="r1y"></b></div><div><small>Yapılan iş W</small><b id="r1w" class="acc"></b></div></div>
+<p class="k" id="r1n"></p>
+</div>
+</div>
+<details class="ex"><summary>Örnek · Kızaktaki arkadaşını çeken Burak</summary>
+<p>Burak, kızakta oturan arkadaşını yatayla 37° açı yapan ipe 50 N kuvvet uygulayarak çekiyor. Kızak yatayda 10 m yer değiştiriyor. Sürtünme yok. İpteki kuvvetin yaptığı iş kaç J’dür?</p>
+<ol><li>Yer değiştirme yatay. İş yapan bileşen yatay bileşen: <var>F</var><sub>x</sub> = 50 · cos 37° = 50 · 0,8 = 40 N.</li><li>Düşey bileşen <var>F</var><sub>y</sub> = 50 · 0,6 = 30 N yer değiştirmeye dik olduğu için iş yapmaz.</li><li><var>W</var> = 40 · 10 = <b>400 J</b>.</li></ol>
+</details>
+<h3>Kontrol soruları</h3>
+<div id="chk-is"></div>
+</div></section>
+
+<style>
+.tri2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:12px 0}
+.tri2 figure{margin:0;background:var(--card);border-radius:16px;padding:14px}
+.tri2 figcaption{font-size:15px;margin-top:6px}
+.tv{border-collapse:collapse;font-size:16px;min-width:420px}
+.tv th,.tv td{padding:8px 12px;border-top:1px solid var(--line);text-align:center}
+.tv thead th{border-top:0;color:var(--mut);font-weight:500}
+.tv .hl{background:color-mix(in srgb,var(--acc) 12%,transparent);font-weight:600}
+.ratio{display:grid;grid-template-columns:auto auto auto;gap:4px 10px;align-items:center;justify-content:start;font-size:18px;margin:6px 0}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-size:.95em}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+</style>
+<section class="view" id="v-trig"><div class="wrap band">
+<h2>Ek · sin ve cos: kuvveti üçgenle bölmek</h2>
+<div class="two">
+<div>
+<p class="lead">Açılı bir kuvveti bir dik üçgenin en uzun kenarı gibi düşün. Kuvvetin yatay ve düşey bileşenleri bu üçgenin öteki iki kenarıdır. sin ve cos, bu kenarların en uzun kenara oranıdır.</p>
+<h3>Dik üçgenin üç kenarı</h3>
+<p>Dik üçgende bir α açısı seç. Kenarlara bu açıya göre ad verilir:</p>
+<ul>
+<li><b class="acc">Hipotenüs:</b> dik açının karşısındaki, en uzun kenar. Kuvvet problemlerinde bu kenar kuvvetin kendisidir: <var>F</var>.</li>
+<li><b class="fxc">Komşu kenar:</b> α açısına bitişik olan dik kenar. Bu kenar yatay bileşendir: <var>F</var><sub>x</sub>.</li>
+<li><b style="color:var(--aqua)">Karşı kenar:</b> α açısının tam karşısındaki dik kenar. Bu kenar düşey bileşendir: <var>F</var><sub>y</sub>.</li>
+</ul>
+<h3>İki oran, iki formül</h3>
+<div class="f">cos α = <span class="fr"><span>komşu</span><span>hipotenüs</span></span>     sin α = <span class="fr"><span>karşı</span><span>hipotenüs</span></span></div>
+<p>Akılda tutmak için: <b>cos</b> ile <b>ko</b>mşu aynı sesle başlar. sin ise karşı kenar için kullanılır.</p>
+<p>Bu oranlar üçgenin büyüklüğüne değil, yalnızca açıya bağlıdır. Hipotenüsü iki katına çıkarırsan komşu ve karşı kenarlar da iki katına çıkar, oran değişmez. Simülasyonda <var>F</var>’yi değiştirip dene.</p>
+<h3>Formül buradan çıkar</h3>
+<p>cos α = <var>F</var><sub>x</sub> / <var>F</var> eşitliğinin iki tarafını <var>F</var> ile çarp:</p>
+<div class="f sm"><var>F</var><sub>x</sub> = <var>F</var> · cos α       <var>F</var><sub>y</sub> = <var>F</var> · sin α</div>
+<p>Bu yüzden 1. bölümdeki iş formülü <var>W</var> = <var>F</var> · cos α · Δ<var>x</var> olur: yalnızca komşu kenar, yani yatay bileşen iş yapar.</p>
+<h3>Ters yönde: Pisagor</h3>
+<p>Bileşenleri biliyorsan kuvveti Pisagor bağıntısıyla bulursun:</p>
+<div class="f sm"><var>F</var>² = <var>F</var><sub>x</sub>² + <var>F</var><sub>y</sub>²</div>
+</div>
+<div class="sim">
+<h3>Üçgeni değiştir</h3>
+<p class="k">Turuncu ucu sürükle ya da kaydırıcıları kullan.</p>
+<svg id="tsvg" viewBox="0 0 520 310" aria-label="Kuvvet üçgeni: hipotenüs, komşu ve karşı kenar"></svg>
+<div class="ctl"><label for="ta">Açı α</label><input type="range" id="ta" min="0" max="90" step="1" value="37"><output id="ota"></output></div>
+<div class="ctl"><label for="tF">Hipotenüs F</label><input type="range" id="tF" min="10" max="100" step="5" value="100"><output id="otF"></output></div>
+<div class="row"><span class="k">Özel açılar:</span><button class="btn" data-ta="0">0°</button><button class="btn" data-ta="30">30°</button><button class="btn" data-ta="37">37°</button><button class="btn" data-ta="45">45°</button><button class="btn" data-ta="53">53°</button><button class="btn" data-ta="60">60°</button><button class="btn" data-ta="90">90°</button></div>
+<div id="tout"></div>
+</div>
+</div>
+<h3>Sınavdaki değerler nereden geliyor?</h3>
+<div class="tri2">
+<figure><svg viewBox="0 0 300 200" role="img" aria-label="Kenarları 3, 4, 5 olan dik üçgen">
+<polygon points="40,170 240,170 240,20" style="fill:color-mix(in srgb,var(--aqua) 18%,transparent);stroke:currentColor" stroke-width="2"/>
+<path d="M228 170 v-12 h12" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<path d="M82 170 A42 42 0 0 0 73.6 144.8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<path d="M240 44 A24 24 0 0 1 220.8 34.4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<g font-size="15" fill="currentColor" font-family="Lexend,sans-serif"><text x="88" y="163">37°</text><text x="198" y="62">53°</text><text x="134" y="192" style="fill:var(--fx)" font-weight="600">4</text><text x="250" y="100" style="fill:var(--aqua)" font-weight="600">3</text><text x="116" y="88" style="fill:var(--acc)" font-weight="600">5</text></g>
+</svg><figcaption>Kenarları <b>3, 4, 5</b> olan dik üçgenin açıları yaklaşık <b>37°</b> ve <b>53°</b>’dir. 37°’ye göre: cos 37° = 4/5 = <b>0,8</b>, sin 37° = 3/5 = <b>0,6</b>. 53°’ye göre komşu ve karşı yer değiştirir: cos 53° = 0,6, sin 53° = 0,8. Kenarlar 6-8-10 ya da 30-40-50 olsa da oranlar aynıdır.</figcaption></figure>
+<figure><svg viewBox="0 0 300 200" role="img" aria-label="Eşkenar üçgenin yarısı: 30, 60, 90 derece">
+<polygon points="40,170 240,170 240,54.5" style="fill:color-mix(in srgb,var(--aqua) 18%,transparent);stroke:currentColor" stroke-width="2"/>
+<path d="M228 170 v-12 h12" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<path d="M84 170 A44 44 0 0 0 78.1 148" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<path d="M240 80.5 A26 26 0 0 1 217.5 67.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<g font-size="15" fill="currentColor" font-family="Lexend,sans-serif"><text x="90" y="163">30°</text><text x="196" y="96">60°</text><text x="104" y="192" style="fill:var(--fx)" font-weight="600">√3 ≈ 1,73</text><text x="250" y="118" style="fill:var(--aqua)" font-weight="600">1</text><text x="116" y="106" style="fill:var(--acc)" font-weight="600">2</text></g>
+</svg><figcaption>Eşkenar üçgeni ortadan ikiye bölünce kenarları <b>1, √3, 2</b> olan bir dik üçgen çıkar. Açıları 30° ve 60°’dir. 60°’ye göre komşu kenar 1 olduğundan cos 60° = 1/2 = <b>0,5</b>. 30°’ye göre komşu kenar √3 olduğundan cos 30° = √3/2 ≈ <b>0,87</b>.</figcaption></figure>
+</div>
+<div class="scroll"><table class="tv"><thead><tr><th>α</th><th>0°</th><th>30°</th><th>37°</th><th>45°</th><th>53°</th><th>60°</th><th>90°</th></tr></thead><tbody>
+<tr><th>cos α</th><td>1</td><td>0,87</td><td class="hl">0,8</td><td>0,71</td><td class="hl">0,6</td><td class="hl">0,5</td><td>0</td></tr>
+<tr><th>sin α</th><td>0</td><td>0,5</td><td class="hl">0,6</td><td>0,71</td><td class="hl">0,8</td><td>0,87</td><td>1</td></tr>
+</tbody></table></div>
+<div class="note"><b>Üç kural:</b> (1) Açı büyüdükçe cos küçülür, sin büyür. Kuvvet ne kadar dik çekilirse ileri götüren bileşen o kadar azalır. (2) 0°’de kuvvetin tamamı yataydır (cos 0° = 1). 90°’de hiç yatay bileşen kalmaz (cos 90° = 0), bu yüzden iş sıfırdır. (3) Toplamı 90° olan iki açıda sin ve cos yer değiştirir: sin 37° = cos 53°.</div>
+<h3>Kontrol soruları</h3>
+<div id="chk-trig"></div>
+</div></section>
+
+<section class="view" id="v-grafik"><div class="wrap band">
+<h2>2 · Kuvvet–yer değiştirme grafiği</h2>
+<div class="two">
+<div>
+<p class="lead">F–x grafiğinde, grafik ile yatay eksen arasında kalan alan yapılan işi verir. Kuvvet sabit olsun ya da değişsin, bu kural her zaman geçerlidir.</p>
+<div class="f">İş = F–x grafiğinin altındaki alan</div>
+<ul>
+<li>Eksenin <b class="pos">üstündeki</b> alan pozitif iştir: kuvvet hareket yönünde.</li>
+<li>Eksenin <b class="neg">altındaki</b> alan negatif iştir: kuvvet harekete zıt.</li>
+<li>Net iş: <span class="f sm"><var>W</var><sub>net</sub> = <var>W</var><sub>üst</sub> − <var>W</var><sub>alt</sub></span></li>
+</ul>
+<h3>Kuvvet düzgün değişiyorsa</h3>
+<p>Kuvvet doğrusal olarak artıyor ya da azalıyorsa ortalama kuvveti kullan. Bu, yamuğun ya da üçgenin alanını hesaplamakla aynı şeydir.</p>
+<div class="f sm"><var>F</var><sub>ort</sub> = (<var>F</var><sub>ilk</sub> + <var>F</var><sub>son</sub>) / 2   →   <var>W</var> = <var>F</var><sub>ort</sub> · Δ<var>x</var></div>
+<h3>Grafikten hareketi yorumla</h3>
+<p>Net kuvvet hareket yönündeyse (eksenin üstü) cisim hızlanır. Zıt yöndeyse (eksenin altı) yavaşlar. Net kuvvet sıfırsa hızı değişmez.</p>
+<div class="note"><b>Dikkat:</b> Cisim başlangıçta duruyorsa toplam iş hiçbir noktada negatif olamaz. Negatif olursa cisim daha önce durmuş demektir. Simülasyon bu durumda seni uyarır.</div>
+</div>
+<div class="sim">
+<h3>Grafiği kendin çiz</h3>
+<p class="k">Grafiğin üzerinde sürükle ya da aşağıdaki tablodan değer yaz. Alanlar ve net iş anında hesaplanır.</p>
+<div class="row" id="s2pre"></div>
+<svg id="s2svg" viewBox="0 0 520 300" aria-label="Kuvvet–yer değiştirme grafiği düzenleyici"></svg>
+<div class="row"><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="s2slope" style="width:22px;height:22px;accent-color:var(--acc)"> Eğimli çizgi (bölümün iki ucunu ayrı sürükle)</label></div>
+<div class="read"><div><small>Pozitif iş (üst)</small><b id="r2p" class="pos"></b></div><div><small>Negatif iş (alt)</small><b id="r2n" class="neg"></b></div><div><small>Net iş</small><b id="r2w" class="acc"></b></div></div>
+<p class="k" id="r2warn"></p>
+<div class="scroll"><table id="s2tab" style="border-collapse:collapse;width:100%;font-size:15px;margin-top:8px"></table></div>
+</div>
+</div>
+<details class="ex"><summary>Örnek · Hokey diski (ders kitabı)</summary>
+<p>Bir oyuncu diski 40 N’luk sabit kuvvetle 18 m sürüklüyor. Ardından rakip, hareket yönüne zıt 10 N’luk kuvveti disk 22 m daha ilerleyene kadar uyguluyor. Sürtünme yok. Disk üzerinde yapılan net iş kaç J’dür?</p>
+<ol><li>Üstteki dikdörtgen: <var>W</var><sub>1</sub> = 40 · 18 = 720 J (pozitif).</li><li>Alttaki dikdörtgen: <var>W</var><sub>2</sub> = −10 · 22 = −220 J (negatif).</li><li><var>W</var><sub>net</sub> = 720 − 220 = <b>500 J</b>. Sonuç pozitif olduğu için diskin enerjisi başlangıca göre artmıştır.</li></ol>
+<p class="k">Simülasyondaki “Hokey diski” hazır grafiği bu soruyu gösterir.</p>
+</details>
+<details class="ex"><summary>Örnek · Düzgün artan kuvvet</summary>
+<p>Bir işçi yerdeki koliye uyguladığı yatay kuvveti 0’dan 50 N’a düzgün biçimde artırarak koliyi 10 m ilerletiyor. Yapılan iş kaç J’dür?</p>
+<ol><li><var>F</var><sub>ort</sub> = (0 + 50) / 2 = 25 N.</li><li><var>W</var> = 25 · 10 = <b>250 J</b>. Aynı sonuç üçgenin alanından da çıkar: 50 · 10 / 2 = 250 J.</li></ol>
+</details>
+<h3>Kontrol soruları</h3>
+<div id="chk-grafik"></div>
+</div></section>
+<section class="view" id="v-enerji"><div class="wrap band">
+<h2>3 · İş ve enerji arasındaki ilişki</h2>
+<div class="two">
+<div>
+<p class="lead">Enerji, iş yapabilme yeteneğidir. Bir cisim üzerinde iş yapmak, ona enerji aktarmak ya da ondan enerji almak demektir.</p>
+<div class="f"><var>W</var><sub>net</sub> = Δ<var>E</var> = <var>E</var><sub>son</sub> − <var>E</var><sub>ilk</sub></div>
+<p>Net kuvvetin yaptığı iş, cismin enerjisindeki değişime eşittir. Ders kitabı buna <b>iş–kinetik enerji teoremi</b> diyor. Enerjinin birimi de joule’dür.</p>
+<ul>
+<li><b class="pos">Net iş pozitif:</b> cisme enerji aktarılır, cisim hızlanır.</li>
+<li><b class="neg">Net iş negatif:</b> cisim enerji kaybeder, yavaşlar.</li>
+<li><b>Net iş sıfır:</b> enerji değişmez. Sabit hızla giden cisim üzerinde net iş yapılmaz.</li>
+</ul>
+<h3>Sürtünme enerjiyi nereye götürür?</h3>
+<p>Sürtünme kuvveti harekete zıt olduğu için negatif iş yapar. Kaybolan enerji yok olmaz, ısıya dönüşür: yüzeyler ve cisim ısınır.</p>
+<h3>Bir cismi yukarı kaldırmak</h3>
+<p>Bir cismi sabit hızla yükseltmek için ağırlığı kadar, yani <var>m</var>·<var>g</var> büyüklüğünde bir kuvvet gerekir. <var>h</var> kadar yükseltince yapılan iş, cismin konumundan dolayı kazandığı enerjiye eşittir.</p>
+<div class="f sm"><var>W</var> = <var>m</var> · <var>g</var> · <var>h</var>     (<var>g</var> = 10 m/s² alınır)</div>
+<p>Sürtünme yoksa yük ister merdivenden, ister rampadan, ister iple çıkarılsın, aynı yüksekliğe çıkan yük aynı enerjiyi kazanır. Rampa işi azaltmaz, gereken kuvveti azaltır ama yolu uzatır.</p>
+</div>
+<div>
+<div class="sim">
+<h3>İt, sürtünmeyi gör</h3>
+<p class="k">Antrenör, havuz kenarındaki malzeme kasasını itiyor. Kasa sağa doğru hareket ediyor.</p>
+<svg id="s3svg" viewBox="0 0 520 150" aria-label="İtilen kasa ve kuvvetler"></svg>
+<div class="ctl"><label for="s3F">İtme kuvveti F</label><input type="range" id="s3F" min="0" max="60" step="2" value="14"><output id="o3F"></output></div>
+<div class="ctl"><label for="s3f">Sürtünme f</label><input type="range" id="s3f" min="0" max="40" step="2" value="6"><output id="o3f"></output></div>
+<div class="ctl"><label for="s3d">Yer değiştirme Δx</label><input type="range" id="s3d" min="1" max="10" step="1" value="2"><output id="o3d"></output></div>
+<div class="read"><div><small>İtmenin işi W_F</small><b id="r3a" class="pos"></b></div><div><small>Sürtünmenin işi W_s</small><b id="r3b" class="neg"></b></div><div><small>Net iş = ΔE</small><b id="r3c" class="acc"></b></div></div>
+<div id="s3flow" style="margin-top:14px"></div>
+</div>
+<div class="sim" style="margin-top:16px">
+<h3>Rampa mı, düz kaldırmak mı?</h3>
+<svg id="s3bsvg" viewBox="0 0 520 200" aria-label="Rampa ile düşey kaldırma karşılaştırması"></svg>
+<div class="ctl"><label for="s3m">Kütle m</label><input type="range" id="s3m" min="5" max="60" step="5" value="20"><output id="o3m"></output></div>
+<div class="ctl"><label for="s3h">Yükseklik h</label><input type="range" id="s3h" min="1" max="5" step="0.5" value="2"><output id="o3h"></output></div>
+<div class="ctl"><label for="s3L">Rampa boyu L</label><input type="range" id="s3L" min="2" max="12" step="1" value="8"><output id="o3L"></output></div>
+<div id="s3bout"></div>
+</div>
+</div>
+</div>
+<details class="ex"><summary>Örnek · Sürtünmeli yüzeyde koli</summary>
+<p>Arda, 2 kg’lık koliyi yatay 14 N’luk kuvvetle itiyor. Koliye 6 N’luk sürtünme kuvveti etki ediyor ve koli 2 m yer değiştiriyor. a) Arda’nın kuvvetinin işi b) sürtünmenin işi c) net iş kaç J’dür?</p>
+<ol><li>a) <var>W</var><sub>F</sub> = 14 · 2 = 28 J</li><li>b) <var>W</var><sub>s</sub> = −6 · 2 = −12 J</li><li>c) <var>W</var><sub>net</sub> = (14 − 6) · 2 = <b>16 J</b>. Koli 16 J enerji kazanır, 12 J ise ısıya dönüşür.</li></ol>
+<p class="k">“İt, sürtünmeyi gör” simülasyonu bu örnekle açılıyor.</p>
+</details>
+<h3>Kontrol soruları</h3>
+<div id="chk-enerji"></div>
+</div></section>
+
+<style>
+#bill table{border-collapse:collapse;width:100%;font-size:15px}
+#bill th{font-size:13px;color:var(--mut);font-weight:500;text-align:left;padding:4px 6px}
+#bill td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:middle}
+#bill input.n{width:5.5em}#bill input.nm{width:12em}
+.hb{height:10px;border-radius:6px;background:var(--acc);min-width:2px}
+@media(max-width:600px){#bill table{font-size:13px}#bill thead{display:none}#bill tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}#bill td{border:0;padding:0}#bill td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut)}#bill td:first-child{grid-column:1/-1}}
+</style>
+<section class="view" id="v-guc"><div class="wrap band">
+<h2>4 · Güç: işin ne kadar hızlı yapıldığı</h2>
+<div class="two">
+<div>
+<p class="lead">İki kişi aynı işi yapabilir. Daha kısa sürede yapan daha güçlüdür. Güç, birim zamanda yapılan iş ya da aktarılan enerjidir.</p>
+<div class="f"><var>P</var> = <var>W</var> / <var>t</var> = Δ<var>E</var> / <var>t</var></div>
+<ul>
+<li>Birimi joule/saniye, yani <b>watt (W)</b>. 1000 W = 1 kW.</li>
+<li>Eski birim <b>beygir gücü</b>: 1 BG ≈ 746 W. James Watt bu birimi buhar makinelerinin gücünü anlatmak için kullandı.</li>
+<li>Güç skalerdir ve <var>P</var> ile gösterilir.</li>
+</ul>
+<div class="note"><b>Karıştırma:</b> Watt güç birimidir. Formülde iş için kullanılan <var>W</var> harfi ise başka bir şeydir. Günlük dilde “güçlü kişi” kuvvetli kişi demektir. Fizikte güç, işin hızıdır.</div>
+<h3>Elektrik faturası: kilowattsaat</h3>
+<p>Güç ile süre çarpılınca enerji bulunur: <var>E</var> = <var>P</var> · <var>t</var>. Güç kW, süre saat cinsinden alınırsa sonuç <b>kWh</b> olur. kWh bir <b>enerji</b> birimidir, güç birimi değildir. 1 kWh = 3 600 000 J.</p>
+<div class="f sm">Fatura = Güç (kW) × süre (h) × 1 kWh fiyatı</div>
+</div>
+<div class="sim">
+<h3>Atlama kulesine tırmanma yarışı</h3>
+<p class="k">İki atlayıcı aynı anda merdivene başlıyor. Yapılan işi ve gücü karşılaştır.</p>
+<svg id="s4svg" viewBox="0 0 520 300" aria-label="İki atlayıcının kuleye tırmanma yarışı"></svg>
+<div class="row"><label for="s4h">Platform</label><select class="n" id="s4h"><option value="3">3 m</option><option value="5">5 m</option><option value="7.5">7,5 m</option><option value="10" selected>10 m</option></select><button class="btn pri" id="s4go">Yarışı başlat</button></div>
+<div class="ctl"><label for="s4m1">Ece’nin kütlesi</label><input type="range" id="s4m1" min="40" max="90" step="5" value="60"><output id="o4m1"></output></div>
+<div class="ctl"><label for="s4t1">Ece’nin süresi</label><input type="range" id="s4t1" min="5" max="40" step="1" value="15"><output id="o4t1"></output></div>
+<div class="ctl"><label for="s4m2">Can’ın kütlesi</label><input type="range" id="s4m2" min="40" max="90" step="5" value="60"><output id="o4m2"></output></div>
+<div class="ctl"><label for="s4t2">Can’ın süresi</label><input type="range" id="s4t2" min="5" max="40" step="1" value="25"><output id="o4t2"></output></div>
+<div id="s4out"></div>
+</div>
+</div>
+<div class="sim" id="bill" style="margin-top:22px">
+<h3>Evdeki aletlerin aylık enerjisi ve faturası</h3>
+<p class="k">Örnek değerler. Kendi evindeki aletlerin etiketlerine bakıp güçleri değiştirebilirsin. 1,5 TL/kWh, ders kitabının kullandığı varsayımdır. Gerçek fiyat farklıdır.</p>
+<div class="row"><label for="bdays">Gün sayısı</label><input class="n" id="bdays" type="number" min="1" max="31" value="30"><label for="bprice">1 kWh fiyatı (TL)</label><input class="n" id="bprice" type="text" inputmode="decimal" value="1,5"><button class="btn" id="badd">Alet ekle</button><button class="btn" id="breset">Örneğe dön</button></div>
+<div class="scroll"><table><thead><tr><th>Alet</th><th>Güç (W)</th><th>Saat/gün</th><th>kWh/ay</th><th>TL/ay</th><th style="width:22%">Pay</th><th></th></tr></thead><tbody id="btb"></tbody></table></div>
+<div class="read" id="bsum"></div>
+</div>
+<details class="ex"><summary>Örnek · Forklift</summary>
+<p>5 tonluk bir yükü 3 m yüksekliğe 20 s’de kaldıran bir forkliftin gücü kaç kW’tır? (<var>g</var> = 10 m/s², sürtünme yok)</p>
+<ol><li><var>m</var> = 5 t = 5000 kg. <var>W</var> = <var>m</var>·<var>g</var>·<var>h</var> = 5000 · 10 · 3 = 150 000 J</li><li><var>P</var> = <var>W</var> / <var>t</var> = 150 000 / 20 = 7500 W = <b>7,5 kW</b></li></ol>
+</details>
+<details class="ex"><summary>Örnek · Araç ruhsatındaki motor gücü</summary>
+<p>Ruhsatta motor gücü 62,5 kW yazıyor. Motor 1 s’de kaç J enerji harcar?</p>
+<ol><li><var>W</var> = <var>P</var> · <var>t</var> = 62,5 · 1000 · 1 = <b>62 500 J</b></li></ol>
+</details>
+<h3>Kontrol soruları</h3>
+<div id="chk-guc"></div>
+</div></section>
+
+<style>
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:18px 0}
+.fc{background:var(--card);border-radius:16px;padding:16px 18px}
+.fc h4{margin:0 0 6px;font-size:19px;display:flex;align-items:center;gap:10px}
+.fc h4 i{width:14px;height:14px;border-radius:50%;flex:none}
+.fc p{margin:6px 0;font-size:15.5px}
+.fc .ex2{font-size:14.5px;color:var(--mut)}
+.chain{display:flex;flex-wrap:wrap;align-items:end;gap:8px 6px;margin:12px 0}
+.chain .sl{display:flex;flex-direction:column;gap:4px}
+.chain .sl span{font-size:13px;color:var(--mut)}
+.chain .ar{font-size:22px;color:var(--mut);padding-bottom:8px}
+.chain select.ok{border-color:var(--pos);background:color-mix(in srgb,var(--pos) 14%,var(--bg))}
+.chain select.no{border-color:var(--neg);background:color-mix(in srgb,var(--neg) 12%,var(--bg))}
+</style>
+<section class="view" id="v-bicimler"><div class="wrap band">
+<h2>5 · Enerji biçimleri</h2>
+<p class="lead">Enerji farklı biçimlerde bulunur ve bir biçimden diğerine dönüşebilir. Saç kurutma makinesi elektrik enerjisini ısıya ve mekanik enerjiye çevirir. Kahvaltındaki kimyasal enerji, kulaçlarında hareket enerjisine dönüşür.</p>
+<div class="forms" id="forms"></div>
+<div class="two">
+<div>
+<h3>Ortak özellikleri</h3>
+<ul>
+<li>Oluşmaları için bir <b>kaynağa</b> ihtiyaç vardır.</li>
+<li>Hepsinin <b>çevreye etkisi</b> vardır.</li>
+<li>Birimleri <b>joule</b>’dür.</li>
+<li>Birbirlerine <b>dönüşebilirler</b>.</li>
+<li>Dönüşüm sırasında <b>kayıp</b> olur. Kayıp çoğunlukla ısıdır, bazen de sestir.</li>
+</ul>
+<h3>Farklılıkları</h3>
+<p>Nasıl taşındıkları ve depolandıkları, kaynakları ve kullanım alanları farklıdır. Elektrik iletken tellerle taşınır. Ses maddesel ortam ister. Işık boşlukta da yayılır. Kimyasal enerji pilde depolanabilir.</p>
+<div class="note"><b>Enerji yok olmaz:</b> Dönüşümde bir biçim azalırken başka bir biçim artar. “Kayıp” dediğimiz enerji de çoğunlukla işimize yaramayan ısıdır.</div>
+</div>
+<div class="sim" id="chainbox">
+<h3>Dönüşüm zincirini kur</h3>
+<p class="k">Bir durum seç, her kutuya doğru enerji biçimini yerleştir, sonra kontrol et.</p>
+<div class="row"><label for="chsel" class="k">Durum</label><select class="n" id="chsel"></select></div>
+<p id="chdesc"></p>
+<div class="chain" id="chain"></div>
+<div class="row"><button class="btn pri" id="chok">Kontrol et</button><button class="btn" id="chnext">Sonraki durum</button></div>
+<p id="chfb"></p>
+</div>
+</div>
+<h3>Kontrol soruları</h3>
+<div id="chk-bicim"></div>
+</div></section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:14px 0}
+.score div{background:var(--card);border-radius:14px;padding:12px 14px}
+.score small{display:block;font-size:13.5px;color:var(--mut)}
+.score b{font-size:20px}
+</style>
+<section class="view" id="v-alistirma"><div class="wrap band">
+<h2>Alıştırma bankası</h2>
+<p class="lead">Hesap sorularındaki sayılar her seferinde değişir. Sınırsız soru çözebilirsin. Her sorunun adım adım çözümü var. Konu bazında başarın aşağıda tutulur.</p>
+<div class="chips" id="ptopics"></div>
+<div class="score" id="pscore"></div>
+<div class="row"><button class="btn" id="pweak">En zayıf konudan soru getir</button><button class="btn" id="preset">Puanları sıfırla</button></div>
+<div id="pcard"></div>
+</div></section>
+
+<style>
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:14px 0}
+.res div{background:var(--card);border-radius:14px;padding:12px 14px}
+.res b{display:block;font-size:30px}
+.open .ma{display:none;background:var(--card);border-radius:12px;padding:12px 16px;margin-top:10px}
+.open.rev .ma{display:block}
+</style>
+<section class="view" id="v-deneme"><div class="wrap band">
+<h2>Deneme sınavı</h2>
+<p class="lead">10 test sorusu ve 2 açık uçlu soru. Sorular her denemede yeniden seçilir. Bitirene kadar doğru cevaplar gösterilmez.</p>
+<p>Okul sınavındaki gibi, hesap makinesi kullanmadan ve 30 dakika içinde çözmeye çalış. Açık uçlu soruları önce kâğıda yaz, sonra örnek cevapla karşılaştırıp kendini puanla.</p>
+<div class="row"><button class="btn pri" id="exnew">Yeni deneme başlat</button><span class="k" id="exbest"></span></div>
+<div id="exam"></div>
+</div></section>
+
+<style>
+.sum{border-collapse:collapse;width:100%;font-size:15.5px}
+.sum th,.sum td{border-top:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+.sum thead th{border-top:0;color:var(--mut);font-weight:500;font-size:14px}
+</style>
+<section class="view" id="v-ozet"><div class="wrap band">
+<h2>Özet ve sık yapılan hatalar</h2>
+<div class="scroll"><table class="sum stack"><thead><tr><th></th><th>İş</th><th>Enerji</th><th>Güç</th></tr></thead><tbody>
+<tr><th>Tanım</th><td>Kuvvetin, cismi kendi doğrultusunda yer değiştirmesi</td><td>İş yapabilme yeteneği</td><td>Birim zamanda yapılan iş ya da aktarılan enerji</td></tr>
+<tr><th>Sembol</th><td>W</td><td>E</td><td>P</td></tr>
+<tr><th>Birim</th><td>joule (J) = N·m</td><td>joule (J), kWh</td><td>watt (W) = J/s, kW, BG</td></tr>
+<tr><th>Matematiksel model</th><td>W = F·Δx · W = F·cos α·Δx · W = alan (F–x)</td><td>W<sub>net</sub> = ΔE · kaldırmada W = m·g·h</td><td>P = W/t · E = P·t</td></tr>
+<tr><th>Skaler mi?</th><td>Evet</td><td>Evet</td><td>Evet</td></tr>
+</tbody></table></div>
+<div class="two" style="margin-top:20px">
+<div>
+<h3>Sık yapılan hatalar</h3>
+<ul>
+<li>Açılı kuvvette <var>F</var>·Δ<var>x</var> yazmak. Doğrusu <var>F</var>·cos α·Δ<var>x</var>: yalnızca hareket doğrultusundaki bileşen iş yapar.</li>
+<li>Yük taşıyarak yatay yürümeyi iş saymak. Taşıma kuvveti düşey, yer değiştirme yataydır, bu yüzden iş sıfırdır.</li>
+<li>F–x grafiğinde eksenin altındaki alanı toplamak. Alttaki alan çıkarılır.</li>
+<li>kWh’i güç birimi sanmak. kWh enerji birimidir.</li>
+<li>Güç hesaplarında dakikayı saniyeye, tonu kilograma, W’ı kW’a çevirmeyi unutmak.</li>
+<li>“Sabit hızla giden cisme kuvvet etki etmiyor” demek. Kuvvetler etki edebilir. Doğrusu, net kuvvet ve net iş sıfırdır.</li>
+<li>Rampanın işi azalttığını düşünmek. Rampa kuvveti azaltır, iş aynı kalır (sürtünme yoksa).</li>
+</ul>
+</div>
+<div>
+<h3>Enerji biçimleri bir bakışta</h3>
+<ul>
+<li><b>Mekanik:</b> hareket (kinetik) ve konum (potansiyel) enerjilerinin toplamı</li>
+<li><b>Kimyasal:</b> kimyasal bağlarda depolanır (pil, akü, besin, yakıt)</li>
+<li><b>Nükleer:</b> atom çekirdeğinden (Güneş’te birleşme, santralde bölünme)</li>
+<li><b>Isı:</b> sıcaklık farkı nedeniyle aktarılan enerji</li>
+<li><b>Işık:</b> dalga hâlinde yayılır, boşlukta da yayılabilir</li>
+<li><b>Ses:</b> titreşimle oluşur, maddesel ortam ister, boşlukta yayılmaz</li>
+<li><b>Elektrik:</b> yüklerin hareketiyle oluşur, en çok kullanılan biçimdir ve ikincil bir enerjidir</li>
+</ul>
+</div>
+</div>
+</div></section>
+</main>
+<footer class="wrap" style="padding-bottom:40px;color:var(--mut);font-size:14px">Kaynak: MEB 10. sınıf Fizik ders kitabı, 2. ünite (2.1 ve 2.2) ve MEBİ TYT Konu Özetleri Fizik. Anlatımlar ve sorular bu kaynaklardan uyarlanarak yeniden yazılmıştır. İlerlemen yalnızca bu tarayıcıda saklanır.</footer>
+<style>
+.q{border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0;background:var(--bg)}
+.q .qh{display:flex;gap:10px;align-items:baseline;font-size:13.5px;color:var(--mut)}
+.q .qh b{color:var(--ink);font-size:17px}
+.q .qt{margin:6px 0 10px;font-size:17px}
+.q .qg{margin:6px 0 10px;color:var(--ink)}
+.opts{display:grid;gap:8px}
+.opt{display:block;width:100%;text-align:left;min-height:44px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--aqua)}
+.opt.sel{border-color:var(--fx);background:color-mix(in srgb,var(--fx) 12%,var(--bg))}
+.opt.ok,.btn.okb{border-color:var(--pos);background:color-mix(in srgb,var(--pos) 16%,var(--bg))}
+.opt.no,.btn.nob{border-color:var(--neg);background:color-mix(in srgb,var(--neg) 14%,var(--bg))}
+.opt:disabled{cursor:default;color:var(--ink)}
+.ans.ok{border-color:var(--pos)}.ans.no{border-color:var(--neg)}
+.fb{margin:8px 0 0;min-height:1.2em}.fb.ok{color:var(--pos)}.fb.no{color:var(--neg)}.fb b{color:inherit}
+.sol{background:var(--card);border-radius:12px;padding:10px 16px;margin-top:8px}
+.sol ol{margin:6px 0;padding-left:1.3em}
+.btn:disabled{opacity:.75;cursor:default}
+</style>
+<script>{
+// ---------- yardımcılar ----------
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NF={};
+function fmt(v,d=2){if(!isFinite(v))return '–';if(Math.abs(v)<1e-9)v=0;return (NF[d]||(NF[d]=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:d}))).format(v);}
+function sg(v,d=2){return (v>0?'+':v<0?'−':'')+fmt(Math.abs(v),d);}
+function parseNum(s){s=String(s).trim().replace(/\s/g,'').replace(/[−–]/g,'-');if(!s)return NaN;
+ let m=s.match(/^(-?\d+(?:[.,]\d+)?)\/(\d+(?:[.,]\d+)?)$/);if(m)return parseNum(m[1])/parseNum(m[2]);
+ if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');
+ s=s.replace(',','.');if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return NaN;return parseFloat(s);}
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const g=10;
+const TOP={t1:'İş ve açılı kuvvet',t2:'F–x grafiği',t3:'İş–enerji ve sürtünme',t4:'Güç ve kWh',t5:'Enerji biçimleri'};
+const COS={37:0.8,53:0.6,60:0.5},SIN={37:0.6,53:0.8};
+const n=(v,u,d=2)=>fmt(v,d)+(u?' '+u:'');
+
+// ---------- F–x grafiği çizimi (statik ve düzenleyici ortak) ----------
+function niceMax(v){for(const c of [5,10,20,30,40,50,60,80,100,120,150,200,300,500,1000])if(c>=v*1.12)return c;return Math.ceil(v*1.2);}
+function pieces(s){const [x0,x1,f0,f1]=s;if(f0*f1<0){const xz=x0+(x1-x0)*f0/(f0-f1);return [[x0,xz,f0,0],[xz,x1,0,f1]];}return [s];}
+const area=p=>(p[2]+p[3])/2*(p[1]-p[0]);
+function fxInner(segs,o){
+ const W=o.W,H=o.H,L=54,R=22,T=22,B=38,[lo,hi]=o.range,xm=segs[segs.length-1][1];
+ const X=x=>L+x/xm*(W-L-R),Y=f=>T+(hi-f)/(hi-lo)*(H-T-B);
+ let s='';
+ const fv=[...new Set(segs.flatMap(q=>[q[2],q[3]]).filter(v=>v!==0))];
+ for(const v of fv)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${L-7}" y="${Y(v)+5}" text-anchor="end" font-size="14" fill="currentColor">${fmt(v)}</text>`;
+ const xs=[...new Set(segs.flatMap(q=>[q[0],q[1]]))];
+ for(const v of xs){if(v>0)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-B}" stroke="var(--line)" stroke-dasharray="4 4"/>`;s+=`<text x="${X(v)}" y="${H-B+22}" text-anchor="middle" font-size="14" fill="currentColor">${fmt(v)}</text>`;}
+ for(const q of segs)for(const p of pieces(q)){const a=area(p);if(Math.abs(a)<1e-9)continue;
+  s+=`<polygon points="${X(p[0])},${Y(0)} ${X(p[0])},${Y(p[2])} ${X(p[1])},${Y(p[3])} ${X(p[1])},${Y(0)}" style="fill:var(${a>0?'--pos':'--neg'});opacity:.24"/>`;
+  if(o.labels&&X(p[1])-X(p[0])>44){const yc=(Y(0)+Y((p[2]+p[3])/2))/2;s+=`<text x="${(X(p[0])+X(p[1]))/2}" y="${yc+5}" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(${a>0?'--pos':'--neg'})">${sg(a,1)} J</text>`;}}
+ s+=`<line x1="${L}" y1="${Y(0)}" x2="${W-R+8}" y2="${Y(0)}" stroke="currentColor" stroke-width="1.6"/><line x1="${L}" y1="${T-10}" x2="${L}" y2="${H-B}" stroke="currentColor" stroke-width="1.6"/>`;
+ s+=`<text x="${L-7}" y="${Y(0)+5}" text-anchor="end" font-size="14" fill="currentColor">0</text><text x="${L+6}" y="${T-6}" font-size="14" fill="currentColor">F (N)</text><text x="${W-R+6}" y="${Y(0)-8}" text-anchor="end" font-size="14" fill="currentColor">x (m)</text>`;
+ let path='';segs.forEach((q,i)=>{if(i>0&&segs[i-1][3]!==q[2])s+=`<line x1="${X(q[0])}" x2="${X(q[0])}" y1="${Y(segs[i-1][3])}" y2="${Y(q[2])}" style="stroke:var(--acc)" stroke-width="1.6" stroke-dasharray="3 4"/>`;path+=`M${X(q[0])} ${Y(q[2])}L${X(q[1])} ${Y(q[3])}`;});
+ s+=`<path d="${path}" fill="none" style="stroke:var(--acc)" stroke-width="3.5" stroke-linecap="round"/>`;
+ if(o.handles)segs.forEach((q,i)=>{s+=`<circle cx="${X(q[0])+5}" cy="${Y(q[2])}" r="7" style="fill:var(--bg);stroke:var(--acc)" stroke-width="2.5"/><circle cx="${X(q[1])-5}" cy="${Y(q[3])}" r="7" style="fill:var(--bg);stroke:var(--acc)" stroke-width="2.5"/>`;});
+ return {s,X,Y,L,R,T,B,xm};
+}
+function fxStatic(segs){const fs=segs.flatMap(q=>[q[2],q[3]]),mn=Math.min(0,...fs),mx=Math.max(0,...fs);
+ let lo=mn<0?-niceMax(-mn):0,hi=mx>0?niceMax(mx):0;if(hi===0)hi=Math.abs(lo)*0.3;if(lo===0)lo=-hi*0.08;
+ return `<svg viewBox="0 0 460 230" role="img" aria-label="Kuvvet–yer değiştirme grafiği" style="max-width:460px;width:100%;height:auto">${fxInner(segs,{W:460,H:230,range:[lo,hi]}).s}</svg>`;}
+
+// ---------- sabit soru havuzları ----------
+const mc=(t,id,q,opts,sol)=>({t,id,type:'mc',q,opts,a:0,sol});
+const POOL={
+t1:[
+ mc('t1','p1a','Bir kuvvet, cismin hareket yönüne dik olarak uygulanıyor. Bu kuvvetin yaptığı iş için ne söylenebilir?',['Sıfırdır','Pozitiftir','Negatiftir','Kuvvetin büyüklüğüne eşittir'],['Dik kuvvetin hareket doğrultusunda bileşeni yoktur (cos 90° = 0).','W = F · cos 90° · Δx = 0']),
+ mc('t1','p1b','Aşağıdakilerin hangisinde fiziksel anlamda iş yapılmaz?',['Bir öğrencinin duvarı var gücüyle itmesi','Bir sporcunun halteri yerden kaldırması','Bir antrenörün kızağı çekerek ilerletmesi','Bir vincin yükü yukarı çekmesi'],['Duvar yer değiştirmez (Δx = 0).','Yer değiştirme olmadığı için kuvvet ne kadar büyük olursa olsun iş sıfırdır.']),
+ mc('t1','p1c','Hareket eden bir cisme, hareket yönüne zıt bir kuvvet uygulanıyor. Bu kuvvetin yaptığı iş ve cismin hareketi için hangisi doğrudur?',['İş negatiftir, cisim yavaşlar','İş pozitiftir, cisim hızlanır','İş sıfırdır, hız değişmez','İş negatiftir, cisim hızlanır'],['Kuvvet ile yer değiştirme zıt yönlü olduğundan W = −F · Δx.','Negatif iş cismin enerjisini azaltır, cisim yavaşlar.']),
+ mc('t1','p1d','İşin SI birimi aşağıdakilerden hangisidir?',['joule (N·m)','watt (J/s)','newton (kg·m/s²)','N/m'],['W = F · Δx olduğundan birim N · m’dir.','1 N · m = 1 joule (J).']),
+ mc('t1','p1e','Bir öğrenci sırt çantasını düz yolda sabit hızla taşıyor. Çantayı tutan yukarı yönlü kuvvetin çanta üzerinde yaptığı iş nedir?',['Sıfır','Pozitif','Negatif','Çantanın ağırlığı × yol'],['Taşıma kuvveti düşey, yer değiştirme yataydır, ikisi birbirine diktir.','Bu yüzden taşıma kuvvetinin yaptığı iş sıfırdır. Öğrencinin yorulması fizikteki iş anlamına gelmez.']),
+ mc('t1','p1f','Yatayla α açısı yapan F kuvveti, cismi yatayda Δx kadar yer değiştiriyor. İşi veren ifade hangisidir?',['F · cos α · Δx','F · sin α · Δx','F · Δx','F · Δx / cos α'],['Yalnızca yer değiştirme doğrultusundaki bileşen iş yapar: Fₓ = F · cos α.','W = F · cos α · Δx']),
+],
+t2:[
+ mc('t2','p2a','F–x grafiğinde, grafik ile yatay eksen arasında kalan alan neyi verir?',['Yapılan işi','Cismin hızını','Gücü','Kuvvetin büyüklüğünü'],['F · Δx çarpımı, grafikte bir alana karşılık gelir.','Bu alan yapılan iştir. Eksenin altındaki alan negatif iştir.']),
+ mc('t2','p2b','Hareket eden bir cisim için F–x grafiğinin yatay eksenin altında kalan kısmı neyi gösterir?',['Negatif iş yapıldığını, cismin yavaşladığını','Pozitif iş yapıldığını, cismin hızlandığını','Cismin durduğunu','Kuvvetin sıfır olduğunu'],['Eksenin altı, kuvvetin harekete zıt olduğunu gösterir.','Zıt kuvvet negatif iş yapar ve cisim yavaşlar.']),
+ mc('t2','p2c','Bir cisme uygulanan kuvvet Δx boyunca 0’dan F’ye düzgün biçimde artıyor. Yapılan iş nedir?',['F · Δx / 2','F · Δx','2 · F · Δx','F / Δx'],['Kuvvet düzgün değiştiği için ortalama kuvvet (0 + F)/2 = F/2 olur.','W = (F/2) · Δx. Bu, üçgenin alanıdır.']),
+ mc('t2','p2d','F–x grafiği yatay eksene paralel bir doğru ise hangisi doğrudur?',['Kuvvet sabittir','Kuvvet düzgün artmaktadır','Yapılan iş sıfırdır','Cisim durmaktadır'],['Grafikteki F değeri x ile değişmiyor.','Bu, kuvvetin sabit olduğunu gösterir. İş, dikdörtgenin alanıdır.']),
+ mc('t2','p2e','Bir cismin F–x grafiğinde eksenin üstündeki alan 300 J, altındaki alan 120 J’dür. Cismin enerjisi nasıl değişmiştir?',['180 J artmıştır','420 J artmıştır','180 J azalmıştır','Değişmemiştir'],['Net iş = 300 − 120 = 180 J.','Net iş pozitif olduğundan cismin enerjisi 180 J artmıştır.']),
+],
+t3:[
+ mc('t3','p3a','Sabit hızla hareket eden bir cisim üzerinde yapılan net iş için ne söylenebilir?',['Sıfırdır','Pozitiftir','Negatiftir','Cismin kütlesine bağlıdır'],['Hız sabitse cismin enerjisi değişmez (ΔE = 0).','W_net = ΔE = 0. Cisme kuvvetler etki edebilir, ama net kuvvet ve net iş sıfırdır.']),
+ mc('t3','p3b','Sürtünme kuvvetinin yaptığı iş ile ilgili hangisi doğrudur?',['Genellikle negatiftir, enerjinin bir kısmı ısıya dönüşür','Her zaman pozitiftir','Her zaman sıfırdır','Cismin enerjisini artırır'],['Sürtünme çoğunlukla harekete zıt yönlüdür, bu yüzden negatif iş yapar.','Kaybedilen mekanik enerji yok olmaz, ısıya dönüşür.']),
+ mc('t3','p3c','Aynı yük, sürtünmesiz bir rampayla ve doğrudan düşey olarak aynı yüksekliğe sabit hızla çıkarılıyor. Hangisi doğrudur?',['İş aynıdır, rampada gereken kuvvet daha küçüktür','Rampada yapılan iş daha küçüktür','Düşey kaldırmada yapılan iş daha küçüktür','Rampada hem kuvvet hem iş daha büyüktür'],['Yük iki durumda da m·g·h kadar enerji kazanır, bu yüzden iş eşittir.','Rampa yolu uzatır, gereken kuvveti aynı oranda azaltır.']),
+ mc('t3','p3d','Enerjinin tanımı aşağıdakilerden hangisidir?',['İş yapabilme yeteneği','Birim zamanda yapılan iş','Kuvvet ile zamanın çarpımı','Cismin kütlesi'],['Ders kitabındaki tanım: Enerji, iş yapabilme yeteneğidir.','Birim zamanda yapılan iş ise güçtür.']),
+ mc('t3','p3e','Bir cisim üzerinde yapılan net iş pozitif ise hangisi kesinlikle doğrudur?',['Cismin enerjisi artmıştır','Cisim yükselmiştir','Cisme sürtünme etki etmemiştir','Cismin kütlesi artmıştır'],['W_net = ΔE.','Pozitif net iş, enerjinin arttığını gösterir. Diğer seçenekler kesin değildir.']),
+],
+t4:[
+ mc('t4','p4a','kWh (kilowattsaat) hangi büyüklüğün birimidir?',['Enerji','Güç','Kuvvet','Zaman'],['kW (güç) × h (zaman) = enerji.','1 kWh = 1000 W · 3600 s = 3 600 000 J.']),
+ mc('t4','p4b','Kütleleri eşit Kerem ile İrem aynı merdiveni çıkıyor. Kerem yarışı daha kısa sürede bitiriyor. Hangisi doğrudur?',['İşleri eşittir, Kerem’in gücü daha büyüktür','Kerem’in işi daha büyüktür','İrem’in gücü daha büyüktür','İşleri ve güçleri eşittir'],['Aynı kütle ve aynı yükseklik: W = m·g·h eşit.','P = W/t. Süresi kısa olan Kerem’in gücü daha büyüktür.']),
+ mc('t4','p4c','Gücün SI birimi hangisidir?',['watt (J/s)','joule (N·m)','kWh','newton'],['P = W / t → J / s.','1 J/s = 1 watt (W).']),
+ mc('t4','p4d','1 beygir gücü (BG) yaklaşık kaç watttır?',['746 W','100 W','1000 W','75 W'],['James Watt’ın hesabına göre 1 BG ≈ 746 W’tır.']),
+ mc('t4','p4e','Bir AVM’de özdeş yükleri taşıyan iki asansörden birincisi zemin kattan 3. kata 8 s’de, ikincisi 24. kata 40 s’de çıkıyor. Katlar arası 4 m ise hangisi doğrudur?',['İkinci asansörün gücü daha büyüktür','Birinci asansörün gücü daha büyüktür','Güçleri eşittir','Karşılaştırmak için kütle bilinmelidir'],['Yük aynı olduğundan güç h/t ile orantılıdır.','Birinci: 12 m / 8 s = 1,5 · ikinci: 96 m / 40 s = 2,4 → ikinci daha güçlü (oran 5/8).']),
+],
+t5:[
+ mc('t5','p5a','Aşağıdaki enerji biçimlerinden hangisi boşlukta yayılamaz?',['Ses','Işık','Güneş ışınlarıyla gelen enerji','Elektromanyetik dalga'],['Ses, ortamdaki taneciklerin titreşmesiyle iletilir.','Boşlukta tanecik olmadığından ses yayılmaz. Işık ise boşlukta da yayılır.']),
+ mc('t5','p5b','Pil ve akülerde depolanan enerji hangi biçimdedir?',['Kimyasal','Nükleer','Mekanik','Işık'],['Pil ve akü, kimyasal bağlardaki enerjiyi tepkimeyle elektrik enerjisine çevirir.']),
+ mc('t5','p5c','Güneş’te hafif hidrojen çekirdeklerinin birleşerek helyuma dönüşmesiyle açığa çıkan enerji hangisidir?',['Nükleer','Kimyasal','Elektrik','Ses'],['Enerji atom çekirdeğinden elde ediliyor.','Çekirdeklerin birleşmesi ya da bölünmesiyle elde edilen enerji nükleer enerjidir.']),
+ mc('t5','p5d','Günlük hayatta en çok kullanılan ve başka kaynaklardan üretildiği için “ikincil enerji” denen biçim hangisidir?',['Elektrik','Isı','Kimyasal','Ses'],['Elektrik; termik, nükleer ve yenilenebilir kaynaklardan üretilir.','Başka biçimlere kolayca dönüştürülebildiği için en çok kullanılan biçimdir.']),
+ mc('t5','p5e','Bir maddeyi oluşturan taneciklerin kinetik ve potansiyel enerjilerinin toplamına ne denir?',['İç enerji','Isı','Mekanik enerji','Sıcaklık'],['Bu tanım iç enerjinin tanımıdır.','Isı ise sıcaklık farkı nedeniyle maddeler arasında aktarılan enerjidir.']),
+ mc('t5','p5f','Sıcaklıkları farklı iki madde temas ettiğinde aralarında aktarılan enerjiye ne denir?',['Isı','İç enerji','Işık','Elektrik enerjisi'],['Sıcaklık farkı nedeniyle aktarılan enerji ısıdır.','Birimi joule’dür, günlük hayatta kalori de kullanılır.']),
+ mc('t5','p5g','Vantilatör çalışırken gerçekleşen temel enerji dönüşümü hangisidir?',['Elektrik → mekanik (kayıp: ısı ve ses)','Mekanik → elektrik','Kimyasal → ışık','Isı → elektrik'],['Motor elektrik enerjisini pervanenin hareketine, yani mekanik enerjiye çevirir.','Motor ısınır ve uğultu çıkar: kayıplar ısı ve sestir.']),
+ mc('t5','p5h','Cep telefonu şarj edilirken bataryada hangi dönüşüm olur?',['Elektrik → kimyasal','Kimyasal → elektrik','Işık → elektrik','Elektrik → nükleer'],['Şarj sırasında elektrik enerjisi bataryada kimyasal enerji olarak depolanır.','Şarj aleti ve telefon ısınır: kayıp ısıdır.']),
+ mc('t5','p5i','Güneş panelleri hangi enerji dönüşümünü sağlar?',['Işık → elektrik','Elektrik → ışık','Kimyasal → ışık','Ses → elektrik'],['Panel, güneş ışığını doğrudan elektrik enerjisine çevirir.']),
+ mc('t5','p5j','Fotosentezde bitkiler hangi dönüşümü gerçekleştirir?',['Işık → kimyasal','Kimyasal → ışık','Isı → mekanik','Elektrik → kimyasal'],['Bitkiler ışık enerjisini besinlerde kimyasal enerji olarak depolar.']),
+ mc('t5','p5k','Benzinli bir araç fren yaptığında aracın hareket enerjisi büyük ölçüde neye dönüşür?',['Isıya','Elektriğe','Kimyasal enerjiye','Işığa'],['Fren balataları sürtünerek aracı yavaşlatır.','Kinetik enerji ısıya dönüşür, balatalar ısınır.']),
+ mc('t5','p5l','Elektrikli araçlarda frenleme sırasında motor jeneratör gibi çalışır. Bu sırada enerji nasıl dönüşür?',['Mekanik → elektrik (bataryada kimyasal olarak depolanır)','Elektrik → mekanik','Isı → elektrik','Kimyasal → ısı'],['Aracın hareket (mekanik) enerjisi elektrik enerjisine çevrilir.','Bu enerji bataryada kimyasal enerji olarak depolanır.']),
+ mc('t5','p5m','Bir yüzücü antrenmanda kulaç atarken vücudunda hangi dönüşüm olur?',['Kimyasal → mekanik + ısı','Mekanik → kimyasal','Isı → kimyasal','Elektrik → mekanik'],['Besinlerdeki kimyasal enerji kaslarda harekete (mekanik) dönüşür.','Bir kısmı ısı olarak açığa çıkar, vücut ısınır.']),
+ mc('t5','p5n','Aşağıdakilerden hangisi enerji biçimlerinin ortak özelliklerinden biri değildir?',['Hepsi boşlukta yayılabilir','Birimleri joule’dür','Birbirlerine dönüşebilirler','Dönüşümlerde kayıp olur'],['Ses boşlukta yayılamaz, yani bu ifade herkes için geçerli değildir.','Diğer üçü, ders kitabındaki ortak özelliklerdir.']),
+ mc('t5','p5o','Yıldırım düştüğünde ışığı hemen görür, sesini birkaç saniye sonra duyarız. Bunun nedeni nedir?',['Işık sesten çok daha hızlı yayılır','Ses ışıktan daha hızlı yayılır','Işığın enerjisi daha azdır','Ses havada yayılmaz'],['Işık havada yaklaşık 300 000 km/s, ses ise yaklaşık 340 m/s hızla yayılır.','Uzaktaki kişi sesi daha geç duyar.']),
+ mc('t5','p5p','Mikrofondaki piezoelektrik malzemeler hangi dönüşümü sağlar?',['Ses → elektrik','Elektrik → ses','Işık → ses','Isı → ses'],['Ses dalgaları malzemeyi titreştirir ve malzeme elektrikle yüklenir.','Ses enerjisi elektrik sinyaline dönüşür.']),
+ mc('t5','p5q','Nükleer santralde elektrik üretilirken enerji dönüşümlerinin sırası hangisidir?',['Nükleer → ısı → mekanik → elektrik','Nükleer → elektrik → ısı','Isı → nükleer → elektrik','Kimyasal → nükleer → elektrik'],['Reaktörde çekirdek bölünmesi ısı açığa çıkarır.','Isı suyu buhara çevirir, buhar türbini döndürür (mekanik), jeneratör elektrik üretir.']),
+ mc('t5','p5r','Barajda yüksekte biriken suyun sahip olduğu enerji hangisidir?',['Mekanik (konumundan dolayı potansiyel)','Kimyasal','Nükleer','Elektrik'],['Su, yüksekte olduğu için konumundan dolayı potansiyel enerjiye sahiptir.','Potansiyel enerji mekanik enerjinin bir parçasıdır.']),
+ mc('t5','p5s','İnsan gözünün algılayabildiği görünür ışık yaklaşık hangi dalga boyu aralığındadır?',['380–700 nm','1–10 mm','10–100 m','0,1–1 nm'],['Elektromanyetik spektrumda 380–700 nanometre arası görünür ışıktır.']),
+]};
+
+// ---------- sayı üreten soru kalıpları ----------
+const G={
+t1:[
+ ()=>{const F=ri(2,12)*10,d=ri(1,10)*5,c=pick([
+  `Bir yüzücü, kuru antrenmanda direnç kızağını yere paralel ${F} N’luk kuvvetle çekerek ${d} m ilerletiyor. Yüzücünün kuvvetinin kızak üzerinde yaptığı iş kaç J’dür?`,
+  `Bir öğrenci market arabasını yere paralel ${F} N’luk kuvvetle iterek ${d} m ilerletiyor. Öğrencinin kuvvetinin yaptığı iş kaç J’dür?`,
+  `Bir kürekçi, kayığa hareket yönünde ${F} N’luk net kuvvet uygulayarak kayığı ${d} m ilerletiyor. Kayık üzerinde yapılan net iş kaç J’dür?`]);
+  return {t:'t1',type:'num',q:c,a:F*d,unit:'J',sol:['Kuvvet ile yer değiştirme aynı doğrultuda ve aynı yönde.',`W = F · Δx = ${F} · ${d}`,`W = ${n(F*d,'J')}`]};},
+ ()=>{const al=pick([37,53,60]),c=COS[al],F=ri(2,10)*10,d=ri(1,10)*2,Fx=F*c;
+  return {t:'t1',type:'num',q:`Bir antrenör, üzerinde sporcu oturan kızağı yatayla ${al}° açı yapan iple ${F} N’luk kuvvetle çekiyor. Kızak yatay zeminde ${d} m ilerliyor. İpteki kuvvetin yaptığı iş kaç J’dür? (cos ${al}° = ${fmt(c)})`,a:Fx*d,unit:'J',
+  sol:[`Yalnızca yatay bileşen iş yapar: Fₓ = F · cos ${al}° = ${F} · ${fmt(c)} = ${n(Fx,'N')}`,'Düşey bileşen yer değiştirmeye dik olduğu için iş yapmaz.',`W = Fₓ · Δx = ${fmt(Fx)} · ${d} = ${n(Fx*d,'J')}`]};},
+ ()=>{const F1=ri(3,10)*10,F2=ri(1,F1/10-1)*10,d=ri(1,8)*2,k=pick(['net','zit']);
+  const q=`Yatay düzlemdeki bir kasaya +x yönünde ${F1} N, −x yönünde ${F2} N kuvvet etki ediyor. Kasa +x yönünde ${d} m yer değiştiriyor. `+(k==='net'?'Kasa üzerinde yapılan net iş kaç J’dür?':'−x yönündeki kuvvetin yaptığı iş kaç J’dür? (İşaretiyle yaz.)');
+  return k==='net'?{t:'t1',type:'num',q,a:(F1-F2)*d,unit:'J',sol:[`Net kuvvet hareket yönünde: F_net = ${F1} − ${F2} = ${F1-F2} N`,`W_net = F_net · Δx = ${F1-F2} · ${d} = ${n((F1-F2)*d,'J')}`]}
+  :{t:'t1',type:'num',q,a:-F2*d,unit:'J',sol:['Bu kuvvet harekete zıt yönlü, bu yüzden negatif iş yapar.',`W = −F · Δx = −${F2} · ${d} = ${sg(-F2*d)} J`]};},
+ ()=>{const F=ri(1,9)*100,h=ri(2,12);
+  return {t:'t1',type:'num',q:`Bir vinç, yükü ${F} N’luk kuvvetle düşey doğrultuda ${h} m yukarı çekiyor. Vincin uyguladığı kuvvetin yaptığı iş kaç J’dür?`,a:F*h,unit:'J',sol:['Kuvvet ve yer değiştirme aynı doğrultuda (düşey, yukarı).',`W = F · Δh = ${F} · ${h} = ${n(F*h,'J')}`]};},
+
+ ()=>{const al=pick([37,53]),k=ri(1,10)*10,F=k,ask=pick(['y','F']);
+  if(ask==='y')return {t:'t1',type:'num',q:`Yatayla ${al}° açı yapan ${F} N’luk bir kuvvetin düşey bileşeni (F_y) kaç N’dur? (sin ${al}° = ${fmt(SIN[al])})`,a:F*SIN[al],unit:'N',sol:['Düşey bileşen, açının karşısındaki kenardır.',`F_y = F · sin ${al}° = ${F} · ${fmt(SIN[al])} = ${n(F*SIN[al],'N')}`]};
+  const m=ri(1,10),fx=4*m,fy=3*m,sw=Math.random()<.5;
+  return {t:'t1',type:'num',q:`Bir kuvvetin yatay bileşeni ${sw?fy:fx} N, düşey bileşeni ${sw?fx:fy} N’dur. Kuvvetin büyüklüğü kaç N’dur?`,a:5*m,unit:'N',sol:['Kuvvet, bileşenlerin oluşturduğu dik üçgenin hipotenüsüdür.',`F² = ${fx}² + ${fy}² = ${fx*fx+fy*fy}`,`F = ${5*m} N (3-4-5 üçgeninin ${m} katı)`]};},
+],
+t2:[
+ ()=>{const F1=pick([10,20,30,40]),d1=pick([2,4,5,6]);const segs=[[0,d1,F1,F1]];let x=d1;
+  if(Math.random()<.5){const d2=pick([2,3,4]),F2=pick([0,10,20,30].filter(v=>v!==F1));segs.push([x,x+d2,F2,F2]);x+=d2;}
+  const d3=pick([2,3,4,5]),F3=-pick([10,20,30]);segs.push([x,x+d3,F3,F3]);x+=d3;
+  const parts=segs.map(s=>s[2]*(s[1]-s[0])),W=parts.reduce((a,b)=>a+b,0);
+  return {t:'t2',type:'num',graph:segs,q:`Sürtünmesiz yatay düzlemde +x yönünde hareket eden bir cisme etki eden net kuvvetin konuma bağlı grafiği verilmiştir. 0–${x} m arasında cisim üzerinde yapılan net iş kaç J’dür? (İşaretiyle yaz.)`,a:W,unit:'J',
+  sol:[...segs.map((s,i)=>`${s[0]}–${s[1]} m: ${fmt(s[2])} · ${s[1]-s[0]} = ${sg(parts[i])} J${s[2]<0?' (eksenin altı, negatif)':''}`),`W_net = ${parts.map(v=>sg(v)).join(' ')} = ${sg(W)} J`]};},
+ ()=>{const Fm=pick([20,30,40,50,60]),d1=pick([4,6,8,10]),d2=pick([0,2,4,5]);const segs=[[0,d1,0,Fm]];if(d2)segs.push([d1,d1+d2,Fm,Fm]);
+  const W1=Fm*d1/2,W2=Fm*d2;
+  return {t:'t2',type:'num',graph:segs,q:`Durgun bir cisme uygulanan yatay kuvvetin konuma bağlı grafiği verilmiştir. Sürtünme yoktur. 0–${d1+d2} m arasında kuvvetin yaptığı iş kaç J’dür?`,a:W1+W2,unit:'J',
+  sol:[`0–${d1} m: kuvvet düzgün artıyor. Üçgenin alanı = ${Fm} · ${d1} / 2 = ${n(W1,'J')} (ya da F_ort = ${Fm/2} N)`,...(d2?[`${d1}–${d1+d2} m: dikdörtgen = ${Fm} · ${d2} = ${n(W2,'J')}`]:[]),`W = ${n(W1+W2,'J')}`]};},
+ ()=>{let F1,d1,F2,tries=0;do{F1=pick([10,20,30]);d1=pick([4,5,10,15]);F2=pick([2,4,5,10,20,25]);tries++;}while((F2>=F1||(F1*d1)%F2)&&tries<50);if(F2>=F1||(F1*d1)%F2){F1=10;d1=15;F2=2;}
+  const d=F1*d1/F2;
+  return {t:'t2',type:'num',q:`Tekerlekli bir valize ilk ${d1} m boyunca hareket yönünde ${F1} N’luk kuvvet uygulanıyor. Ardından harekete zıt yönde ${F2} N’luk sabit kuvvet uygulanıyor. Sürtünme yoktur. Valiz üzerinde yapılan net işin sıfır olması için ${F2} N’luk kuvvet kaç m boyunca uygulanmalıdır?`,a:d,unit:'m',
+  sol:[`Pozitif iş: ${F1} · ${d1} = ${n(F1*d1,'J')}`,`Net işin sıfır olması için negatif iş de ${n(F1*d1,'J')} olmalı: ${F2} · d = ${F1*d1}`,`d = ${F1*d1} / ${F2} = ${n(d,'m')}`]};},
+],
+t3:[
+ ()=>{const F=ri(5,30)*2,f=ri(1,Math.max(1,Math.floor((F-2)/2)))*2,d=ri(1,10),m=pick([5,10,15,20]),k=pick(['F','s','n']);
+  const q=`Bir antrenör, havuz kenarındaki ${m} kg kütleli malzeme kasasını yere paralel ${F} N’luk kuvvetle itiyor. Kasaya hareketine zıt ${f} N’luk sürtünme kuvveti etki ediyor. Kasa ${d} m yer değiştirdiğine göre `;
+  if(k==='F')return {t:'t3',type:'num',q:q+'antrenörün kuvvetinin yaptığı iş kaç J’dür?',a:F*d,unit:'J',sol:[`W_F = F · Δx = ${F} · ${d} = ${n(F*d,'J')}`,'Kasanın kütlesi bu soruda gerekmez.']};
+  if(k==='s')return {t:'t3',type:'num',q:q+'sürtünme kuvvetinin yaptığı iş kaç J’dür? (İşaretiyle yaz.)',a:-f*d,unit:'J',sol:['Sürtünme harekete zıt, bu yüzden negatif iş yapar.',`W_s = −f · Δx = −${f} · ${d} = ${sg(-f*d)} J`]};
+  return {t:'t3',type:'num',q:q+'kasanın enerjisindeki değişim kaç J’dür?',a:(F-f)*d,unit:'J',sol:[`F_net = ${F} − ${f} = ${F-f} N`,`ΔE = W_net = ${F-f} · ${d} = ${n((F-f)*d,'J')}`,`Antrenörün aktardığı ${F*d} J’ün ${f*d} J’ü ısıya dönüşür.`]};},
+ ()=>{const c=pick(['halter','atlayici','canta']);let m,h,q;
+  if(c==='halter'){m=ri(4,12)*5;h=pick([1,1.5,2]);q=`Bir sporcu kuru antrenmanda ${m} kg’lık halteri yerden ${fmt(h)} m yüksekliğe sabit hızla kaldırıyor. Sporcunun yaptığı iş kaç J’dür? (g = 10 m/s²)`;}
+  else if(c==='atlayici'){m=ri(9,16)*5;h=pick([3,5,7.5,10]);q=`${m} kg kütleli bir atlayıcı ${fmt(h)} m’lik platforma merdivenle çıkıyor. Atlayıcının konumundan dolayı kazandığı enerji kaç J’dür? (g = 10 m/s²)`;}
+  else {m=ri(2,8);h=pick([1,1.5,2]);q=`${m} kg kütleli bir spor çantası yerden ${fmt(h)} m yükseklikteki rafa sabit hızla kaldırılıyor. Yapılan iş kaç J’dür? (g = 10 m/s²)`;}
+  const W=m*g*h;return {t:'t3',type:'num',q,a:W,unit:'J',sol:[`Sabit hızla kaldırmak için gereken kuvvet ağırlık kadardır: F = m · g = ${m} · 10 = ${m*g} N`,`W = m · g · h = ${m*g} · ${fmt(h)} = ${n(W,'J')}`]};},
+ ()=>{let m,h,L,t=0;do{m=pick([10,20,30,40,50]);h=pick([1,2,3,4,5]);L=ri(h+1,15);t++;}while((10*m*h)%L&&t<80);if((10*m*h)%L){m=20;h=2;L=8;}
+  const W=m*g*h,F=W/L;
+  return {t:'t3',type:'num',q:`Kaan, ${m} kg kütleli bir yükü ${L} m uzunluğundaki sürtünmesiz bir rampa boyunca sabit hızla ${h} m yüksekliğe çıkarıyor. Rampaya paralel uyguladığı kuvvet kaç N’dur? (g = 10 m/s²)`,a:F,unit:'N',
+  sol:[`Yükün kazandığı enerji: W = m · g · h = ${m} · 10 · ${h} = ${n(W,'J')}`,`Bu iş rampa boyunca yapılır: W = F · L → ${W} = F · ${L}`,`F = ${n(F,'N')} (düz kaldırsaydı ${m*g} N gerekirdi)`]};},
+ ()=>{const E1=ri(2,20)*10,neg=Math.random()<.5,Wm=ri(1,E1/10-1)*10,W=neg?-Wm:Wm;
+  return {t:'t3',type:'num',q:`Başlangıçta ${E1} J enerjisi olan bir cisim üzerinde yapılan net iş ${sg(W)} J’dür. Cismin son enerjisi kaç J olur?`,a:E1+W,unit:'J',sol:['W_net = ΔE = E_son − E_ilk',`E_son = E_ilk + W_net = ${E1} ${W<0?'−':'+'} ${Wm} = ${n(E1+W,'J')}`]};},
+],
+t4:[
+ ()=>{const m=ri(10,16)*5,h=pick([5,7.5,10]),t=pick([10,12,15,20,25,30]),W=m*g*h,P=W/t;
+  return {t:'t4',type:'num',q:`${m} kg kütleli bir atlayıcı ${fmt(h)} m’lik platformun merdivenini ${t} s’de çıkıyor. Atlayıcının ortalama gücü kaç W’tır? (g = 10 m/s²)`,a:P,unit:'W',sol:[`W = m · g · h = ${m} · 10 · ${fmt(h)} = ${n(W,'J')}`,`P = W / t = ${fmt(W)} / ${t} = ${n(P,'W',1)}`]};},
+ ()=>{const m=ri(1,5),h=pick([2,3,4,5]),t=pick([10,20,25,40]),W=m*1000*g*h,P=W/t/1000;
+  return {t:'t4',type:'num',q:`Bir forklift ${m} tonluk yükü ${h} m yüksekliğe ${t} s’de kaldırıyor. Forkliftin gücü kaç kW’tır? (g = 10 m/s², sürtünme yok)`,a:P,unit:'kW',sol:[`m = ${m} t = ${m*1000} kg`,`W = m · g · h = ${m*1000} · 10 · ${h} = ${n(W,'J')}`,`P = ${fmt(W)} / ${t} = ${n(W/t,'W')} = ${n(P,'kW')}`]};},
+ ()=>{const m=pick([5,10,20,25]),h=pick([4,5,6,8,10,12]),t=pick([5,10,20]),P=m*g*h/t;
+  return {t:'t4',type:'num',q:`Remzi Bey, gücü ${fmt(P)} W olan motorlu bir sistemle ${m} kg’lık yükü yerden balkonuna sabit hızla ${t} s’de çıkarıyor. Balkonun yerden yüksekliği kaç m’dir? (g = 10 m/s², sürtünme yok)`,a:h,unit:'m',sol:[`Motorun yaptığı iş: W = P · t = ${fmt(P)} · ${t} = ${n(P*t,'J')}`,`W = m · g · h → ${fmt(P*t)} = ${m} · 10 · h`,`h = ${n(h,'m')}`]};},
+ ()=>{const P=pick([100,150,200,400,800,1000,1200,2000]),hr=pick([1,2,3,4,5,6,8]),pr=pick([1.5,2,2.5,3]),dev=pick(['bir televizyon','bir bilgisayar','bir ütü','bir çamaşır makinesi','bir havuz filtre pompası']),E=P/1000*hr*30,TL=E*pr;
+  return {t:'t4',type:'num',q:`Gücü ${P} W olan ${dev} her gün ${hr} saat çalışıyor. 1 kWh elektrik ${fmt(pr)} TL ise 30 günlük elektrik bedeli kaç TL olur?`,a:TL,unit:'TL',sol:[`P = ${P} W = ${fmt(P/1000)} kW`,`30 günde çalışma süresi: ${hr} · 30 = ${hr*30} h`,`E = P · t = ${fmt(P/1000)} · ${hr*30} = ${n(E,'kWh')}`,`Bedel = ${fmt(E)} · ${fmt(pr)} = ${n(TL,'TL')}`]};},
+ ()=>{const P=pick([0.2,0.4,0.5,0.8,1,1.2,2]),hr=pick([2,3,4,5,6]),E=P*hr*30,TL=E*1.5;
+  return {t:'t4',type:'num',q:`Her gün ${hr} saat çalışan bir cihazın 30 günlük elektrik bedeli ${fmt(TL)} TL’dir. 1 kWh 1,5 TL olduğuna göre cihazın gücü kaç W’tır?`,a:P*1000,unit:'W',sol:[`Harcanan enerji: ${fmt(TL)} / 1,5 = ${n(E,'kWh')}`,`Toplam süre: ${hr} · 30 = ${hr*30} h`,`P = E / t = ${fmt(E)} / ${hr*30} = ${n(P,'kW')} = ${n(P*1000,'W')}`]};},
+ ()=>{const P=pick([50,62.5,75,90,100]),t=pick([1,2,5,10]);
+  return {t:'t4',type:'num',q:`Ruhsatında motor gücü ${fmt(P)} kW yazan bir otomobilin motoru tam güçte ${t} s çalışıyor. Motorun bu sürede harcadığı enerji kaç J’dür?`,a:P*1000*t,unit:'J',sol:[`P = ${fmt(P)} kW = ${fmt(P*1000)} W`,`W = P · t = ${fmt(P*1000)} · ${t} = ${n(P*1000*t,'J')}`]};},
+ ()=>{const opts=[[10,20,5,20],[10,10,5,10],[5,10,10,10],[10,15,5,10],[7.5,10,5,10],[10,25,10,20]],[h1,t1,h2,t2]=pick(opts),r=(h1/t1)/(h2/t2);
+  return {t:'t4',type:'num',q:`Kütleleri eşit Ece ile Can’dan Ece ${fmt(h1)} m’lik platforma ${t1} s’de, Can ${fmt(h2)} m’lik platforma ${t2} s’de çıkıyor. Ece’nin gücünün Can’ın gücüne oranı (P_Ece / P_Can) kaçtır? (Kesir ya da ondalık yazabilirsin.)`,a:r,unit:'',tol:0.011,sol:['Kütleler eşit olduğundan P = m · g · h / t ifadesinde m · g sadeleşir. Güç h/t ile orantılıdır.',`P_Ece / P_Can = (${fmt(h1)}/${t1}) / (${fmt(h2)}/${t2}) = ${fmt(h1/t1,3)} / ${fmt(h2/t2,3)} = ${fmt(r,3)}`]};},
+]};
+
+const OPEN=[
+ {q:'Kütleleri eşit Kerem ile İrem, merdiven çıkma yarışı yapıyor. Kerem en üst basamağa İrem’den önce ulaşıyor. a) Yarış sonunda yaptıkları işleri karşılaştırınız. b) Birim zamanda yaptıkları işleri karşılaştırınız. c) Bu farkı hangi fiziksel kavram açıklar?',
+  ma:'a) İkisi de aynı kütleyi aynı yüksekliğe çıkardığı için yaptıkları işler eşittir (W = m·g·h). b) Kerem işi daha kısa sürede yaptığından birim zamanda daha fazla iş yapmıştır. c) Güç: P = W/t. Kerem’in gücü daha büyüktür.'},
+ {q:'Vantilatör, ortamdaki havayı hareket ettiren ve elektrikle çalışan bir cihazdır. a) Vantilatör çalışırken gerçekleşen enerji dönüşümlerini sırasıyla yazınız. b) Uzun süre çalışmasıyla ortaya çıkan enerji kaybı hangi biçimlere dönüşür? c) Bu enerji biçimlerinden ikisinin bir benzerliğini ve bir farkını yazınız.',
+  ma:'a) Elektrik enerjisi, motorda pervanenin ve havanın hareketine yani mekanik enerjiye dönüşür. b) Kayıplar ısı (motor ısınır) ve ses (uğultu) olarak ortaya çıkar. c) Benzerlik: ikisinin de birimi joule’dür ve birbirine dönüşebilir. Fark: elektrik iletken tellerle taşınır, ses ise maddesel ortamdaki titreşimlerle yayılır ve boşlukta yayılmaz.'},
+ {q:'Sırt çantasıyla düz yolda uzun süre yürüyen bir öğrenci yoruluyor. Öğretmeni ise fizik açısından öğrencinin çanta üzerinde iş yapmadığını söylüyor. Öğretmenin neden haklı olduğunu açıklayınız. Öğrencinin yorulmasını enerji kavramıyla açıklayınız.',
+  ma:'Çantayı taşıyan kuvvet düşey (yukarı), çantanın yer değiştirmesi yataydır. Kuvvet ile yer değiştirme birbirine dik olduğundan taşıma kuvvetinin çanta üzerinde yaptığı iş sıfırdır. Yorulma ise vücuttaki kimyasal enerjinin kaslarda harcanmasıyla, büyük ölçüde ısıya dönüşmesiyle ilgilidir. Fizikteki iş, kuvvet doğrultusunda yer değiştirme gerektirir.'},
+ {q:'Benzinli araçlarda fren yapıldığında araç yavaşlar ve balatalar ısınır. Elektrikli araçlarda ise yavaşlama sırasında motor jeneratör gibi çalışır ve bataryayı şarj eder. İki araçtaki frenleme sırasında enerji dönüşümlerini karşılaştırınız.',
+  ma:'Benzinli araç: aracın hareket (mekanik) enerjisi sürtünmeyle ısıya dönüşür ve kullanılamaz. Elektrikli araç: mekanik enerji elektrik enerjisine, oradan da bataryada kimyasal enerjiye dönüşerek depolanır ve sonra yeniden kullanılabilir. Her ikisinde de enerji yok olmaz, yalnızca biçim değiştirir. Elektrikli araçta enerjinin daha büyük kısmı geri kazanılır.'},
+ {q:'Bir kişi aynı kata bir kez merdivenle, bir kez de yürüyen merdivenle çıkıyor. İki durumda kişinin konumundan dolayı kazandığı enerjiyi ve bu enerjiyi sağlayan işi kimin yaptığını karşılaştırınız.',
+  ma:'Kişi iki durumda da aynı yüksekliğe çıktığı için kazandığı enerji aynıdır (m·g·h). Merdivende işi kişinin kasları yapar (kimyasal enerji → mekanik enerji). Yürüyen merdivende ise işi merdivenin elektrik motoru yapar (elektrik enerjisi → mekanik enerji).'},
+];
+
+const PRE=[
+ {s:'Sırt çantasını düz yolda sabit hızla taşıyan öğrenci, çantayı tutan kuvvetiyle çanta üzerinde iş yapar.',a:false,e:'Taşıma kuvveti yukarı, yer değiştirme yatay. Birbirine dik oldukları için iş sıfırdır. Yorulmak, fizikteki iş anlamına gelmez.'},
+ {s:'Duvarı beş dakika boyunca var gücüyle iten öğrenci, duvar üzerinde iş yapmaz.',a:true,e:'Duvar yer değiştirmez. Yer değiştirme yoksa iş de yoktur.'},
+ {s:'Resmî törende bayrağı hareketsiz tutan öğrenci, fizik açısından bayrak üzerinde iş yapar.',a:false,e:'Bayrak yer değiştirmiyor, bu yüzden iş sıfırdır. Kolların yorulması, kaslarda enerji harcandığını gösterir.'},
+ {s:'Kuru antrenmanda yerdeki ağırlığı yukarı kaldıran sporcu, ağırlık üzerinde iş yapar.',a:true,e:'Kuvvet yukarı, ağırlık da yukarı yer değiştiriyor. Aynı yön olduğu için pozitif iş yapılır.'},
+ {s:'Havuzda sabit hızla yüzen bir yüzücü üzerinde yapılan net iş sıfırdır.',a:true,e:'Hız sabitse enerji değişmez. İtme kuvveti ile suyun direnci dengededir, net kuvvet ve net iş sıfırdır.'},
+ {s:'Aynı kişi aynı kata merdivenle de çıksa, yürüyen merdivenle de çıksa konumundan dolayı kazandığı enerji aynıdır.',a:true,e:'Yükseklik ve kütle aynı, kazanılan enerji de aynı. Farkı işi kimin yaptığıdır: merdivende kasların, yürüyen merdivende motor.'},
+];
+
+const CHK={
+ is:[POOL.t1[0],
+  {t:'t1',id:'c1b',type:'num',q:'Bir yüzücü, kuru antrenmanda direnç kızağını yatayla 60° açı yapan iple 40 N’luk kuvvetle çekiyor. Kızak yatayda 5 m ilerliyor. İpteki kuvvetin yaptığı iş kaç J’dür? (cos 60° = 0,5)',a:100,unit:'J',sol:['Fₓ = 40 · cos 60° = 40 · 0,5 = 20 N','W = 20 · 5 = 100 J']},
+  {t:'t1',id:'c1c',type:'mc',q:'Bir öğrenci 10 kg’lık spor çantasını omzunda taşıyarak havuz kenarında 20 m sabit hızla yürüyor. Çantayı taşıyan kuvvetin yaptığı iş kaç J’dür? (g = 10 m/s²)',opts:['0','200','2000','20'],a:0,sol:['Taşıma kuvveti (100 N) düşey, yer değiştirme yatay.','Kuvvet ile yer değiştirme dik olduğu için W = 0. 2000 J çeldiricidir: 100 N · 20 m çarpımı burada anlamsızdır.']},
+  {t:'t1',id:'c1d',type:'num',q:'Bir kasaya +x yönünde 60 N, −x yönünde 20 N kuvvet etki ediyor. Kasa +x yönünde 5 m yer değiştiriyor. Kasa üzerinde yapılan net iş kaç J’dür?',a:200,unit:'J',sol:['F_net = 60 − 20 = 40 N (hareket yönünde)','W_net = 40 · 5 = 200 J']},
+  {t:'t1',id:'c1e',type:'num',q:'Bir öğrenci 30 N’luk kuvvetle bir kutuyu düşey doğrultuda 2 m yukarı kaldırıyor. Bu kuvvetin yaptığı iş kaç J’dür?',a:60,unit:'J',sol:['Kuvvet ve yer değiştirme aynı yönde (yukarı).','W = F · Δh = 30 · 2 = 60 J']}],
+ grafik:[
+  {t:'t2',id:'c2a',type:'num',graph:[[0,4,10,10],[4,5,-10,-10]],q:'Hareket eden bir cisme etki eden net kuvvetin konuma bağlı grafiği verilmiştir. 0–5 m arasında cisim üzerinde yapılan net iş kaç J’dür?',a:30,unit:'J',sol:['0–4 m: 10 · 4 = +40 J','4–5 m: −10 · 1 = −10 J','W_net = 40 − 10 = 30 J']},
+  {t:'t2',id:'c2b',type:'num',graph:[[0,20,0,40],[20,30,40,40]],q:'Bir cisme uygulanan kuvvetin konuma bağlı grafiği verilmiştir. 0–30 m arasında kuvvetin yaptığı iş kaç J’dür?',a:800,unit:'J',sol:['0–20 m üçgen: 40 · 20 / 2 = 400 J','20–30 m dikdörtgen: 40 · 10 = 400 J','W = 800 J']},
+  POOL.t2[1],
+  {t:'t2',id:'c2d',type:'num',graph:[[0,5,20,20],[5,10,0,0],[10,15,-30,-30]],q:'Bir teknenin hareket doğrultusunda uygulanan net kuvvetin konuma bağlı grafiği verilmiştir. 0–15 m arasında tekne üzerinde yapılan net iş kaç J’dür? (İşaretiyle yaz.)',a:-50,unit:'J',sol:['0–5 m: 20 · 5 = +100 J (tekne hızlanır)','5–10 m: kuvvet 0, iş 0 (hız sabit)','10–15 m: −30 · 5 = −150 J (tekne yavaşlar)','W_net = 100 − 150 = −50 J. Teknenin enerjisi başlangıca göre 50 J azalmıştır.']},
+  {t:'t2',id:'c2e',type:'num',q:'Tekerlekli bir valize ilk 15 m boyunca hareket yönünde 10 N kuvvet uygulanıyor. Ardından harekete zıt yönde 2 N’luk sabit kuvvet uygulanıyor. Valiz üzerindeki net işin sıfır olması için 2 N’luk kuvvet kaç m boyunca uygulanmalıdır?',a:75,unit:'m',sol:['Pozitif iş: 10 · 15 = 150 J','2 · d = 150 → d = 75 m']}],
+ enerji:[
+  {t:'t3',id:'c3a',type:'num',q:'2 kg kütleli bir sırt çantası yerden 1,5 m yükseklikteki rafa sabit hızla kaldırılıyor. Yapılan iş kaç J’dür? (g = 10 m/s²)',a:30,unit:'J',sol:['F = m · g = 2 · 10 = 20 N','W = 20 · 1,5 = 30 J']},
+  POOL.t3[0],
+  {t:'t3',id:'c3c',type:'num',q:'Yatay 30 N’luk kuvvetle itilen bir kasaya 10 N’luk sürtünme kuvveti etki ediyor. Kasa 4 m yer değiştirdiğinde kasanın enerjisindeki değişim kaç J olur?',a:80,unit:'J',sol:['F_net = 30 − 10 = 20 N','ΔE = W_net = 20 · 4 = 80 J (40 J ısıya dönüşür)']},
+  POOL.t3[2],
+  {t:'t3',id:'c3e',type:'num',q:'Başlangıçta 50 J enerjiye sahip bir cisim üzerinde yalnızca sürtünme kuvveti iş yapıyor ve bu iş −20 J oluyor. Cismin son enerjisi kaç J’dür?',a:30,unit:'J',sol:['W_net = ΔE → −20 = E_son − 50','E_son = 30 J']}],
+ guc:[
+  {t:'t4',id:'c4a',type:'num',q:'Bir su pompası 200 J enerji harcayarak suyu 10 s’de depoya çıkarıyor. Pompanın gücü kaç W’tır?',a:20,unit:'W',sol:['P = W / t = 200 / 10 = 20 W']},
+  {t:'t4',id:'c4b',type:'num',q:'60 kg kütleli bir atlayıcı 10 m’lik platformun merdivenini 20 s’de çıkıyor. Atlayıcının ortalama gücü kaç W’tır? (g = 10 m/s²)',a:300,unit:'W',sol:['W = 60 · 10 · 10 = 6000 J','P = 6000 / 20 = 300 W']},
+  {t:'t4',id:'c4c',type:'num',q:'Günde 5 saat çalışan bir klimanın 30 günlük elektrik bedeli 90 TL’dir. 1 kWh 1,5 TL olduğuna göre klimanın gücü kaç kW’tır?',a:0.4,unit:'kW',tol:0.005,sol:['Enerji: 90 / 1,5 = 60 kWh','Süre: 5 · 30 = 150 h','P = 60 / 150 = 0,4 kW']},
+  POOL.t4[0],POOL.t4[4],
+  {t:'t4',id:'c4f',type:'num',q:'80 W gücündeki bir motor, 10 kg’lık yükü sabit hızla 10 s’de balkona çıkarıyor. Balkonun yüksekliği kaç m’dir? (g = 10 m/s², sürtünme yok)',a:8,unit:'m',sol:['W = P · t = 80 · 10 = 800 J','800 = 10 · 10 · h → h = 8 m']}],
+ bicim:[POOL.t5[0],POOL.t5[1],POOL.t5[3],POOL.t5[6],POOL.t5[13],POOL.t5[14]],
+};
+
+CHK.trig=[
+ {t:'t1',lab:'sin ve cos',id:'ct1',type:'mc',q:'Dik üçgende α açısı için cos α hangi orana eşittir?',opts:['Komşu kenar / hipotenüs','Karşı kenar / hipotenüs','Karşı kenar / komşu kenar','Hipotenüs / komşu kenar'],a:0,sol:['cos ile komşu aynı sesle başlar: cos α = komşu / hipotenüs.','sin α = karşı / hipotenüs.']},
+ {t:'t1',lab:'sin ve cos',id:'ct2',type:'num',q:'Hipotenüsü 10 cm olan bir dik üçgende α açısının komşu kenarı 8 cm’dir. cos α kaçtır?',a:0.8,unit:'',tol:0.005,sol:['cos α = komşu / hipotenüs = 8 / 10','cos α = 0,8 (α ≈ 37°)']},
+ {t:'t1',lab:'sin ve cos',id:'ct3',type:'num',q:'Kenarları 6 cm, 8 cm ve 10 cm olan bir dik üçgende α, 6 cm’lik kenarın karşısındaki açıdır. sin α kaçtır?',a:0.6,unit:'',tol:0.005,sol:['En uzun kenar 10 cm, hipotenüs odur.','α’nın karşısındaki kenar 6 cm: sin α = 6 / 10 = 0,6','Bu, 3-4-5 üçgeninin iki katıdır. α ≈ 37°.']},
+ {t:'t1',lab:'sin ve cos',id:'ct4',type:'num',q:'Yatayla 53° açı yapan 50 N’luk kuvvetin yatay bileşeni (Fₓ) kaç N’dur? (cos 53° = 0,6)',a:30,unit:'N',sol:['Yatay bileşen, açıya komşu kenardır: Fₓ = F · cos 53°','Fₓ = 50 · 0,6 = 30 N']},
+ {t:'t1',lab:'sin ve cos',id:'ct5',type:'num',q:'Bir kuvvetin yatay bileşeni 24 N, düşey bileşeni 18 N’dur. Kuvvetin büyüklüğü kaç N’dur?',a:30,unit:'N',sol:['Bileşenler dik üçgenin iki dik kenarı, kuvvet hipotenüstür.','F² = 24² + 18² = 576 + 324 = 900','F = 30 N (6 · (4-3-5) üçgeni)']},
+ {t:'t1',lab:'sin ve cos',id:'ct6',type:'mc',q:'Kuvvetin büyüklüğü sabit kalırken yatayla yaptığı α açısı 0°’den 90°’ye doğru artırılıyor. Bileşenler nasıl değişir?',opts:['Fₓ azalır, F_y artar','Fₓ artar, F_y azalır','İkisi de artar','İkisi de değişmez'],a:0,sol:['Açı büyüdükçe cos α küçülür, sin α büyür.','Fₓ = F · cos α azalır, F_y = F · sin α artar. Bu yüzden yapılan iş de azalır.']},
+];
+for(const k in CHK)CHK[k].forEach((q,i)=>{if(!q.id)q.id='c-'+k+i;});
+// ---------- kayıt ----------
+const KEY='isEnerji.v1';
+let S={checks:{},pre:{},prac:{},best:null,bill:null};
+try{const t=localStorage.getItem(KEY);if(t)S=Object.assign(S,JSON.parse(t));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+// ---------- soru kartı ----------
+function ansText(q){return q.type==='mc'?q.opts[q.a]:fmt(q.a,3)+(q.unit?' '+q.unit:'');}
+function okNum(q,v){const tol=q.tol??Math.max(Math.abs(q.a)*0.01,0.01);return Math.abs(v-q.a)<=tol+1e-9;}
+function mountQ(q,host,o={}){
+ const d=document.createElement('div');d.className='q';host.appendChild(d);
+ const order=q.type==='mc'?shuffle(q.opts.map((_,i)=>i)):null,exam=o.mode==='exam';
+ d.innerHTML=`<div class="qh">${o.num?`<b>${o.num}.</b>`:''}<span>${q.lab||TOP[q.t]}</span></div><p class="qt">${q.q}</p>`+
+  (q.graph?`<div class="qg">${fxStatic(q.graph)}</div>`:'')+
+  (q.type==='mc'?`<div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${q.opts[i]}</button>`).join('')}</div>`
+   :`<div class="row"><input class="n ans" type="text" inputmode="decimal" autocomplete="off" aria-label="Cevabın">${q.unit?`<span>${q.unit}</span>`:''}${exam?'':'<button class="btn pri chk">Kontrol et</button>'}</div>`)+
+  `<p class="fb" aria-live="polite"></p><div class="sol" hidden><b>Çözüm</b><ol>${q.sol.map(s=>`<li>${s}</li>`).join('')}</ol></div>`+
+  (exam?'':`<div class="row"><button class="btn shw">Çözümü göster</button>${o.next?'<button class="btn nxt">Yeni soru →</button>':''}</div>`);
+ const fb=d.querySelector('.fb'),sol=d.querySelector('.sol');let done=false,sel=null;
+ function finish(ok,given,shown){if(done)return;done=true;
+  if(q.type==='mc')d.querySelectorAll('.opt').forEach(b=>{const i=+b.dataset.i;b.disabled=true;b.classList.remove('sel');if(i===q.a)b.classList.add('ok');else if(i===given)b.classList.add('no');});
+  else{const inp=d.querySelector('.ans');inp.disabled=true;inp.classList.add(ok?'ok':'no');const c=d.querySelector('.chk');if(c)c.disabled=true;}
+  fb.className='fb '+(ok?'ok':'no');
+  fb.innerHTML=ok?pick(['Doğru!','Evet, doğru.','Doğru, devam.']):(shown?'Çözüm gösterildi, bu soru yanlış sayıldı. ':(given==null?'Boş bırakıldı. ':'Yanlış. '))+(ok?'':`Doğru cevap: <b>${ansText(q)}</b>`);
+  sol.hidden=false;const sb=d.querySelector('.shw');if(sb)sb.remove();o.onDone&&o.onDone(ok);}
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||done)return;
+  if(b.classList.contains('opt')){const i=+b.dataset.i;if(exam){sel=i;d.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));}else finish(i===q.a,i);}
+  else if(b.classList.contains('chk'))tryNum();
+  else if(b.classList.contains('shw'))finish(false,null,true);});
+ d.addEventListener('click',e=>{const b=e.target.closest('.nxt');if(b)o.next();});
+ function tryNum(){const v=parseNum(d.querySelector('.ans').value);if(isNaN(v)){fb.className='fb no';fb.textContent='Bir sayı yaz (örnek: 7,5 ya da −20).';return;}finish(okNum(q,v),v);}
+ if(q.type==='num')d.querySelector('.ans').addEventListener('keydown',e=>{if(e.key==='Enter'&&!exam)tryNum();});
+ return {grade(){if(q.type==='mc'){finish(sel===q.a,sel);return sel===q.a;}const v=parseNum(d.querySelector('.ans').value);const ok=!isNaN(v)&&okNum(q,v);finish(ok,isNaN(v)?null:v);return ok;},el:d};
+}
+
+// ---------- gezinme ----------
+const V=[['baslarken','Başlarken'],['is','1 · İş'],['trig','sin · cos'],['grafik','2 · F–x grafiği'],['enerji','3 · İş ve enerji'],['guc','4 · Güç'],['bicimler','5 · Enerji biçimleri'],['alistirma','Alıştırma'],['deneme','Deneme sınavı'],['ozet','Özet']];
+const MOD={is:'is',trig:'trig',grafik:'grafik',enerji:'enerji',guc:'guc',bicimler:'bicim'};
+const DRAW={};
+function modStat(k){const l=CHK[k],a=l.filter(q=>q.id in S.checks).length,c=l.filter(q=>S.checks[q.id]).length;return {n:l.length,a,c};}
+function renderNav(cur){
+ $('#tabs').innerHTML=V.map(([id,t])=>{const m=MOD[id];const st=m?modStat(m):null;const dot=m?`<i class="${st.a===st.n?'done':''}"></i>`:'';return `<a href="#${id}"${id===cur?' aria-current="page"':''}>${dot}${t}</a>`;}).join('');
+ let a=0,c=0,tot=0;for(const k in CHK){const s=modStat(k);a+=s.a;c+=s.c;tot+=s.n;}
+ const pa=Object.values(S.prac).reduce((s,v)=>s+v[1],0);
+ $('#prog').innerHTML=`Kontrol soruları <b>${c}</b> / ${tot} doğru<br>${pa} alıştırma çözüldü`;
+ $('#road').innerHTML=V.slice(1,7).map(([id,t])=>{const s=modStat(MOD[id]);return `<a href="#${id}"><b>${t}</b><span>${s.a} / ${s.n} soru cevaplandı · ${s.c} doğru</span><div class="bar"><i style="width:${s.n?s.a/s.n*100:0}%"></i></div></a>`;}).join('')+
+  `<a href="#alistirma"><b>Alıştırma bankası</b><span>Sınırsız, sayıları değişen sorular</span></a><a href="#deneme"><b>Deneme sınavı</b><span>${S.best!=null?'En iyi puan: '+S.best:'Henüz deneme yok'}</span></a>`;
+}
+function show(){let id=location.hash.slice(1);if(!V.some(v=>v[0]===id))id='baslarken';
+ $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));renderNav(id);
+ const t=$('#tabs a[aria-current]');if(t)t.scrollIntoView({block:'nearest',inline:'center'});
+ window.scrollTo(0,0);DRAW[id]&&DRAW[id]();}
+window.addEventListener('hashchange',show);
+
+// modül sonlarına “sonraki” bağlantısı ve kontrol soruları
+V.forEach(([id],i)=>{const sec=$('#v-'+id+' .band');if(!sec||i>=V.length-1)return;const nx=V[i+1];
+ const r=document.createElement('div');r.className='row';r.style.marginTop='28px';r.innerHTML=`<a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="#${nx[0]}">Sonraki: ${nx[1]} →</a>`;sec.appendChild(r);});
+for(const [id,k] of Object.entries(MOD)){const host=$('#chk-'+k);CHK[k].forEach((q,i)=>{mountQ(q,host,{num:i+1,onDone(ok){S.checks[q.id]=ok;save();renderNav(id);}});});}
+
+// ---------- ısınma ----------
+$('#pre').innerHTML=PRE.map((p,i)=>`<div class="q" data-i="${i}"><p class="qt">${p.s}</p><div class="row"><button class="btn" data-v="1">Doğru</button><button class="btn" data-v="0">Yanlış</button></div><p class="fb"></p></div>`).join('');
+$('#pre').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const c=b.closest('.q'),p=PRE[+c.dataset.i],v=b.dataset.v==='1',ok=v===p.a;
+ c.querySelectorAll('button').forEach(x=>{x.disabled=true;});b.classList.add(ok?'okb':'nob');
+ const f=c.querySelector('.fb');f.className='fb '+(ok?'ok':'no');f.innerHTML=`<b>${ok?'Doğru tahmin.':'Bu ifade '+(p.a?'doğru':'yanlış')+'.'}</b> ${p.e}`;});
+
+// ---------- SVG yardımcıları ----------
+function arrow(x1,y1,x2,y2,c,w=4){const L=Math.hypot(x2-x1,y2-y1);if(L<2)return '';const ux=(x2-x1)/L,uy=(y2-y1)/L,h=Math.min(13,L*.6);
+ const bx=x2-ux*h,by=y2-uy*h;return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" style="stroke:${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${x2},${y2} ${bx-uy*h*.55},${by+ux*h*.55} ${bx+uy*h*.55},${by-ux*h*.55}" style="fill:${c}"/>`;}
+const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" font-size="15" fill="currentColor" ${o}>${s}</text>`;
+function bind(ids,fn){ids.forEach(i=>$(i).addEventListener('input',fn));}
+
+// ---------- 1: açılı kuvvet ----------
+function sim1(){const F=+$('#s1F').value,a=+$('#s1a').value,d=+$('#s1d').value;
+ const c=COS[a]??Math.cos(a*Math.PI/180),s=SIN[a]??Math.sin(a*Math.PI/180),Fx=F*c,Fy=F*s,W=Fx*d;
+ $('#o1F').textContent=F+' N';$('#o1a').textContent=a+'°';$('#o1d').textContent=d+' m';
+ $('#r1x').textContent=n(Fx,'N',1);$('#r1y').textContent=n(Fy,'N',1);$('#r1w').textContent=n(W,'J',1);
+ const px=150,py=176,k=2.5,ex=px+F*k*c,ey=py-F*k*s;
+ let g=`<rect x="0" y="200" width="520" height="60" style="fill:var(--line)" opacity=".5"/><line x1="0" y1="200" x2="520" y2="200" stroke="currentColor" stroke-width="1.5"/>`;
+ g+=`<rect x="54" y="158" width="96" height="34" rx="8" style="fill:var(--aqua)" opacity=".85"/><path d="M48 198 H156 q10 0 12 -10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="92" cy="146" r="9" fill="#ffcfb0"/><path d="M92 155 v8" stroke="#0a4fa3" stroke-width="7"/>`;
+ g+=`<line x1="${px}" y1="${py}" x2="${px+215*c}" y2="${py-215*s}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="2 5"/>`;
+ if(F>0){g+=`<line x1="${ex}" y1="${ey}" x2="${px+Fx*k}" y2="${py}" stroke="var(--mut)" stroke-dasharray="4 4"/><line x1="${ex}" y1="${ey}" x2="${px}" y2="${ey}" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
+  g+=arrow(px,py,px+Fx*k,py,'var(--fx)',5)+arrow(px,py,px,ey,'var(--aqua)',5)+arrow(px,py,ex,ey,'var(--acc)',5);
+  g+=T(ex+8,ey-6,'F = '+F+' N','font-weight="600"')+(Fx>3?T(px+Fx*k-34,py+20,'Fₓ'):'')+(Fy>3?T(px-28,(py+ey)/2+5,'F<tspan baseline-shift="sub" font-size="11">y</tspan>'):'');}
+ if(a>0&&a<90)g+=`<path d="M${px+38} ${py} A38 38 0 0 0 ${px+38*c} ${py-38*s}" fill="none" stroke="currentColor" stroke-width="1.5"/>`+T(px+44,py-8,a+'°','font-size="13"');
+ const x2=54+d/20*430;g+=arrow(54,232,x2,232,'currentColor',2)+`<line x1="54" y1="224" x2="54" y2="240" stroke="currentColor" stroke-width="2"/>`+T(Math.min(x2,430)-70,252,'Δx = '+d+' m');
+ $('#s1svg').innerHTML=g;
+ $('#r1n').textContent=a===90?'Kuvvet yer değiştirmeye dik: hiç iş yapmaz. Kızak bu kuvvetle ilerletilemez.':a===0?'Kuvvetin tamamı hareket doğrultusunda: W = F · Δx.':(a===37||a===53?'37° ve 53° için ders kitabındaki yuvarlak değerler (0,8 ve 0,6) kullanıldı. ':'')+`Kuvvetin yalnızca %${fmt(c*100,0)}’i kadarlık bileşeni iş yapıyor.`;}
+bind(['#s1F','#s1a','#s1d'],sim1);
+$$('#sim1 [data-a]').forEach(b=>b.addEventListener('click',()=>{$('#s1a').value=b.dataset.a;sim1();}));
+
+
+// ---------- ek: sin–cos üçgeni ----------
+function simT(){const a=+$('#ta').value,F=+$('#tF').value;$('#ota').textContent=a+'°';$('#otF').textContent=F+' N';
+ const c=COS[a]??Math.cos(a*Math.PI/180),s=SIN[a]??Math.sin(a*Math.PI/180),k=2.6,ox=40,oy=285,ax=ox+F*k*c,by=oy-F*k*s,Fx=F*c,Fy=F*s;
+ let g=`<line x1="20" y1="${oy}" x2="500" y2="${oy}" stroke="var(--line)" stroke-width="1.5"/>`;
+ if(a>0&&a<90)g+=`<polygon points="${ox},${oy} ${ax},${oy} ${ax},${by}" style="fill:color-mix(in srgb,var(--aqua) 14%,transparent)"/>`;
+ if(a<90&&Fx>0.5)g+=`<line x1="${ox}" y1="${oy}" x2="${ax}" y2="${oy}" style="stroke:var(--fx)" stroke-width="6" stroke-linecap="round"/>`;
+ if(a>0&&Fy>0.5)g+=`<line x1="${ax}" y1="${oy}" x2="${ax}" y2="${by}" style="stroke:var(--aqua)" stroke-width="6" stroke-linecap="round"/>`;
+ g+=arrow(ox,oy,ax,by,'var(--acc)',5);
+ if(a>0&&a<90&&Fx>16&&Fy>16)g+=`<path d="M${ax-12} ${oy} v-12 h12" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+ if(a>0&&a<90){const h=a*Math.PI/360;g+=`<path d="M${ox+44} ${oy} A44 44 0 0 0 ${ox+44*c} ${oy-44*s}" fill="none" stroke="currentColor" stroke-width="1.5"/>`+T(ox+60*Math.cos(h)-4,oy-60*Math.sin(h)+6,'α','font-weight="600"');}
+ const mx=(ox+ax)/2;
+ const hl='hipotenüs = F = '+F+' N';g+=(ax-14-hl.length*8.4<4)?T(ax+18,by+6,hl,'font-weight="600" style="fill:var(--acc)"'):T(ax-14,by-16,hl,'text-anchor="end" font-weight="600" style="fill:var(--acc)"');
+ if(Fx>0.5)g+=T(Math.max(ox,mx-50),oy+22,'komşu = Fₓ = '+fmt(Fx,1)+' N','style="fill:var(--fx)" font-weight="600"');
+ if(Fy>0.5)g+=T(ax+10,(oy+by)/2+5,'karşı = F','style="fill:var(--aqua)" font-weight="600"')+`<text x="${ax+76}" y="${(oy+by)/2+9}" font-size="11" style="fill:var(--aqua)">y</text>`+T(ax+84,(oy+by)/2+5,' = '+fmt(Fy,1)+' N','style="fill:var(--aqua)" font-weight="600"');
+ g+=`<circle cx="${ax}" cy="${by}" r="10" style="fill:var(--acc)" opacity=".35"/>`;
+ $('#tsvg').innerHTML=g;
+ const rnd=(a===37||a===53)?'<p class="k">37° ve 53° için ders kitabındaki yuvarlak değerler kullanıldı.</p>':'';
+ $('#tout').innerHTML=`<div class="read"><div><small>cos α = komşu / hipotenüs</small><b class="fxc">${fmt(c,2)}</b><small>${fmt(Fx,1)} / ${F}</small></div><div><small>sin α = karşı / hipotenüs</small><b style="color:var(--aqua)">${fmt(s,2)}</b><small>${fmt(Fy,1)} / ${F}</small></div><div><small>Pisagor: Fₓ² + F<sub>y</sub>²</small><b class="acc">${fmt(Fx*Fx+Fy*Fy,0)}</b><small>F² = ${F*F}</small></div></div>`+rnd;}
+bind(['#ta','#tF'],simT);
+$$('#v-trig [data-ta]').forEach(b=>b.addEventListener('click',()=>{$('#ta').value=b.dataset.ta;simT();}));
+const tsv=$('#tsvg');let tdrag=false;
+function tAt(e){const p=svgPt(tsv,e),dx=Math.max(0,p.x-40),dy=Math.max(0,285-p.y);let a=Math.round(Math.atan2(dy,dx)*180/Math.PI),F=Math.round(Math.hypot(dx,dy)/2.6/5)*5;F=Math.max(10,Math.min(100,F));a=Math.max(0,Math.min(90,a));
+ for(const sp of [30,37,45,53,60])if(Math.abs(a-sp)<=1)a=sp;$('#ta').value=a;$('#tF').value=F;simT();}
+tsv.addEventListener('pointerdown',e=>{tdrag=true;tsv.setPointerCapture(e.pointerId);tAt(e);});
+tsv.addEventListener('pointermove',e=>{if(tdrag)tAt(e);});
+['pointerup','pointercancel'].forEach(t=>tsv.addEventListener(t,()=>{tdrag=false;}));
+
+// ---------- 2: F–x düzenleyici ----------
+const PRES=[
+ {n:'Sabit kuvvet',s:[[0,10,20,20],[10,20,20,20],[20,30,20,20],[30,40,20,20]]},
+ {n:'Düzgün artan (koli)',s:[[0,5,0,25],[5,10,25,50],[10,15,0,0],[15,20,0,0]],sl:true},
+ {n:'Hokey diski',s:[[0,18,40,40],[18,40,-10,-10]]},
+ {n:'Bisiklet antrenmanı',s:[[0,18,60,60],[18,33,90,90],[33,51,-120,-120],[51,59,-30,-30]]},
+ {n:'Kızak (iki kişi iterse)',s:[[0,80,90,90],[80,100,50,50],[100,120,0,0]]},
+ {n:'Boş grafik',s:[0,5,10,15,20,25,30,35].map(x=>[x,x+5,0,0])}];
+let fx={segs:[],fm:50,geo:null,drag:null};
+$('#s2pre').innerHTML=PRES.map((p,i)=>`<button class="btn" data-p="${i}">${p.n}</button>`).join('');
+function loadPre(i){const p=PRES[i];fx.segs=p.s.map(s=>s.slice());fx.fm=niceMax(Math.max(30,...fx.segs.flatMap(s=>[Math.abs(s[2]),Math.abs(s[3])])));
+ $('#s2slope').checked=!!p.sl;$$('#s2pre .btn').forEach((b,j)=>b.classList.toggle('sel',j===i));
+ const st=fx.fm>=100?10:5;
+ $('#s2tab').innerHTML=`<tr><th class="k" style="text-align:left">Aralık (m)</th><th class="k">F başta (N)</th><th class="k">F sonda (N)</th><th class="k">İş (J)</th><th class="k" style="text-align:left">Hareket (+x yönünde)</th></tr>`+
+  fx.segs.map((s,j)=>`<tr style="border-top:1px solid var(--line)"><td>${s[0]}–${s[1]}</td><td><input class="n" type="number" step="${st}" min="${-fx.fm}" max="${fx.fm}" data-j="${j}" data-e="0" style="width:5.5em" aria-label="${s[0]}–${s[1]} m başlangıç kuvveti"></td><td><input class="n" type="number" step="${st}" min="${-fx.fm}" max="${fx.fm}" data-j="${j}" data-e="1" style="width:5.5em" aria-label="${s[0]}–${s[1]} m bitiş kuvveti"></td><td class="w" style="text-align:right;font-weight:600"></td><td class="m"></td></tr>`).join('');
+ drawFx(true);}
+function motion(a,b){if(a===0&&b===0)return 'Hız değişmez';if(a>=0&&b>=0)return 'Hızlanır';if(a<=0&&b<=0)return 'Yavaşlar';return a>0?'Önce hızlanır, sonra yavaşlar':'Önce yavaşlar, sonra hızlanır';}
+function drawFx(tab){const r=fxInner(fx.segs,{W:520,H:300,range:[-fx.fm,fx.fm],labels:true,handles:true});fx.geo=r;$('#s2svg').innerHTML=r.s;
+ let P=0,N=0,cum=0,min=0,minx=0;
+ fx.segs.forEach((s,j)=>{let w=0;for(const p of pieces(s)){const a=area(p);w+=a;a>0?P+=a:N+=a;cum+=a;if(cum<min-1e-9){min=cum;minx=p[1];}}
+  const row=$('#s2tab').rows[j+1];row.querySelector('.w').textContent=sg(w,1);row.querySelector('.w').className='w '+(w>0?'pos':w<0?'neg':'');row.querySelector('.m').textContent=motion(s[2],s[3]);
+  if(tab){row.querySelector('[data-e="0"]').value=s[2];row.querySelector('[data-e="1"]').value=s[3];}});
+ $('#r2p').textContent=n(P,'J',1);$('#r2n').textContent=N?sg(N,1)+' J':'0 J';$('#r2w').textContent=sg(P+N,1)+' J';
+ $('#r2warn').textContent=min<0?`Toplam iş yaklaşık ${fmt(minx,1)} m’de ${sg(min,1)} J’e düşüyor. Bu grafik cismin başlangıçta bir hızı olduğunu varsayar. Cisim başlangıçta duruyor olsaydı daha önce dururdu.`:'';}
+function setF(j,e,v){const st=fx.fm>=100?10:5;v=Math.max(-fx.fm,Math.min(fx.fm,Math.round(v/st)*st));
+ const s=fx.segs[j];if($('#s2slope').checked)s[2+e]=v;else{s[2]=v;s[3]=v;}}
+$('#s2pre').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)loadPre(+b.dataset.p);});
+$('#s2tab').addEventListener('change',e=>{const i=e.target;if(!i.dataset.j)return;const v=parseNum(i.value);if(isNaN(v))return;setF(+i.dataset.j,+i.dataset.e,v);drawFx(true);});
+const svg2=$('#s2svg');
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+function dragAt(e,start){const g2=fx.geo,p=svgPt(svg2,e);const xd=(p.x-g2.L)/(520-g2.L-g2.R)*g2.xm;
+ if(start){let j=fx.segs.findIndex(s=>xd>=s[0]&&xd<s[1]);if(j<0)j=xd<0?0:fx.segs.length-1;const s=fx.segs[j];fx.drag={j,e:xd-s[0]<s[1]-xd?0:1};}
+ const f=fx.fm-(p.y-g2.T)/(300-g2.T-g2.B)*2*fx.fm;setF(fx.drag.j,fx.drag.e,f);drawFx(true);}
+svg2.addEventListener('pointerdown',e=>{svg2.setPointerCapture(e.pointerId);dragAt(e,true);});
+svg2.addEventListener('pointermove',e=>{if(fx.drag)dragAt(e,false);});
+['pointerup','pointercancel'].forEach(t=>svg2.addEventListener(t,()=>{fx.drag=null;}));
+loadPre(2);
+
+// ---------- 3: sürtünme ----------
+function sim3(){const F=+$('#s3F').value,f=+$('#s3f').value,d=+$('#s3d').value;
+ $('#o3F').textContent=F+' N';$('#o3f').textContent=f+' N';$('#o3d').textContent=d+' m';
+ const WF=F*d,Ws=-f*d,dE=(F-f)*d;$('#r3a').textContent=n(WF,'J');$('#r3b').textContent=Ws?sg(Ws)+' J':'0 J';$('#r3c').textContent=sg(dE)+' J';
+ let s=`<line x1="0" y1="112" x2="520" y2="112" stroke="currentColor" stroke-width="1.5"/><rect x="0" y="112" width="520" height="38" style="fill:var(--line)" opacity=".5"/>`;
+ s+=`<rect x="230" y="58" width="90" height="54" rx="6" style="fill:var(--aqua)" opacity=".85"/>`+T(250,90,'kasa','font-weight="600"');
+ if(F)s+=arrow(226-F*3.2,80,226,80,'var(--pos)',5)+T(222,66,'F = '+F+' N','text-anchor="end"');
+ if(f)s+=arrow(230,104,230-f*3.2,104,'var(--neg)',5)+T(226,134,'f = '+f+' N','text-anchor="end"');
+ s+=arrow(360,40,440,40,'var(--mut)',2)+T(362,30,'hareket yönü','font-size="13"');$('#s3svg').innerHTML=s;
+ const heat=f*d,tot=WF+Math.max(0,-dE);
+ const bar=(l,v,c)=>v>0?`<div style="flex:${v};background:${c};color:#fff;padding:6px 8px;font-size:13px;min-width:0;overflow:hidden;white-space:nowrap" title="${l}">${l}: ${fmt(v)} J</div>`:'';
+ $('#s3flow').innerHTML=tot===0?'<p class="k">Kuvvet yok, iş de yok.</p>':
+  `<p class="k" style="margin:0 0 4px">Enerji nereden geliyor?</p><div style="display:flex;border-radius:10px;overflow:hidden">${bar('Antrenörün işi',WF,'var(--pos)')}${bar('Kasanın hareket enerjisindeki azalma',-Math.min(0,dE),'var(--fx)')}</div>
+   <p class="k" style="margin:10px 0 4px">Nereye gidiyor?</p><div style="display:flex;border-radius:10px;overflow:hidden">${bar('Isı (sürtünme)',heat,'var(--neg)')}${bar('Kasanın hareket enerjisindeki artış',Math.max(0,dE),'var(--fx)')}</div>
+   <p class="k">${dE>0?'Net iş pozitif: kasa hızlanıyor.':dE<0?'Net kuvvet harekete zıt: kasa yavaşlıyor (başlangıçta hızı olduğu varsayıldı).':'Net iş sıfır: kasa sabit hızla gidiyor, antrenörün bütün işi ısıya dönüşüyor.'}</p>`;}
+bind(['#s3F','#s3f','#s3d'],sim3);
+function sim3b(){let m=+$('#s3m').value,h=+$('#s3h').value,L=+$('#s3L').value;if(L<h+0.5){L=Math.ceil(h+0.5);$('#s3L').value=L;}
+ $('#o3m').textContent=m+' kg';$('#o3h').textContent=fmt(h)+' m';$('#o3L').textContent=L+' m';
+ const k=26,b=Math.sqrt(L*L-h*h),W=m*g*h,Fr=W/L,Fv=m*g,x0=24,y0=180;
+ let s=`<line x1="0" y1="${y0}" x2="520" y2="${y0}" stroke="currentColor" stroke-width="1.5"/><polygon points="${x0},${y0} ${x0+b*k},${y0} ${x0+b*k},${y0-h*k}" style="fill:var(--line)"/>`;
+ const bx=x0+b*k*.55,by=y0-h*k*.55,ang=Math.atan2(h,b);
+ s+=`<g transform="translate(${bx} ${by}) rotate(${-ang*180/Math.PI})"><rect x="-14" y="-24" width="28" height="24" rx="3" style="fill:var(--aqua)"/></g>`+arrow(bx,by-12,bx+Math.cos(ang)*60,by-12-Math.sin(ang)*60,'var(--acc)',4)+T(x0+6,y0+16,'rampa: '+fmt(Fr,1)+' N, '+L+' m');
+ const vx=Math.max(x0+b*k+70,400);s+=`<rect x="${vx-40}" y="${y0-h*k}" width="80" height="${h*k}" style="fill:var(--line)"/><rect x="${vx-14}" y="${y0-h*k-26}" width="28" height="24" rx="3" style="fill:var(--aqua)"/>`+arrow(vx,y0-h*k-26,vx,y0-h*k-80,'var(--acc)',4)+T(vx-70,y0+16,'düşey: '+fmt(Fv)+' N, '+fmt(h)+' m');
+ $('#s3bsvg').innerHTML=s;
+ const mx=Math.max(Fv,1);
+ $('#s3bout').innerHTML=`<div class="read"><div><small>Rampada kuvvet</small><b>${n(Fr,'N',1)}</b></div><div><small>Düşeyde kuvvet</small><b>${n(Fv,'N')}</b></div><div><small>İki yolda da iş</small><b class="acc">${n(W,'J')}</b></div></div><p class="k">Rampa kuvveti ${fmt(Fv/Fr,2)} kat azaltıyor, yolu da aynı oranda (${L} m / ${fmt(h)} m) uzatıyor. İş değişmiyor.</p>`;}
+bind(['#s3m','#s3h','#s3L'],sim3b);
+
+// ---------- 4: güç yarışı ----------
+let race={p1:1,p2:1,raf:0};
+function sim4draw(){const h=+$('#s4h').value,k=24,y0=280;
+ let s=`<rect x="0" y="${y0}" width="520" height="20" style="fill:var(--aqua)" opacity=".7"/><rect x="200" y="${y0-10*k-6}" width="120" height="${10*k+6}" style="fill:var(--line)"/>`;
+ for(const p of [3,5,7.5,10])s+=`<rect x="${p===h?150:186}" y="${y0-p*k-6}" width="${p===h?220:148}" height="7" rx="2" style="fill:${p===h?'var(--acc)':'var(--mut)'}" opacity="${p===h?1:.4}"/>`+T(328,y0-p*k-10,fmt(p)+' m','font-size="13"');
+ for(const x of [150,360]){s+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0-h*k}" stroke="currentColor" stroke-width="2"/><line x1="${x+22}" y1="${y0}" x2="${x+22}" y2="${y0-h*k}" stroke="currentColor" stroke-width="2"/>`;for(let y=y0-12;y>y0-h*k;y-=14)s+=`<line x1="${x}" x2="${x+22}" y1="${y}" y2="${y}" stroke="currentColor" stroke-width="1.5"/>`;}
+ const fig=(x,p,c,l)=>{const y=y0-p*h*k-36;return `<g transform="translate(${x} ${y})"><circle r="8" cy="0" fill="#ffcfb0"/><path d="M0 8 v16 M0 12 l-9 6 M0 12 l9 -6 M0 24 l-6 10 M0 24 l7 6" style="stroke:${c}" stroke-width="4" stroke-linecap="round" fill="none"/></g>`+T(x-14,y-14,l,'font-weight="600"');};
+ s+=fig(161,race.p1,'var(--acc)','Ece')+fig(371,race.p2,'var(--fx)','Can');$('#s4svg').innerHTML=s;}
+function sim4(){const h=+$('#s4h').value,m1=+$('#s4m1').value,m2=+$('#s4m2').value,t1=+$('#s4t1').value,t2=+$('#s4t2').value;
+ $('#o4m1').textContent=m1+' kg';$('#o4m2').textContent=m2+' kg';$('#o4t1').textContent=t1+' s';$('#o4t2').textContent=t2+' s';
+ const W1=m1*g*h,W2=m2*g*h,P1=W1/t1,P2=W2/t2,mw=Math.max(W1,W2),mp=Math.max(P1,P2);
+ const row=(l,v,m,c,u)=>`<div style="display:grid;grid-template-columns:4.5em minmax(0,1fr) 6.5em;gap:8px;align-items:center;margin:4px 0"><span>${l}</span><div style="height:14px;border-radius:7px;background:${c};width:${v/m*100}%"></div><b style="text-align:right">${n(v,u,0)}</b></div>`;
+ const wc=W1===W2?'İşleri eşit':W1>W2?'Ece daha çok iş yaptı':'Can daha çok iş yaptı',pc=Math.abs(P1-P2)<0.5?'güçleri eşit.':P1>P2?'Ece daha güçlü.':'Can daha güçlü.';
+ $('#s4out').innerHTML=`<p class="k" style="margin:12px 0 2px">Yapılan iş W = m·g·h</p>${row('Ece',W1,mw,'var(--acc)','J')}${row('Can',W2,mw,'var(--fx)','J')}<p class="k" style="margin:12px 0 2px">Güç P = W/t</p>${row('Ece',P1,mp,'var(--acc)','W')}${row('Can',P2,mp,'var(--fx)','W')}<p><b>${wc}, ${pc}</b></p>`;}
+function runRace(){cancelAnimationFrame(race.raf);const t1=+$('#s4t1').value,t2=+$('#s4t2').value,sc=3.5/Math.max(t1,t2);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){race.p1=race.p2=1;sim4draw();return;}
+ const t0=performance.now();const step=now=>{const tt=(now-t0)/1000/sc;race.p1=Math.min(1,tt/t1);race.p2=Math.min(1,tt/t2);sim4draw();if(race.p1<1||race.p2<1)race.raf=requestAnimationFrame(step);};race.raf=requestAnimationFrame(step);}
+bind(['#s4m1','#s4m2','#s4t1','#s4t2','#s4h'],()=>{sim4();race.p1=race.p2=1;sim4draw();});
+$('#s4go').addEventListener('click',()=>{race.p1=race.p2=0;runRace();});
+
+// ---------- 4b: fatura ----------
+const BDEF=[['Buzdolabı',150,24],['Çamaşır makinesi',800,1],['Bulaşık makinesi',1800,1],['Fırın',2500,0.5],['Televizyon',100,4],['4 LED lamba',36,5],['Bilgisayar',160,3],['Saç kurutma makinesi',1800,0.25]];
+let bill=S.bill&&Array.isArray(S.bill.rows)?S.bill:{rows:BDEF.map(r=>r.slice()),days:30,price:1.5};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function billRows(){$('#btb').innerHTML=bill.rows.map((r,i)=>`<tr data-i="${i}"><td data-l="Alet"><input class="n nm" data-k="0" value="${esc(r[0])}" aria-label="Alet adı"></td><td data-l="Güç (W)"><input class="n" data-k="1" type="text" inputmode="decimal" value="${fmt(r[1])}" aria-label="Güç"></td><td data-l="Saat/gün"><input class="n" data-k="2" type="text" inputmode="decimal" value="${fmt(r[2])}" aria-label="Günlük saat"></td><td data-l="kWh/ay" class="ke"></td><td data-l="TL/ay" class="tl"></td><td data-l="Pay"><div class="hb"></div></td><td><button class="btn" data-del aria-label="Sil" style="padding:0 14px">×</button></td></tr>`).join('');$('#bdays').value=bill.days;$('#bprice').value=fmt(bill.price);billCalc();}
+function billCalc(){const D=bill.days,pr=bill.price,v=bill.rows.map(r=>{const e=(r[1]||0)/1000*(r[2]||0)*D;return [e,e*pr];}),mx=Math.max(1e-9,...v.map(x=>x[1]));
+ $$('#btb tr').forEach((tr,i)=>{tr.querySelector('.ke').textContent=fmt(v[i][0],1);tr.querySelector('.tl').textContent=fmt(v[i][1],1);tr.querySelector('.hb').style.width=v[i][1]/mx*100+'%';});
+ const E=v.reduce((s,x)=>s+x[0],0),TL=v.reduce((s,x)=>s+x[1],0);let top=0;v.forEach((x,i)=>{if(x[1]>v[top][1])top=i;});
+ $('#bsum').innerHTML=`<div><small>Toplam enerji</small><b>${n(E,'kWh',1)}</b></div><div><small>Toplam bedel</small><b class="acc">${n(TL,'TL',1)}</b></div><div><small>En çok tüketen</small><b style="font-size:19px">${bill.rows.length?esc(bill.rows[top][0]):'–'}</b></div><div><small>Joule olarak</small><b style="font-size:19px">${fmt(E*3.6,1)} MJ</b></div>`;
+ S.bill=bill;save();}
+$('#btb').addEventListener('input',e=>{const i=e.target,tr=i.closest('tr');if(!tr||i.dataset.k==null)return;const r=bill.rows[+tr.dataset.i],k=+i.dataset.k;if(k===0)r[0]=i.value;else{const v=parseNum(i.value);r[k]=isNaN(v)?0:Math.max(0,v);}billCalc();});
+$('#btb').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;bill.rows.splice(+e.target.closest('tr').dataset.i,1);billRows();});
+$('#bdays').addEventListener('input',e=>{const v=parseNum(e.target.value);bill.days=isNaN(v)?0:Math.max(0,v);billCalc();});
+$('#bprice').addEventListener('input',e=>{const v=parseNum(e.target.value);bill.price=isNaN(v)?0:Math.max(0,v);billCalc();});
+$('#badd').addEventListener('click',()=>{bill.rows.push(['Yeni alet',100,1]);billRows();});
+$('#breset').addEventListener('click',()=>{bill={rows:BDEF.map(r=>r.slice()),days:30,price:1.5};billRows();});
+
+// ---------- 5: enerji biçimleri ----------
+const FORMS=[
+ ['Mekanik enerji','#0a8a7c','Cismin hareketinden (kinetik) ve konumundan (potansiyel) kaynaklanan enerjilerin toplamıdır.','Kayakçı, barajdaki su, tramplenden atlayan sporcu.'],
+ ['Kimyasal enerji','#b5651d','Moleküllerin kimyasal bağlarında depolanır, kimyasal tepkimeyle açığa çıkar.','Pil, akü, yakıt ve besinler. Kahvaltın da kulaçlarının yakıtıdır.'],
+ ['Nükleer enerji','#7a4fd0','Atom çekirdeğinden elde edilir: Güneş’te hafif çekirdekler birleşir, santrallerde uranyum gibi ağır çekirdekler bölünür.','Reaktörde açığa çıkan ısı buhar üretir, buhar türbini döndürür. Tıpta ve uzay çalışmalarında da kullanılır.'],
+ ['Isı','#d23a2f','Sıcaklıkları farklı maddeler arasında aktarılan enerjidir. Taneciklerin kinetik ve potansiyel enerjilerinin toplamına iç enerji denir.','Birimi joule, günlük hayatta kalori de kullanılır. Mutlak sıfır −273,15 °C = 0 K.'],
+ ['Işık','#e0a800','Bir kaynaktan dalgalar hâlinde yayılan elektromanyetik enerjidir ve boşlukta da yayılır. Göz 380–700 nm arasını görür.','Fotosentezde kimyasal enerjiye, güneş panelinde elektriğe dönüşür.'],
+ ['Ses','#1f5fd1','Maddedeki taneciklerin titreşmesiyle oluşur ve dalga hâlinde yayılır. Maddesel ortam ister, boşlukta yayılmaz.','Yayılırken tanecikler yer değiştirmez, enerji aktarılır. Ultrason ve mikrofon sesin enerjisinden yararlanır.'],
+ ['Elektrik enerjisi','#0aa2c0','Potansiyel fark altında yüklerin (elektron, iyon) hareketiyle ortaya çıkar. Kolayca başka biçimlere dönüştüğü için en çok kullanılan biçimdir.','Termik, nükleer ve yenilenebilir kaynaklardan üretilen ikincil bir enerjidir.']];
+$('#forms').innerHTML=FORMS.map(f=>`<div class="fc"><h4><i style="background:${f[1]}"></i>${f[0]}</h4><p>${f[2]}</p><p class="ex2">${f[3]}</p></div>`).join('');
+const EF=['Mekanik','Kimyasal','Nükleer','Isı','Işık','Ses','Elektrik'];
+const CH=[
+ {n:'Yüzücünün kulaçları',d:'Yüzücü kahvaltıdan aldığı enerjiyle kulaç atıyor, bir süre sonra vücudu ısınıyor.',s:[['Besindeki enerji',['Kimyasal']],['Kulaçlardaki hareket',['Mekanik']],['Kayıp',['Isı']]],e:'Besinlerdeki kimyasal enerji kaslarda mekanik enerjiye dönüşür. Bir kısmı ısı olarak açığa çıkar.'},
+ {n:'Vantilatör',d:'Prize takılı vantilatör odadaki havayı hareket ettiriyor.',s:[['Prizden gelen',['Elektrik']],['Pervane ve hava',['Mekanik']],['Kayıp 1',['Isı','Ses'],'k'],['Kayıp 2',['Isı','Ses'],'k']],e:'Elektrik enerjisi motorda mekanik enerjiye dönüşür. Motor ısınır ve uğultu çıkarır: kayıplar ısı ve ses.'},
+ {n:'Saç kurutma makinesi',d:'Makine hem sıcak hava üflüyor hem de fanı dönüyor.',s:[['Prizden gelen',['Elektrik']],['Yararlı 1',['Isı','Mekanik'],'y'],['Yararlı 2',['Isı','Mekanik'],'y'],['Kayıp',['Ses']]],e:'Elektrik enerjisi ısıya (rezistans) ve mekanik enerjiye (fan) dönüşür. Çıkan gürültü ise ses biçiminde kayıptır.'},
+ {n:'Telefonu şarj etmek',d:'Telefon prize takılı şarj aletiyle şarj ediliyor, şarj aleti ılık hâle geliyor.',s:[['Prizden gelen',['Elektrik']],['Bataryada depolanan',['Kimyasal']],['Kayıp',['Isı']]],e:'Elektrik enerjisi bataryada kimyasal enerji olarak depolanır. Isınma, dönüşümde kayıp olduğunu gösterir.'},
+ {n:'Akü ve araç farı',d:'Motor kapalıyken araç farları aküyle yanıyor.',s:[['Aküde depolanan',['Kimyasal']],['Kablolarda taşınan',['Elektrik']],['Farda istenen',['Işık']],['Kayıp',['Isı']]],e:'Kimyasal enerji elektrik enerjisine, o da farda ışığa dönüşür. Ampul ısınır: kayıp ısıdır.'},
+ {n:'Hidroelektrik santral',d:'Barajda biriken su borulardan akarak türbinleri döndürüyor.',s:[['Yüksekteki su',['Mekanik']],['Dönen türbin',['Mekanik']],['Jeneratör çıkışı',['Elektrik']],['Kayıp',['Isı','Ses']]],e:'Suyun konumundan dolayı sahip olduğu potansiyel enerji (mekanik) harekete, türbinde de elektrik enerjisine dönüşür.'},
+ {n:'Nükleer santral',d:'Reaktördeki çekirdek tepkimeleri suyu buhara çeviriyor, buhar türbini döndürüyor.',s:[['Reaktörde',['Nükleer']],['Buhar',['Isı']],['Türbin',['Mekanik']],['Jeneratör çıkışı',['Elektrik']]],e:'Nükleer → ısı → mekanik → elektrik. Ünite sonu sorularında bu sıra sık çıkar.'},
+ {n:'Güneş paneli',d:'Havuzun pompası, çatıdaki güneş panellerinden gelen elektrikle çalışıyor.',s:[['Güneşten gelen',['Işık']],['Panelin ürettiği',['Elektrik']],['Kayıp',['Isı']]],e:'Panel ışık enerjisini elektriğe çevirir. Işığın bir kısmı paneli ısıtır.'},
+ {n:'Fotosentez',d:'Yaprak güneş ışığıyla besin üretiyor.',s:[['Güneşten gelen',['Işık']],['Besinde depolanan',['Kimyasal']]],e:'Bitkiler ışık enerjisini kimyasal enerji olarak depolar. Bu, ekosistemin temel enerji kaynağıdır.'},
+ {n:'Elektrikli araç fren yapıyor',d:'Elektrikli araç yavaşlarken motoru jeneratör gibi çalışıyor.',s:[['Hareketli araç',['Mekanik']],['Motor/jeneratör çıkışı',['Elektrik']],['Bataryada depolanan',['Kimyasal']]],e:'Hareket enerjisi elektriğe, sonra bataryada kimyasal enerjiye dönüşür. Enerji geri kazanılır.'},
+ {n:'Benzinli araç fren yapıyor',d:'Fren balataları diske sürtünerek aracı yavaşlatıyor.',s:[['Hareketli araç',['Mekanik']],['Balatalar ısınır',['Isı']]],e:'Hareket enerjisi sürtünmeyle ısıya dönüşür ve kullanılamaz.'},
+ {n:'Mikrofon',d:'Konuşmacının sesi mikrofonla hoparlöre aktarılıyor.',s:[['Konuşmacının sesi',['Ses']],['Mikrofon çıkışı',['Elektrik']]],e:'Piezoelektrik malzeme ses titreşimleriyle elektrikle yüklenir: ses → elektrik.'}];
+$('#chsel').innerHTML=CH.map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
+function chainLoad(){const c=CH[+$('#chsel').value];$('#chdesc').textContent=c.d;$('#chfb').innerHTML='';
+ $('#chain').innerHTML=c.s.map((s,i)=>`${i&&!s[0].startsWith('Kayıp')&&!s[0].startsWith('Yararlı 2')?'<span class="ar">→</span>':''}<div class="sl"><span>${s[0]}</span><select class="n" data-i="${i}" aria-label="${s[0]}"><option value="">Seç…</option>${EF.map(e=>`<option>${e}</option>`).join('')}</select></div>`).join('');}
+$('#chsel').addEventListener('change',chainLoad);
+$('#chnext').addEventListener('click',()=>{const s=$('#chsel');s.value=(+s.value+1)%CH.length;chainLoad();});
+$('#chok').addEventListener('click',()=>{const c=CH[+$('#chsel').value],sels=$$('#chain select'),vals=sels.map(x=>x.value);let all=true;
+ sels.forEach((x,i)=>{const s=c.s[i];let ok=s[1].includes(vals[i]);if(ok&&s[2])ok=!vals.some((v,j)=>j!==i&&c.s[j][2]===s[2]&&v===vals[i]);x.classList.toggle('ok',ok);x.classList.toggle('no',!ok);if(!ok)all=false;});
+ $('#chfb').innerHTML=(all?'<b class="pos">Tamamı doğru.</b> ':'<b class="neg">Kırmızı kutuları tekrar düşün.</b> ')+(all?c.e:'');});
+chainLoad();
+
+// ---------- alıştırma ----------
+let pTopic='all',lastPool=null;
+function bank(t,used){if(t==='t5'||Math.random()>=0.65){const l=POOL[t].filter(q=>q!==lastPool&&!(used&&used.has(q.id)));const q=pick(l.length?l:POOL[t]);lastPool=q;used&&used.add(q.id);return q;}return pick(G[t])();}
+$('#ptopics').innerHTML=[['all','Hepsi karışık'],...Object.entries(TOP)].map(([k,v])=>`<button class="btn" data-t="${k}">${v}</button>`).join('');
+function pScore(){$('#pscore').innerHTML=Object.entries(TOP).map(([k,v])=>{const [c,a]=S.prac[k]||[0,0];return `<div><small>${v}</small><b>${a?Math.round(c/a*100)+'%':'–'}</b> <span class="k">${c} / ${a} doğru</span><div class="bar"><i style="width:${a?c/a*100:0}%"></i></div></div>`;}).join('');
+ $$('#ptopics .btn').forEach(b=>b.classList.toggle('sel',b.dataset.t===pTopic));}
+function pNext(t){const tt=t||(pTopic==='all'?pick(Object.keys(TOP)):pTopic);const q=bank(tt);$('#pcard').innerHTML='';
+ mountQ(q,$('#pcard'),{next:()=>pNext(),onDone(ok){const r=S.prac[q.t]||[0,0];r[1]++;if(ok)r[0]++;S.prac[q.t]=r;save();pScore();renderNav('alistirma');}});}
+$('#ptopics').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;pTopic=b.dataset.t;pScore();pNext();});
+$('#pweak').addEventListener('click',()=>{let w='t1',wr=2;for(const k in TOP){const [c,a]=S.prac[k]||[0,0];const r=a<3?-1+a/10:c/a;if(r<wr){wr=r;w=k;}}pTopic=w;pScore();pNext(w);});
+$('#preset').addEventListener('click',()=>{S.prac={};save();pScore();renderNav('alistirma');});
+
+// ---------- deneme ----------
+let EX=null;
+function exNew(){const used=new Set(),qs=[];for(const t of Object.keys(TOP))for(let i=0;i<2;i++)qs.push(bank(t,used));
+ const op=shuffle(OPEN).slice(0,2);const host=$('#exam');host.innerHTML='';EX={items:[],op:op.map(()=>null),done:false};
+ qs.forEach((q,i)=>EX.items.push(mountQ(q,host,{mode:'exam',num:i+1})));
+ op.forEach((o,i)=>{const d=document.createElement('div');d.className='q open';d.innerHTML=`<div class="qh"><b>${11+i}.</b><span>Açık uçlu · 10 puan</span></div><p class="qt">${o.q}</p><p class="k">Cevabını kâğıda yaz. Sınavı bitirince örnek cevapla karşılaştırıp kendini puanla.</p><div class="ma"><b>Örnek cevap</b><p>${o.ma}</p><div class="row" data-o="${i}"><span class="k">Kendi puanın:</span><button class="btn" data-s="1">Tam (10)</button><button class="btn" data-s="0.5">Kısmen (5)</button><button class="btn" data-s="0">Eksik (0)</button></div></div>`;host.appendChild(d);});
+ const f=document.createElement('div');f.innerHTML=`<div class="row" style="margin-top:20px"><button class="btn pri" id="exfin">Sınavı bitir ve puanla</button></div><div id="exres"></div>`;host.appendChild(f);
+ $('#exfin').addEventListener('click',exFinish);}
+function exFinish(){if(!EX||EX.done)return;EX.done=true;$('#exfin').disabled=true;
+ const res=EX.items.map(it=>it.grade());EX.res=res;$$('#exam .open').forEach(d=>d.classList.add('rev'));exScore();
+ $('#exres').scrollIntoView({behavior:'smooth',block:'start'});}
+function exScore(){const c=EX.res.filter(Boolean).length,os=EX.op.reduce((s,v)=>s+(v||0),0),pts=c*8+os*10,pend=EX.op.some(v=>v==null);
+ const by=Object.keys(TOP).map((t,i)=>[TOP[t],(EX.res[i*2]?1:0)+(EX.res[i*2+1]?1:0)]);
+ $('#exres').innerHTML=`<h3>Sonuç</h3><div class="res"><div><small class="k">Puan</small><b class="acc">${pts} / 100</b><span class="k">${pend?'Açık uçluları puanlayınca kesinleşir':'Kesin'}</span></div><div><small class="k">Test</small><b>${c} / 10</b></div><div><small class="k">Açık uçlu</small><b>${fmt(os*10)} / 20</b></div></div>`+
+  `<p class="k">Konulara göre: ${by.map(([t,v])=>`${t} <b class="${v===2?'pos':v===0?'neg':''}">${v}/2</b>`).join(' · ')}</p>`+
+  (by.some(x=>x[1]<2)?`<p>Eksik çıkan konular için alıştırma bankasında “En zayıf konudan soru getir” düğmesini kullanabilirsin.</p>`:'<p>Test bölümünde tam isabet.</p>');
+ if(!pend&&(S.best==null||pts>S.best)){S.best=pts;save();}$('#exbest').textContent=S.best!=null?'En iyi puanın: '+S.best:'';}
+$('#exam').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||!EX||!EX.done)return;const r=b.closest('[data-o]');EX.op[+r.dataset.o]=+b.dataset.s;r.querySelectorAll('.btn').forEach(x=>x.classList.toggle('sel',x===b));exScore();});
+$('#exnew').addEventListener('click',exNew);
+
+// ---------- başlat ----------
+Object.assign(DRAW,{is:sim1,trig:simT,grafik:()=>drawFx(false),enerji:()=>{sim3();sim3b();},guc:()=>{sim4();sim4draw();},alistirma:()=>{if(!$('#pcard').children.length){pScore();pNext();}},deneme:()=>{if(!EX)exNew();$('#exbest').textContent=S.best!=null?'En iyi puanın: '+S.best:'';}});
+sim1();sim3();sim3b();sim4();sim4draw();billRows();pScore();
+show();
+}</script>
+</body></html>
