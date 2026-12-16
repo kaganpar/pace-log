@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5cab">
+<title>Aralık Yarış Planı</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #18202b;
+    --muted: #5d6877;
+    --line: #e1e6ee;
+    --accent: #0b5cab;
+    --accent-soft: #e6f0fb;
+    --race: #c2410c;
+    --race-soft: #fff1e8;
+    --ok: #15803d;
+    --warn-soft: #fff7e0;
+    --warn: #a16207;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b;
+      --card: #18202b;
+      --text: #e8edf4;
+      --muted: #9aa6b6;
+      --line: #2a3442;
+      --accent: #5aa7f0;
+      --accent-soft: #1b2b3f;
+      --race: #fb923c;
+      --race-soft: #2d1d12;
+      --ok: #4ade80;
+      --warn-soft: #2b2412;
+      --warn: #facc15;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 14px 16px 10px;
+    padding-top: calc(14px + env(safe-area-inset-top));
+  }
+  header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+  header p { margin: 2px 0 0; font-size: 13px; opacity: .85; }
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav button {
+    flex: 0 0 auto;
+    border: 0; background: none; color: var(--muted);
+    font: inherit; font-size: 15px; font-weight: 600;
+    padding: 12px 14px;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+  }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+  main { padding: 14px 16px 40px; max-width: 720px; margin: 0 auto; }
+  section { display: none; }
+  section.active { display: block; }
+  h2 { font-size: 18px; margin: 6px 0 10px; }
+  .note { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .day summary {
+    list-style: none;
+    padding: 12px 14px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .day summary::-webkit-details-marker { display: none; }
+  .day .date { font-weight: 700; min-width: 0; }
+  .day .sub { color: var(--muted); font-size: 14px; }
+  .day .grow { flex: 1; min-width: 0; }
+  .badge {
+    font-size: 12px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    white-space: nowrap;
+  }
+  .badge.race { background: var(--race-soft); color: var(--race); }
+  .badge.today { background: var(--accent); color: #fff; }
+  .day.is-today { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .day .count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  ul.items { list-style: none; margin: 0; padding: 0 14px 10px; }
+  ul.items li {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 9px 0;
+    border-top: 1px solid var(--line);
+  }
+  ul.items li .t {
+    flex: 0 0 92px;
+    font-variant-numeric: tabular-nums;
+    font-size: 14px; color: var(--muted);
+    padding-top: 1px;
+  }
+  ul.items li .x { flex: 1; min-width: 0; }
+  ul.items li.key .x { font-weight: 700; }
+  ul.items li.race .x { color: var(--race); font-weight: 700; }
+  ul.items li input { width: 22px; height: 22px; margin: 0; flex: 0 0 22px; accent-color: var(--ok); }
+  ul.items li.done .x, ul.items li.done .t { text-decoration: line-through; opacity: .55; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-top: 1px solid var(--line); }
+  th { font-weight: 700; width: 38%; }
+  .card > table tr:first-child th, .card > table tr:first-child td { border-top: 0; }
+  .card h3 { margin: 0; padding: 12px 14px 4px; font-size: 16px; }
+  .warn { background: var(--warn-soft); border-color: transparent; }
+  .warn p, .warn li { color: var(--text); }
+  .card p { margin: 0; padding: 10px 14px; }
+  .card ul.plain { margin: 0; padding: 4px 14px 12px 32px; }
+  .card ul.plain li { margin: 6px 0; }
+  .reset { margin-top: 8px; font: inherit; font-size: 14px; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aralık Yarış Planı</h1>
+  <p>14–28 Aralık · Antalya · Seçme (17–20) ve Şampiyona (22–26)</p>
+</header>
+
+<nav id="tabs">
+  <button data-tab="gunler" class="active">Günler</button>
+  <button data-tab="sabah">Yarış sabahı</button>
+  <button data-tab="aksam">Akşam Seansı</button>
+  <button data-tab="kurallar">Kurallar</button>
+  <button data-tab="canta">Çanta Kontrol</button>
+  <button data-tab="market">Market</button>
+  <button data-tab="dikkat">Dikkat</button>
+</nav>
+
+<main>
+  <section id="gunler" class="active">
+    <p class="note">Bugünün kartı otomatik açılır. Yaptıklarını işaretle, bu telefonda saklanır. Yarış saatleri tahminidir: start listeleri çıkınca o sabahki her adımı aynı miktarda kaydır.</p>
+    <div id="days"></div>
+    <button class="reset" id="reset">İşaretleri sıfırla</button>
+  </section>
+
+  <section id="sabah">
+    <h2>Yarış sabahı</h2>
+    <p class="note">T = sabah bireysel yarışın saati. Havuz ısınması iki yarışmada da yaklaşık 07:30–08:45.</p>
+    <div class="card"><table>
+      <tr><th>T − 3½ / 3 saat</th><td>Kahvaltı (alıştığı gevrek + süt) + Multivitamin ×2 + D Vit jel</td></tr>
+      <tr><th>Sabah</th><td><b>WUP</b> şişesini buzdolabından al (yatmadan önce hazırlandı), yanına <b>hazır su</b> al (1,5 L şişe). Çantaya 50 g kuru üzüm (1 avuç) + 1 muz. LB şişesi öğlen otelde hazırlanır</td></tr>
+      <tr><th>Havuz ısınması</th><td>WUP şişesinden küçük yudumlar, susadıkça su. <b>Sabah WUP'un en fazla yarısı</b>, kalanı akşam seansına</td></tr>
+      <tr><th>T − 60 dk</th><td><b>Kafein 200 mg</b>, su şişesinden ~200 ml ile</td></tr>
+      <tr><th>T − 60 dk → T</th><td>Sıcak kal, kara ısınması. WUP veya su, susadıkça</td></tr>
+      <tr><th>T − 15 dk</th><td>Tuvalet</td></tr>
+      <tr><th>T − 10 / 5 dk</th><td>Ağız çalkalama: WUP şişesinden küçük bir yudum, 5–10 sn çalkala, yut veya tükür</td></tr>
+      <tr><th>T</th><td><b>Bireysel yarış</b></td></tr>
+      <tr><th>Bayraktan önce</th><td>Sadece WUP veya sudan küçük yudumlar. Startan 5–10 dk önce çalkalama. İkinci kafein yok</td></tr>
+      <tr><th>Son sabah yarışından 30–60 dk sonra</th><td><b>50 g kuru üzüm (1 avuç) + 1 muz</b>, su ile (~65 g karbonhidrat)</td></tr>
+      <tr><th>~12:30</th><td><b>Süt ürünsüz öğle yemeği</b> (süt, yoğurt, ayran, peynir, cacık, kremalı sos yok): pirinç, makarna, ekmek + tavuk, balık veya hindi füme, sebze. Otelde LB şişesini hazırla, 1 saat sonra içmeye başla</td></tr>
+    </table></div>
+  </section>
+
+  <section id="aksam">
+    <h2>Akşam finalleri ve bayraklar</h2>
+    <p class="note">Final seansı 17:00'de (26 Aralık 16:00) başlar, havuz yaklaşık 90 dk önce açılır. Finaller ve akşam bayrakları ikinci hedef: Lactat Buffer ya da kafein eklenmez.</p>
+    <div class="card"><table>
+      <tr><th>~13:30–15:30</th><td>Günlük Lactat Buffer: LB şişesini otelde hazırla (35 g, ~1 L su). Havuza erken çıkılacaksa şişeyi yanına al, orada bitir</td></tr>
+      <tr><th>~15:30 (acıkırsa)</th><td><b>½ paket Eti Gong + 2 mandalina</b> (~43 g karbonhidrat). Alternatif: 1 avuç kuru üzüm (50 g). Süt ürünü yok. Final yoksa gerekmez</td></tr>
+      <tr><th>Akşam ısınması</th><td>WUP şişesinin sabahtan kalan yarısı, <b>su ekleme</b>. Susadıkça hazır sudan iç</td></tr>
+      <tr><th>Her startan 5–10 dk önce</th><td>Ağız çalkalama: WUP şişesinden küçük bir yudum, yut veya tükür</td></tr>
+      <tr><th>Final ve bayraklar</th><td><b>İkinci kafein yok</b></td></tr>
+      <tr><th>Son yarıştan hemen sonra</th><td>Sadece yemek gecikecekse: 1 muz veya 200 ml meyve suyu (nektar da olur)</td></tr>
+      <tr><th>Son yarıştan sonra 90 dk içinde</th><td><b>Akşam yemeği + Balık yağı + Vişne hapı</b>, yemekten sonra <b>Kreatin 2 ölçek (3 g)</b>. Doyurucu: pirinç, makarna veya patates + tavuk, balık veya et. 1 porsiyon süt ürünü olabilir (bir kase yoğurt, bir bardak ayran, cacık veya biraz peynir), fazlası değil</td></tr>
+      <tr><th>Yatmadan önce</th><td><b>Theragun</b></td></tr>
+    </table></div>
+  </section>
+
+  <section id="kurallar">
+    <h2>Günlük kurallar</h2>
+    <div class="card"><table>
+      <tr><th>Lactat Buffer (LB)</th><td><b>14–25 Aralık her gün 35 g, ~1000 ml su.</b> Öğle yemeğinden 1 saat sonra başla, ~2 saatte küçük yudumlarla iç. Son doz 25 Aralık</td></tr>
+      <tr><th>Öğle yemeği</th><td><b>LB günlerinde süt ürünsüz:</b> süt, yoğurt, ayran, peynir (kaşar, beyaz peynir, lor), cacık, kremalı sos, sütlü tatlı yok</td></tr>
+      <tr><th>Süt ürünleri ve multivitamin</th><td>LB başlamadan 2 saat önceden, bittikten 1–2 saat sonrasına kadar yok</td></tr>
+      <tr><th>Multivitamin ×2 + D Vit jel</th><td>Kahvaltıda, 26 Aralık'a kadar</td></tr>
+      <tr><th>Balık yağı</th><td>Akşam yemeğinde 1 kapsül, 26 Aralık'a kadar</td></tr>
+      <tr><th>Vişne hapı</th><td>Akşam yemeğinde 2 tablet (Horbäach), 28 Aralık'a kadar</td></tr>
+      <tr><th>Kreatin</th><td><b>Her akşam yemekten sonra 2 ölçek</b> (SPONSER, toplam 3 g). Yarış günleri dahil, ara vermeden</td></tr>
+      <tr><th>Kafein</th><td>Sabah bireysel yarıştan 60 dk önce 1 kapsül (200 mg). Günde sadece 1. Yarış günleri kahve, çay, kola, enerji içeceği yok</td></tr>
+      <tr><th>Sabah yarışından sonra</th><td><b>50 g kuru üzüm (1 avuç) + 1 muz</b>, 30–60 dk içinde, su ile. Üzümü bir gece önceden poşetle</td></tr>
+      <tr><th>Finalden önce (~15:30, acıkırsa)</th><td>½ paket Eti Gong + 2 mandalina. Alternatif: 1 avuç kuru üzüm (50 g). Tam paket Gong sadece final olmayan günlerde</td></tr>
+      <tr><th>Akşam finallerinden sonra</th><td>Ara öğün gerekmez: 90 dk içinde akşam yemeği. Yemek gecikirse muz veya 200 ml meyve suyu (nektar da olur)</td></tr>
+      <tr><th>Tuzlu kuruyemiş</th><td><b>Tüketilmeyecek</b> (LB zaten çok tuz veriyor)</td></tr>
+      <tr><th>Antalya'da 3 şişe</th><td><b>LB</b> (1 L): öğle yemeğinden sonra otelde hazırla, sadece Lactat Buffer, hepsini iç. <b>WUP</b> (750 ml): <b>yarış günleri 2 Carb3+</b>, <b>yarış olmayan günler (16, 17, 21 Aralık) 1 Carb3+</b>. ⚠ Akşam hazırlarken ertesi güne bak. Bütün gün; ısınma, yarışlar arası yudum ve ağız çalkalama. <b>Sabah en fazla yarısı, kalanı akşam. Su ekleme, susarsan hazır sudan iç.</b> Yatmadan önce kalanı dök, ertesi gün için yenisini hazırla ve buzdolabına koy. <b>Su</b>: hazır 1,5 L şişe, yanına al, susadıkça iç. LB ve WUP şişelerini etiketle</td></tr>
+      <tr><th>Evde antrenman (14–15 Aralık)</th><td>1 Carb3+ + 19 g maltodekstrin, 750 ml su</td></tr>
+      <tr><th>Kahvaltı</th><td>Alıştığı gevrek + süt her gün uygun</td></tr>
+    </table></div>
+  </section>
+
+  <section id="canta">
+    <h2>Yarışa giderken çanta kontrolü</h2>
+    <p class="note">Otelden çıkmadan işaretle. İşaretler her gün kendiliğinden sıfırlanır.</p>
+    <div id="canta-list"></div>
+  </section>
+
+  <section id="market">
+    <h2>Antalya'da alınacaklar</h2>
+    <p class="note">Alışveriş 2 seferde, ürünler taze kalsın. Su her gün gerekir: Su şişesi, WUP ve LB hazırlamak için günde ~2–3 L (yaklaşık 2 tane 1,5 L şişe).</p>
+    <div class="card">
+      <h3>1. alışveriş · 16 Aralık (varış günü) → 17–21 Aralık</h3>
+      <table>
+        <tr><th>Muz</th><td>5 adet (3 yarış sabahı + 2 yedek)</td></tr>
+        <tr><th>Mandalina</th><td>6 adet (3 final günü × 2)</td></tr>
+        <tr><th>Kuru üzüm</th><td>200 g (3 × 50 g yarış sabahı + yedek)</td></tr>
+        <tr><th>Eti Gong</th><td>2 paket (3 final günü × ½ paket)</td></tr>
+        <tr><th>Meyve suyu veya nektar, 200 ml</th><td>2–3 kutu</td></tr>
+        <tr><th>Su</th><td>1,5 L şişeler, ihtiyaç kadar</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>2. alışveriş · 21 Aralık (dinlenme günü) → 22–26 Aralık</h3>
+      <table>
+        <tr><th>Muz</th><td>7 adet (5 yarış sabahı + 2 yedek)</td></tr>
+        <tr><th>Mandalina</th><td>8 adet (4 final günü × 2)</td></tr>
+        <tr><th>Kuru üzüm</th><td>300 g (5 × 50 g yarış sabahı + yedek)</td></tr>
+        <tr><th>Eti Gong</th><td>2 paket (4 final günü × ½ paket)</td></tr>
+        <tr><th>Meyve suyu veya nektar, 200 ml</th><td>3 kutu</td></tr>
+        <tr><th>Su</th><td>1,5 L şişeler, ihtiyaç kadar</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Toplam</h3>
+      <table>
+        <tr><th>Muz</th><td>12 adet</td></tr>
+        <tr><th>Mandalina</th><td>14 adet</td></tr>
+        <tr><th>Kuru üzüm</th><td>500 g</td></tr>
+        <tr><th>Eti Gong</th><td>4 paket</td></tr>
+        <tr><th>Meyve suyu veya nektar, 200 ml</th><td>5–6 kutu</td></tr>
+        <tr><th>Su</th><td>1,5 L şişeler, ihtiyaç kadar (günde ~2 şişe)</td></tr>
+      </table>
+    </div>
+    <div class="card warn">
+      <p><b>Uyarı:</b> tuzlu kuruyemiş, cips ve tuzlu kraker alınmayacak ve tüketilmeyecek. LB zaten günde ~5,5 g sodyum veriyor.</p>
+    </div>
+  </section>
+
+  <section id="dikkat">
+    <h2>Dikkat</h2>
+    <div class="card warn">
+      <p>35 g Lactat Buffer yaklaşık 5,5 g sodyum içerir ve 12 gün üst üste alınıyor. Ürün etiketi uzun süreli yüksek sodyum alımına karşı uyarıyor. Bu protokol antrenörün kararıdır, takip edilmesi gerekir.</p>
+    </div>
+    <div class="card">
+      <h3>Bırak ve antrenörle konuş</h3>
+      <ul class="plain">
+        <li>Şişkinlik</li>
+        <li>Birkaç günde 1 kg'dan fazla kilo artışı</li>
+        <li>Ellerde veya ayaklarda şişlik</li>
+        <li>Baş ağrısı, bulantı, kramp veya ishal</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Diğer notlar</h3>
+      <ul class="plain">
+        <li><b>Tuz:</b> yükleme günlerinde diğer tuzu düşük tut. Tuzlu kuruyemiş, cips, pastırma, turşu, tuzlu atıştırmalık ve ek sofra tuzu yok.</li>
+        <li><b>Kalsiyum:</b> LB günlerinde öğle yemeği süt ürünsüz. Akşam yemeğinde 1 porsiyon süt ürünü olabilir, üst üste yığma (peynir + yoğurt + sütlü tatlı gibi).</li>
+        <li><b>Vişne hapı:</b> Horbäach Montmorency Cherry tablet, günde 2 tablet, akşam yemeğiyle.</li>
+        <li><b>Yeni yiyecek yok:</b> yarış günlerinde sadece alıştığı yiyecekler.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var KAH = 'Kahvaltı (gevrek + süt) + Multivitamin ×2 + D Vit jel';
+  var OGLE = 'Süt ürünsüz öğle yemeği (süt, yoğurt, ayran, peynir, cacık, kremalı sos yok)';
+  var LB = 'Lactat Buffer 35 g, ~1 L su, küçük yudumlar (öğleden 1 saat sonra)';
+  var AKSAM = 'Akşam yemeği + Balık yağı (1) + Vişne hapı (2) + Kreatin 2 ölçek (3 g)';
+  var AKSAM_YARIS = 'Son yarıştan sonra 90 dk içinde akşam yemeği (1 porsiyon süt ürünü olabilir: yoğurt, ayran, cacık veya peynir) + Balık yağı (1) + Vişne hapı (2) + Kreatin 2 ölçek (3 g)';
+  var HAZIRLA = 'WUP şişesini buzdolabından al, yanına hazır su al (1,5 L şişe). Çantaya 50 g üzüm (1 avuç) + 1 muz';
+  function YAT(n) { return '**Theragun.** WUP şişesinde kalanı dök, şişeyi çalkala. Yarın için yenisini hazırla: **' + n + ' Carb3+**, 750 ml su, buzdolabına koy. ' + (n === 1 ? '**⚠ Yarın yarış yok: 1 poşet.** Yarış günleri 2 poşet' : '**⚠ Yarın yarış var: 2 poşet.** Yarış olmayan günler 1 poşet'); }
+  var LB_OTEL = 'Otelde LB şişesini hazırla (35 g, ~1 L su), öğleden 1 saat sonra küçük yudumlarla iç';
+  var ISINMA = 'Havuz ısınması: WUP şişesinden yudum, susadıkça su';
+  var SNACK = '50 g kuru üzüm (1 avuç) + 1 muz, su ile';
+
+  function raceDay(o) {
+    var items = [
+      { t: o.kah, x: KAH },
+      { t: 'Sabah', x: HAZIRLA },
+      { t: '07:30–08:45', x: ISINMA },
+      { t: o.kaf, x: 'Kafein 200 mg (su şişesinden ~200 ml ile)', k: 1 },
+      { t: o.tuv, x: 'Tuvalet' },
+      { t: o.cal, x: 'Ağız çalkalama: WUP şişesinden küçük yudum, 5–10 sn, yut veya tükür' },
+      { t: o.race, x: o.event, r: 1 }
+    ];
+    if (o.relay) {
+      items.push({ t: 'Aynı seans', x: o.relay + ': öncesinde WUP\'tan yudum ve çalkalama. İkinci kafein yok' });
+      items.push({ t: 'Bayraktan sonra', x: SNACK, k: 1 });
+    } else {
+      items.push({ t: o.snack, x: SNACK, k: 1 });
+    }
+    items.push({ t: '~12:30', x: OGLE });
+    items.push({ t: '~13:30–15:30', x: o.lastLB ? LB_OTEL + ' · SON DOZ' : LB_OTEL, k: 1 });
+    items.push({ t: '~15:30 (acıkırsa)', x: 'Finale kaldıysa: ½ paket Gong + 2 mandalina (veya 1 avuç kuru üzüm, 50 g)' });
+    items.push({ t: o.final, x: 'Final (kalırsa): WUP şişesi, çalkalama, kafein yok' });
+    items.push({ t: 'Akşam', x: AKSAM_YARIS });
+    items.push({ t: 'Yatmadan önce', x: YAT(o.yat || 2) });
+    return items;
+  }
+
+  var days = [
+    { d: '2026-12-14', name: '14 Aralık Pazartesi', tag: 'Taper', items: [
+      { t: '~07:00', x: KAH }, { t: 'Gündüz', x: 'Okul' }, { t: '~12:30', x: OGLE },
+      { t: '~13:30–15:30', x: LB, k: 1 },
+      { t: '17:00–19:00', x: 'Antrenman: 1 Carb3+ + 19 g maltodekstrin, 750 ml su' },
+      { t: 'Akşam', x: AKSAM } ] },
+    { d: '2026-12-15', name: '15 Aralık Salı', tag: 'Taper', items: [
+      { t: '~07:00', x: KAH }, { t: 'Gündüz', x: 'Okul' }, { t: '~12:30', x: OGLE },
+      { t: '~13:30–15:30', x: LB, k: 1 },
+      { t: '17:00–19:00', x: 'Antrenman: 1 Carb3+ + 19 g maltodekstrin, 750 ml su' },
+      { t: 'Akşam', x: AKSAM }, { t: 'Gece', x: 'Çantayı hazırla, erken yat' } ] },
+    { d: '2026-12-16', name: '16 Aralık Çarşamba', tag: 'Yolculuk', items: [
+      { t: 'Çıkmadan', x: 'Evde hafif, karbonhidratlı kahvaltı + Multivitamin ×2 + D Vit jel', k: 1 },
+      { t: '07:00', x: 'Uçuş · uçakta su iç' },
+      { t: 'Öğle', x: OGLE + " (Antalya)" },
+      { t: '1 saat sonra', x: LB_OTEL, k: 1 },
+      { t: 'Planlıysa', x: 'Takım antrenmanı: WUP şişesi (**1 Carb3+**, 750 ml) + su. **⚠ Yarış günleri 2 poşet**' },
+      { t: 'Akşam', x: AKSAM },
+      { t: 'Yatmadan önce', x: YAT(1) } ] },
+    { d: '2026-12-17', name: '17 Aralık Perşembe', tag: 'Yarış yok', items: [
+      { t: 'Sabah', x: KAH }, { t: 'Planlıysa', x: 'Havuz tanıma: WUP şişesi + su' },
+      { t: '~12:30', x: OGLE }, { t: '~13:30–15:30', x: LB_OTEL, k: 1 },
+      { t: 'Akşam', x: 'Bol karbonhidratlı akşam yemeği + Balık yağı (1) + Vişne hapı (2) + Kreatin 2 ölçek (3 g), erken yat' },
+      { t: 'Yatmadan önce', x: YAT(2) } ] },
+    { d: '2026-12-18', name: '18 Aralık Cuma', tag: '100 sırt', race: 1, items: raceDay({
+      kah: '~07:00', kaf: '09:30', tuv: '10:15', cal: '10:20–10:25', race: '10:30', event: '100 m sırtüstü (50 m havuz, seçme)', snack: '~11:00', final: '~18:15' }) },
+    { d: '2026-12-19', name: '19 Aralık Cumartesi', tag: '100 kelebek', race: 1, items: raceDay({
+      kah: '~06:15', kaf: '08:45', tuv: '09:30', cal: '09:35–09:40', race: '09:45', event: '100 m kelebek (50 m havuz, seçme)', snack: '~10:15', final: '~18:00' }) },
+    { d: '2026-12-20', name: '20 Aralık Pazar', tag: '200 karışık', race: 1, items: raceDay({
+      kah: '~06:00', kaf: '08:15', tuv: '09:00', cal: '09:05–09:10', race: '09:15', event: '200 m karışık (50 m havuz, seçme)', snack: '~09:45', final: '~17:15', yat: 1 }) },
+    { d: '2026-12-21', name: '21 Aralık Pazartesi', tag: 'Dinlenme', items: [
+      { t: 'Sabah', x: KAH }, { t: '~12:30', x: OGLE }, { t: '~13:30–15:30', x: LB_OTEL, k: 1 },
+      { t: 'Akşam', x: AKSAM },
+      { t: 'Yatmadan önce', x: YAT(2) } ] },
+    { d: '2026-12-22', name: '22 Aralık Salı', tag: '200 karışık', race: 1, items: raceDay({
+      kah: '~06:00', kaf: '08:10', tuv: '08:55', cal: '09:00–09:05', race: '09:10', event: '200 m karışık (25 m havuz)', relay: '4×100 serbest bayrak', final: '~17:10' }) },
+    { d: '2026-12-23', name: '23 Aralık Çarşamba', tag: '100 sırt', race: 1, items: raceDay({
+      kah: '~07:00', kaf: '09:15', tuv: '10:00', cal: '10:05–10:10', race: '10:15', event: '100 m sırtüstü (25 m havuz)', relay: '4×200 serbest bayrak', final: '~17:45' }) },
+    { d: '2026-12-24', name: '24 Aralık Perşembe', tag: '100 serbest', race: 1, items: raceDay({
+      kah: '~06:00', kaf: '08:10', tuv: '08:55', cal: '09:00–09:05', race: '09:10', event: '100 m serbest (25 m havuz)', relay: '4×50 serbest bayrak', final: '~17:05' }) },
+    { d: '2026-12-25', name: '25 Aralık Cuma', tag: '100 karışık', race: 1, items: raceDay({
+      kah: '~07:00', kaf: '09:15', tuv: '10:00', cal: '10:05–10:10', race: '10:15', event: '100 m karışık (25 m havuz)', relay: '4×100 karışık bayrak', final: '~17:45', lastLB: 1 }) },
+    { d: '2026-12-26', name: '26 Aralık Cumartesi', tag: 'Bayrak', race: 1, items: [
+      { t: 'Sabah', x: KAH + ' · SON GÜN', k: 1 },
+      { t: 'Bayraktan 60 dk önce', x: 'Kafein (isteğe bağlı)' },
+      { t: 'Sabah', x: '4×50 karışık bayrak', r: 1 },
+      { t: 'Bayraktan sonra', x: SNACK },
+      { t: 'Öğle', x: 'Normal öğle yemeği · LB yok' },
+      { t: '16:00', x: 'Açık yaş bayrakları (seçilirse)' },
+      { t: 'Akşam', x: 'Akşam yemeği + Balık yağı (SON) + Vişne hapı (2) + Kreatin 2 ölçek (3 g)' } ] },
+    { d: '2026-12-27', name: '27 Aralık Pazar', tag: 'Bitti', items: [
+      { t: 'Akşam', x: 'Vişne hapı (2) + Kreatin 2 ölçek (3 g)' } ] },
+    { d: '2026-12-28', name: '28 Aralık Pazartesi', tag: 'Son', items: [
+      { t: 'Akşam', x: 'Vişne hapı (2) · SON DOZ + Kreatin 2 ölçek (3 g)', k: 1 } ] }
+  ];
+
+  function load(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function save(key, val) {
+    try { if (val) { localStorage.setItem(key, '1'); } else { localStorage.removeItem(key); } } catch (e) {}
+  }
+
+  function todayStr() {
+    var n = new Date();
+    var m = String(n.getMonth() + 1).padStart(2, '0');
+    var d = String(n.getDate()).padStart(2, '0');
+    return n.getFullYear() + '-' + m + '-' + d;
+  }
+
+  // Euthyrox: her gün ilk madde. Kendi anahtarı var, diğer işaretler kaymasın
+  days.forEach(function (day) { day.items.unshift({ t: 'Kalkar kalkmaz', x: 'Euthyrox ½ tablet', k: 1, id: 'eu' }); });
+  function keyFor(day, it, ii) { return 'plan-' + day.d + '-' + (it.id ? it.id : (ii - 1)); }
+
+  var today = todayStr();
+  var openIndex = -1;
+  for (var i = 0; i < days.length; i++) { if (days[i].d >= today) { openIndex = i; break; } }
+
+  var wrap = document.getElementById('days');
+  days.forEach(function (day, di) {
+    var det = document.createElement('details');
+    det.className = 'card day';
+    if (day.d === today) det.classList.add('is-today');
+    if (di === openIndex) det.open = true;
+
+    var sum = document.createElement('summary');
+    var grow = document.createElement('div');
+    grow.className = 'grow';
+    grow.innerHTML = '<div class="date"></div>';
+    grow.firstChild.textContent = day.name;
+    sum.appendChild(grow);
+
+    var count = document.createElement('span');
+    count.className = 'count';
+    sum.appendChild(count);
+
+    var badge = document.createElement('span');
+    badge.className = 'badge' + (day.d === today ? ' today' : (day.race ? ' race' : ''));
+    badge.textContent = day.d === today ? 'Bugün · ' + day.tag : day.tag;
+    sum.appendChild(badge);
+    det.appendChild(sum);
+
+    var ul = document.createElement('ul');
+    ul.className = 'items';
+    function updateCount() {
+      var boxes = ul.querySelectorAll('input');
+      var done = ul.querySelectorAll('input:checked').length;
+      count.textContent = done + '/' + boxes.length;
+    }
+    day.items.forEach(function (it, ii) {
+      var li = document.createElement('li');
+      if (it.k) li.classList.add('key');
+      if (it.r) li.classList.add('race');
+      var key = keyFor(day, it, ii);
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.setAttribute('aria-label', it.x.replace(/\*\*/g, ''));
+      cb.checked = load(key) === '1';
+      if (cb.checked) li.classList.add('done');
+      cb.addEventListener('change', function () {
+        save(key, cb.checked);
+        li.classList.toggle('done', cb.checked);
+        updateCount();
+      });
+      var t = document.createElement('span'); t.className = 't'; t.textContent = it.t;
+      var x = document.createElement('span'); x.className = 'x';
+      it.x.split('**').forEach(function (part, pi) {
+        if (!part) return;
+        if (pi % 2) { var bb = document.createElement('b'); bb.textContent = part; x.appendChild(bb); }
+        else { x.appendChild(document.createTextNode(part)); }
+      });
+      li.appendChild(cb); li.appendChild(t); li.appendChild(x);
+      ul.appendChild(li);
+    });
+    det.appendChild(ul);
+    updateCount();
+    wrap.appendChild(det);
+    if (di === openIndex) {
+      setTimeout(function () { det.scrollIntoView({ block: 'start' }); window.scrollBy(0, -56); }, 50);
+    }
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    if (!confirm('Tüm işaretler silinsin mi?')) return;
+    days.forEach(function (day) {
+      day.items.forEach(function (it, ii) { save(keyFor(day, it, ii), false); });
+    });
+    location.reload();
+  });
+
+  var CANTA = [
+    { g: 'Yüzme', items: ['Yarış mayosu', 'Isınma mayosu', 'Gözlük + yedek gözlük', 'Bone + yedek bone', 'Havlu', 'Terlik', 'Aykon tişört ve sweat', 'Kuru tişört, çorap, iç çamaşırı', 'Islak eşyalar için poşet'] },
+    { g: 'Belge ve eşya', items: ['Lisans', 'Cüzdan', 'Telefon + şarj / powerbank', 'Kulaklık'] },
+    { g: 'Sabah seansı · yiyecek ve içecek', items: ['Kafein (1 kapsül, sabah yarışı olan günler)', 'WUP şişesi (buzdolabından)', 'Hazır su (1,5 L şişe)', 'Muz', 'Kuru üzüm (50 g, 1 avuç, poşette)'] },
+    { g: 'Akşam seansı · yiyecek ve içecek', items: ['WUP şişesi (sabahtan kalan yarısı)', 'Hazır su (1,5 L şişe)', '½ paket Gong + 2 mandalina (veya 1 avuç kuru üzüm)', 'Muz veya 200 ml meyve suyu (yemek gecikirse)', 'LB şişesi (havuza erken çıkılacaksa)', 'Kafein yok'] }
+  ];
+  var cWrap = document.getElementById('canta-list');
+  var cDay = todayStr();
+  CANTA.forEach(function (grp, gi) {
+    var card = document.createElement('div'); card.className = 'card';
+    var h = document.createElement('h3'); h.textContent = grp.g; card.appendChild(h);
+    var ul = document.createElement('ul'); ul.className = 'items';
+    grp.items.forEach(function (txt, ii) {
+      var key = 'canta-' + cDay + '-' + gi + '-' + ii;
+      var li = document.createElement('li');
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.setAttribute('aria-label', txt);
+      cb.checked = load(key) === '1';
+      if (cb.checked) li.classList.add('done');
+      cb.addEventListener('change', function () { save(key, cb.checked); li.classList.toggle('done', cb.checked); });
+      var x = document.createElement('span'); x.className = 'x'; x.textContent = txt;
+      li.appendChild(cb); li.appendChild(x); ul.appendChild(li);
+    });
+    card.appendChild(ul); cWrap.appendChild(card);
+  });
+
+  var buttons = document.querySelectorAll('#tabs button');
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      buttons.forEach(function (x) { x.classList.remove('active'); });
+      document.querySelectorAll('main section').forEach(function (s) { s.classList.remove('active'); });
+      b.classList.add('active');
+      document.getElementById(b.dataset.tab).classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+})();
+</script>
+</body>
+</html>
