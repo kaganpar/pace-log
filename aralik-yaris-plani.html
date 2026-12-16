@@ -52,8 +52,19 @@
   }
   header h1 { margin: 0; font-size: 20px; font-weight: 700; }
   header p { margin: 2px 0 0; font-size: 13px; opacity: .85; }
+  .tabbar { position: sticky; top: 0; z-index: 10; }
+  .tabarrow {
+    position: absolute; top: 0; bottom: 4px; width: 44px;
+    border: 0; padding: 0; cursor: pointer;
+    font: inherit; font-size: 26px; font-weight: 700; line-height: 1; color: var(--accent);
+    display: none; align-items: center;
+  }
+  .tabarrow.show { display: flex; }
+  .tabarrow.r { right: 0; justify-content: flex-end; padding-right: 8px;
+    background: linear-gradient(to right, transparent, var(--card) 55%); }
+  .tabarrow.l { left: 0; justify-content: flex-start; padding-left: 8px;
+    background: linear-gradient(to left, transparent, var(--card) 55%); }
   nav {
-    position: sticky; top: 0; z-index: 10;
     background: var(--card);
     border-bottom: 1px solid var(--line);
     display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch;
@@ -137,6 +148,8 @@
   <p>14–28 Aralık · Antalya · Seçme (17–20) ve Şampiyona (22–26)</p>
 </header>
 
+<div class="tabbar">
+<button class="tabarrow l" id="tabL" aria-label="Önceki sekmeler">‹</button>
 <nav id="tabs">
   <button data-tab="gunler" class="active">Günler</button>
   <button data-tab="sabah">Yarış sabahı</button>
@@ -146,6 +159,8 @@
   <button data-tab="market">Market</button>
   <button data-tab="dikkat">Dikkat</button>
 </nav>
+<button class="tabarrow r" id="tabR" aria-label="Diğer sekmeler">›</button>
+</div>
 
 <main>
   <section id="gunler" class="active">
@@ -502,8 +517,23 @@
       b.classList.add('active');
       document.getElementById(b.dataset.tab).classList.add('active');
       window.scrollTo(0, 0);
+      b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
     });
   });
+
+  // Sekme çubuğu: sağda/solda devamı varsa ok göster
+  var nav = document.getElementById('tabs');
+  var tabL = document.getElementById('tabL'), tabR = document.getElementById('tabR');
+  function arrows() {
+    var max = nav.scrollWidth - nav.clientWidth;
+    tabL.classList.toggle('show', nav.scrollLeft > 4);
+    tabR.classList.toggle('show', nav.scrollLeft < max - 4);
+  }
+  nav.addEventListener('scroll', arrows, { passive: true });
+  window.addEventListener('resize', arrows);
+  tabR.addEventListener('click', function () { nav.scrollBy({ left: 160, behavior: 'smooth' }); });
+  tabL.addEventListener('click', function () { nav.scrollBy({ left: -160, behavior: 'smooth' }); });
+  arrows();
 })();
 </script>
 </body>
